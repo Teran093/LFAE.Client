@@ -70,7 +70,7 @@ Astro content collections. This project has its own SSR server, router and futur
 - The donation action is called **Give** everywhere (buttons, links, navbar). Never "Donate" or
   "Offer".
 - **Immersion** is a page with short daily devotionals, one per weekday, by the ministry's leader,
-  Pedro Dong. It is an external site: link to it, don't describe it. The Astro text describing it
+  Pedro Dong. Don't show his name on the site for now. It is an external site: link to it, don't describe it. The Astro text describing it
   as an English-language immersion programme is **wrong**.
 
 ### Data
@@ -163,16 +163,16 @@ older visitors), except the verse, which is centered like a quotation.
 
 ### Texts
 
-| Section   | Text                                                                                                                                                                                                                                                            |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero      | Heading: _The place to find the words that make you feel the presence of God_ · Intro: _Follow the path of God_ · Buttons: _Find a church_ (`/churches`), _Upcoming events_ (`/events`)                                                                         |
-| Mission   | _Our mission is to fulfil what Jesus laid down in His Word:_ · Quote: _"And this gospel of the kingdom shall be preached in all the world for a witness unto all nations; and then shall the end come."_ · Citation: _Matthew 24:14_                            |
-| Vision    | _Our vision is to disseminate the pure Word of God to every corner of the earth._ · _Our values are love, enthusiasm, excellence, inclusion and commitment in the service of God._                                                                              |
-| Events    | Heading: _Upcoming events_ · Link: _See all events_ (`/events`)                                                                                                                                                                                                 |
-| Join us   | Heading: _Join us in sharing God's love and transforming lives across Europe._ · _Curious to know more about who we are and what we stand for? Learn about our story, our values, and the vision God has placed in our hearts._ · Button: _About us_ (`/about`) |
-| Programs  | Heading: _Training and tools_ · Immersion: _Daily devotionals by Pedro Dong_ + link _Read the devotionals_ (external, new tab) · CEAPE: _Missionary training in Torres Vedras, Portugal, since 1998._ + link _Learn about CEAPE_ (`/ceape`)                     |
-| Resources | Heading: _Resources for churches_ · _Hymns and lyrics, visual identity and conference materials, ready to use._ · Button: _See resources_ (`/resources`)                                                                                                        |
-| Give      | Heading: _Support this work_ · _Your offering helps us preach the gospel and care for the churches across Europe._ · Button: _Give_ (`/offerings`)                                                                                                              |
+| Section   | Text                                                                                                                                                                                                                                                                                                  |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero      | Heading: _The place to find the words that make you feel the presence of God_ · Intro: _Follow the path of God_ · Buttons: _Find a church_ (`/churches`), _Upcoming events_ (`/events`)                                                                                                               |
+| Mission   | _Our mission is to fulfil what Jesus laid down in His Word:_ · Quote: _"And this gospel of the kingdom shall be preached in all the world for a witness unto all nations; and then shall the end come."_ · Citation: _Matthew 24:14_                                                                  |
+| Vision    | _Our vision is to disseminate the pure Word of God to every corner of the earth._ · _Our values are love, enthusiasm, excellence, inclusion and commitment in the service of God._                                                                                                                    |
+| Events    | Heading: _Upcoming events_ · Link: _See all events_ (`/events`)                                                                                                                                                                                                                                       |
+| Join us   | Heading: _Join us in sharing God's love and transforming lives across Europe._ · _Curious to know more about who we are and what we stand for? Learn about our story, our values, and the vision God has placed in our hearts._ · Button: _About us_ (`/about`)                                       |
+| Programs  | Heading: _Training and tools_ · Immersion: _Daily devotionals_, a row of the seven weekdays with today highlighted, and the link _Read the devotionals_ (external, new tab) · CEAPE: _Since 1998_ (large) and _Missionary training in Torres Vedras, Portugal._ + link _Learn about CEAPE_ (`/ceape`) |
+| Resources | Heading: _Resources for churches_ · _Hymns and lyrics, visual identity and conference materials, ready to use._ · Button: _See resources_ (`/resources`)                                                                                                                                              |
+| Give      | Heading: _Support this work_ · _Your offering helps us preach the gospel and care for the churches across Europe._ · Button: _Give_ (`/offerings`)                                                                                                                                                    |
 
 Immersion URL: https://oquetemosvistoeouvido.com.br/category/imersao/imersao-ingles/
 

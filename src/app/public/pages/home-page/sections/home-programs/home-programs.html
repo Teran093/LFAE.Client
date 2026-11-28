@@ -27,10 +27,32 @@
           <!-- TODO: i18n -->
           Immersion
         </h3>
-        <p class="text-tertiary-light">
+        <p class="text-xl font-bold text-tertiary-light">
           <!-- TODO: i18n -->
-          Daily devotionals by Pedro Dong
+          Daily devotionals
         </p>
+
+        <!-- One devotional per weekday: the row shows it at a glance, with today highlighted -->
+        <!-- TODO: i18n (aria-label) -->
+        <ul class="flex flex-wrap gap-2" aria-label="A devotional for every day of the week">
+          @for (day of weekdays; track day) {
+            <li
+              class="rounded-full px-3 py-1 text-sm font-semibold"
+              [class]="
+                day === today
+                  ? 'bg-tertiary-light text-primary'
+                  : 'text-surface ring-1 ring-surface/40'
+              "
+            >
+              {{ day }}
+              @if (day === today) {
+                <!-- TODO: i18n -->
+                <span class="sr-only">(today)</span>
+              }
+            </li>
+          }
+        </ul>
+
         <app-button-link class="mt-auto" [link]="immersionUrl" variant="surface" rounded="medium">
           <!-- TODO: i18n -->
           Read the devotionals
@@ -52,10 +74,19 @@
         />
       </div>
       <div class="flex grow flex-col items-start gap-4 p-6 md:p-8">
-        <h3>CEAPE</h3>
-        <p>
+        <div class="flex w-full items-end justify-between gap-4">
+          <h3>CEAPE</h3>
+          <!-- The founding year as a large figure: decades of training, at a glance -->
+          <p class="flex flex-col items-end leading-none">
+            <!-- TODO: i18n -->
+            <span class="text-sm font-semibold">Since</span>
+            <span class="font-display text-4xl font-extrabold text-tertiary">1998</span>
+          </p>
+        </div>
+        <p class="flex items-start gap-2">
+          <span appIcon="phosphorMapPin" [size]="20" class="mt-1 shrink-0 text-tertiary"></span>
           <!-- TODO: i18n -->
-          Missionary training in Torres Vedras, Portugal, since 1998.
+          Missionary training in Torres Vedras, Portugal.
         </p>
         <app-button-link class="mt-auto" link="/ceape" [outline]="true" rounded="medium">
           <!-- TODO: i18n -->
