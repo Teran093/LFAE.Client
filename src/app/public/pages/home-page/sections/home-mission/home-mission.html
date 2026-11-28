@@ -9,8 +9,16 @@
 
   <figure class="flex flex-col items-center gap-6 text-center">
     <blockquote>
-      <!-- TODO: i18n -->
+      <!--
+        The quote twice: a plain copy for screen readers, and the animated one (split into words)
+        hidden from them, so they always hear one sentence. TODO: i18n (both copies)
+      -->
+      <p class="sr-only">
+        “And this gospel of the kingdom shall be preached in all the world for a witness unto all
+        nations; and then shall the end come.”
+      </p>
       <p
+        aria-hidden="true"
         class="mission-quote font-display text-3xl font-bold text-primary text-balance md:text-5xl md:leading-tight"
       >
         “And this gospel of the kingdom shall be preached in all the world for a witness unto all

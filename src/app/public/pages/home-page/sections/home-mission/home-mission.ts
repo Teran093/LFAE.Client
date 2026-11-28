@@ -11,10 +11,10 @@ export class HomeMission {
   constructor() {
     injectGsap(
       ({ gsap, SplitText }) => {
-        // aria 'auto' keeps the quote readable as one sentence for screen readers
+        // aria none: screen readers read the plain copy in the template; this one is aria-hidden
         const split = SplitText!.create('.mission-quote', {
           type: 'words',
-          aria: 'auto',
+          aria: 'none',
           tag: 'span',
           wordsClass: 'mission-word',
         });
