@@ -1,6 +1,6 @@
 # LFAE.Client
 
-<!-- TEMPORARY (dev-astro-angular-migration branch only): remove this line before merging into main -->
+<!-- TEMPORARY (dev-angular-site-migration branch only): remove this line before merging into main -->
 
 @MIGRATION.md
 

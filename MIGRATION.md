@@ -1,6 +1,6 @@
 # Migration guide: the colleague's site → this project
 
-> **Temporary file.** It only lives on the `dev-astro-angular-migration` branch, which is merged
+> **Temporary file.** It only lives on the `dev-angular-site-migration` branch, which is merged
 > into `main` only when the whole migration is finished. The last task of the checklist deletes
 > this file, the `migrate-page` skill and the `@MIGRATION.md` line in `CLAUDE.md`.
 
@@ -20,7 +20,7 @@ Everything in `CLAUDE.md` still applies; where this file is more specific, it wi
 
 1. Have your **Angular project** (the Angular version of the site) on your machine, ideally next
    to this one. Keep the Astro repository (`lfae-website`) too: `docs/audit` lives there.
-2. Open Claude Code in **this** repository, on the `dev-astro-angular-migration` branch, with
+2. Open Claude Code in **this** repository, on the `dev-angular-site-migration` branch, with
    `pnpm start` running.
 3. Type `/migrate-page <page>`, for example `/migrate-page about`. Claude reads this guide and
    your project's sources, **shows you a plan and waits for your OK**, builds the page, checks it,

@@ -17,7 +17,7 @@ table of `MIGRATION.md` with the pages that are `To do` and ask which one.
 - If its status is `Decisions pending`, **stop**: list the exact questions for Isaac (from the
   table and "Pending decisions"), suggest a page that is `To do`, and end.
 - If it is `Done` or `Out of scope`, say so and end.
-- Make sure you are on the `dev-astro-angular-migration` branch and the working tree is clean.
+- Make sure you are on the `dev-angular-site-migration` branch and the working tree is clean.
 - Find the colleague's **Angular project** (the main source) and the Astro repository
   (`lfae-website`, for `docs/audit`). If you can't find them, ask the user for their paths.
 
