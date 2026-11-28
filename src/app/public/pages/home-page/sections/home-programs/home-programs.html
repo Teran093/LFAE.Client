@@ -1,0 +1,67 @@
+<section
+  class="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-20 md:px-12 md:py-28"
+  aria-labelledby="programs-title"
+>
+  <h2 id="programs-title">
+    <!-- TODO: i18n -->
+    Training and tools
+  </h2>
+
+  <div class="grid gap-6 md:grid-cols-5">
+    <!-- Immersion is featured: navy, wider, and its photo beside the text on large screens -->
+    <article
+      class="group grid overflow-hidden rounded-xl bg-primary text-surface md:col-span-3 lg:grid-cols-2"
+    >
+      <div class="relative aspect-[4/3] overflow-hidden lg:aspect-auto lg:min-h-[22rem]">
+        <!-- TODO: i18n (alt) -->
+        <img
+          ngSrc="/images/home/program-immersion.webp"
+          fill
+          sizes="(min-width: 1024px) 30vw, (min-width: 768px) 60vw, 100vw"
+          alt="A hand holding a printed daily devotional"
+          class="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
+        />
+      </div>
+      <div class="flex flex-col items-start gap-4 p-6 md:p-8">
+        <h3 class="text-surface">
+          <!-- TODO: i18n -->
+          Immersion
+        </h3>
+        <p class="text-tertiary-light">
+          <!-- TODO: i18n -->
+          Daily devotionals by Pedro Dong
+        </p>
+        <app-button-link class="mt-auto" [link]="immersionUrl" variant="surface" rounded="medium">
+          <!-- TODO: i18n -->
+          Read the devotionals
+        </app-button-link>
+      </div>
+    </article>
+
+    <article
+      class="group flex flex-col overflow-hidden rounded-xl bg-white ring-1 ring-primary/10 md:col-span-2"
+    >
+      <div class="relative aspect-[4/3] overflow-hidden">
+        <!-- TODO: i18n (alt) -->
+        <img
+          ngSrc="/images/home/program-ceape.webp"
+          fill
+          sizes="(min-width: 768px) 40vw, 100vw"
+          alt="Students in a training session at CEAPE"
+          class="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
+        />
+      </div>
+      <div class="flex grow flex-col items-start gap-4 p-6 md:p-8">
+        <h3>CEAPE</h3>
+        <p>
+          <!-- TODO: i18n -->
+          Missionary training in Torres Vedras, Portugal, since 1998.
+        </p>
+        <app-button-link class="mt-auto" link="/ceape" [outline]="true" rounded="medium">
+          <!-- TODO: i18n -->
+          Learn about CEAPE
+        </app-button-link>
+      </div>
+    </article>
+  </div>
+</section>

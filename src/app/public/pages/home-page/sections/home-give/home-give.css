@@ -1,0 +1,10 @@
+@reference "#styles.css";
+
+:host {
+  @apply block;
+}
+
+/* The crown fades out towards the text, mirroring the hero */
+.give-crown {
+  mask-image: linear-gradient(to left, black 35%, transparent 85%);
+}

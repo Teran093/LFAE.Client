@@ -1,0 +1,63 @@
+<section
+  class="join mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 md:grid-cols-2 md:gap-16 md:px-12 md:py-28"
+  aria-labelledby="join-title"
+>
+  <!-- Collage: three framed photos that overlap; data-depth is each one's parallax speed -->
+  <div class="relative h-[26rem] md:h-[34rem]">
+    <div
+      data-depth="-12"
+      class="absolute top-0 left-0 aspect-[16/9] w-3/4 overflow-hidden rounded-xl shadow-lg"
+    >
+      <!-- TODO: i18n (alt) -->
+      <img
+        ngSrc="/images/home/join-sisters-embracing.webp"
+        fill
+        sizes="(min-width: 768px) 36vw, 75vw"
+        alt="Two women embracing at a conference"
+        class="object-cover"
+      />
+    </div>
+    <div
+      data-depth="10"
+      class="absolute top-1/4 right-0 aspect-[3/4] w-2/5 overflow-hidden rounded-xl shadow-lg ring-4 ring-white"
+    >
+      <!-- TODO: i18n (alt) -->
+      <img
+        ngSrc="/images/home/join-brothers-embracing.webp"
+        fill
+        sizes="(min-width: 768px) 20vw, 40vw"
+        alt="Two men embracing during a conference"
+        class="object-cover"
+      />
+    </div>
+    <div
+      data-depth="-4"
+      class="absolute bottom-0 left-[8%] aspect-[16/9] w-3/5 overflow-hidden rounded-xl shadow-lg ring-4 ring-white"
+    >
+      <!-- TODO: i18n (alt) -->
+      <img
+        ngSrc="/images/home/join-laughing.webp"
+        fill
+        sizes="(min-width: 768px) 30vw, 60vw"
+        alt="Church members laughing together at a conference"
+        class="object-cover"
+      />
+    </div>
+  </div>
+
+  <div class="flex flex-col items-start gap-6">
+    <h2 id="join-title">
+      <!-- TODO: i18n -->
+      Join us in sharing God's love and transforming lives across Europe.
+    </h2>
+    <p class="max-w-prose">
+      <!-- TODO: i18n -->
+      Curious to know more about who we are and what we stand for? Learn about our story, our
+      values, and the vision God has placed in our hearts.
+    </p>
+    <app-button-link link="/about" size="large" rounded="medium">
+      <!-- TODO: i18n -->
+      About us
+    </app-button-link>
+  </div>
+</section>
