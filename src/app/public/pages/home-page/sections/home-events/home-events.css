@@ -9,15 +9,17 @@
  * cards are a plain flex row: the hovered or keyboard-focused card grows (flex-grow) and the
  * others shrink. Flex handles the edges: the first card grows right, the last one left, the
  * middle one both ways. The card grows under the cursor, so the hover never flickers.
+ * The photo stays put and the widening card uncovers more of it, like a curtain opening.
  * Cards are styled through ::ng-deep because they belong to app-event-card.
  */
 @media (min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   :host ::ng-deep .events-carousel .carousel-track > app-event-card {
     flex: 1 1 0;
-    transition: flex-grow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    min-width: 0;
+    transition: flex-grow 0.7s cubic-bezier(0.45, 0, 0.2, 1);
   }
   :host ::ng-deep .events-carousel .carousel-track > app-event-card:is(:hover, :focus-within) {
-    flex-grow: 2.1;
+    flex-grow: 2.2;
   }
 
   /* A fixed height instead of the aspect ratio, so cards don't change height as they widen */
@@ -26,40 +28,37 @@
     height: 28rem;
   }
 
-  /* Expanded: the photo slides to the right half, the info gets the left half on solid navy */
-  :host ::ng-deep .events-carousel .event-photo,
+  /* The text keeps the width of the narrowest card, so its lines never rewrap while resizing */
   :host ::ng-deep .events-carousel .event-info {
-    transition:
-      left 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-      width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    @apply p-5;
+    width: min(15rem, 100%);
   }
-  :host ::ng-deep .events-carousel .event-veil,
-  :host ::ng-deep .events-carousel .event-veil-side {
-    transition: opacity 0.4s ease;
-  }
-  :host ::ng-deep .events-carousel .event-info {
-    width: 100%;
-  }
-  /* In the row the cards get narrow while another one is open: a slightly smaller title fits */
   :host ::ng-deep .events-carousel .event-info h3 {
     @apply text-xl;
-    transition: font-size 0.4s ease;
   }
 
-  :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-photo {
-    left: 50%;
+  /* The widening is the effect: no photo zoom on top of it */
+  :host ::ng-deep .events-carousel .event-photo img {
+    scale: none;
   }
+
+  /* The veils and the badge follow the widening, a moment later, instead of all at once */
+  :host ::ng-deep .events-carousel :is(.event-veil, .event-veil-side) {
+    transition: opacity 0.5s ease 0.15s;
+  }
+  :host ::ng-deep .events-carousel .event-badge {
+    transition: background-color 0.5s ease 0.15s;
+  }
+
+  /* Open: a soft navy fade from the left replaces the bottom one; the photo shows on the right */
   :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-veil {
     opacity: 0;
   }
   :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-veil-side {
     opacity: 1;
   }
-  :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-info {
-    width: 54%;
-  }
-  :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-info h3 {
-    /* The open card has room above the info, so long titles show in full */
-    @apply line-clamp-4 text-[1.75rem];
+  /* Already on navy, so the badge box would only add noise */
+  :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-badge {
+    background-color: transparent;
   }
 }
