@@ -90,13 +90,13 @@ src/
 
 ### SSR caveats
 
-Code runs on the server too. Guard browser-only APIs (`window`, `document`, `alert`, DOM measurement) with `isPlatformBrowser(PLATFORM_ID)` or `afterRenderEffect`/`afterNextRender`. For example, `IconDirective` renders only in `afterRenderEffect`, and `NotificationService` falls back to `console.error` on the server.
+Code runs on the server too. Guard browser-only APIs (`window`, `document`, `alert`, DOM measurement) with `isPlatformBrowser(PLATFORM_ID)` or `afterRenderEffect`/`afterNextRender`. For example, `IconDirective` renders only in `afterRenderEffect`.
 
 ### Error handling
 
 - [error.interceptor.ts](src/app/core/interceptors/error.interceptor.ts) turns every `HttpErrorResponse` into an `AppError` ([app-error.ts](src/app/core/errors/app-error.ts)). It reads Spring Boot `ProblemDetail` bodies (`code`, `detail`, `fieldErrors`), falls back to HTTP status codes, and uses `NETWORK_ERROR` for status 0.
 - [GlobalErrorHandler](src/app/core/errors/global-error-handler.ts) logs through `LoggerService` and notifies through `NotificationService`, skipping errors already `markAsHandled()`. If a component handles an `AppError` itself, call `markAsHandled()` so the user isn't notified twice.
-- To add an error code, map it in `ERROR_I18N_KEYS`. i18n and toasts are still mocks (`alert` + hard-coded strings in `NotificationService`).
+- To add an error code, map it in `ERROR_I18N_KEYS`. i18n and toasts are still mocks: `NotificationService` only logs to the console (never `alert()`) and uses hard-coded strings.
 
 ### Data access
 

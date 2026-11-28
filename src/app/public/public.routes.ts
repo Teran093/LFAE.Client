@@ -58,6 +58,14 @@ export const PUBLIC_ROUTES: Routes = [
         loadComponent: () => import('../public/pages/demo/demo').then((m) => m.Demo),
         title: 'Demo',
       },
+
+      // Must stay last: it matches every URL that no route above matched
+      {
+        path: '**',
+        loadComponent: () =>
+          import('../public/pages/not-found-page/not-found-page').then((m) => m.NotFoundPage),
+        title: 'Page not found | Life for All Europe',
+      },
     ],
   },
 ];
