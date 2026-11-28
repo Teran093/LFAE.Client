@@ -4,15 +4,26 @@
   @apply block;
 }
 
-/* Navy with a soft blue-green light from the opposite corner, for depth */
+/* Navy with a soft blue-green light from the top corner, for depth */
 .give {
   background:
     radial-gradient(
-      ellipse at 0% 100%,
+      ellipse at 0% 0%,
       color-mix(in srgb, var(--color-secondary) 55%, transparent),
       transparent 60%
     ),
     var(--color-primary);
+  /* The seam can fall on half a pixel, letting the light page show through: cover it */
+  box-shadow: 0 1px 0 var(--color-primary-active);
+}
+
+/*
+ * The bottom melts into the footer's darker navy (above the rings, below the text), so the band
+ * and the footer join without a visible edge.
+ */
+.give::after {
+  @apply pointer-events-none absolute inset-x-0 bottom-0 -z-1 h-2/5 content-[''];
+  background: linear-gradient(to bottom, transparent, var(--color-primary-active));
 }
 
 /* Gold glow plus thin rings around the crown, fading out towards the edges */
