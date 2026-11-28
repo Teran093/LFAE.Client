@@ -1,19 +1,26 @@
 <!--
   Poster card: the photo fills the card, a navy gradient keeps the text readable, and the
   fixed aspect ratio gives every card the same height. The title link covers the whole card.
+  event-photo, event-veil-side and event-info let a parent rearrange the card (e.g. the home
+  widens it on hover: photo to the right, info to the left).
 -->
 <article
-  class="event-card group relative isolate flex aspect-3/4 flex-col md:aspect-4/5 justify-end overflow-hidden rounded-2xl bg-primary text-surface ring-tertiary-light focus-within:ring-4"
+  class="event-card group relative isolate flex aspect-3/4 flex-col justify-end overflow-hidden rounded-2xl bg-primary text-surface ring-1 ring-surface/15 focus-within:ring-4 focus-within:ring-tertiary-light md:aspect-4/5"
 >
-  <img
-    [ngSrc]="event().image"
-    fill
-    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 85vw"
-    [alt]="event().imageAlt"
-    class="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transition-none"
-  />
+  <div class="event-photo absolute inset-0 -z-20 overflow-hidden">
+    <img
+      [ngSrc]="event().image"
+      fill
+      sizes="(min-width: 1024px) 50vw, (min-width: 768px) 50vw, 85vw"
+      [alt]="event().imageAlt"
+      class="object-cover transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transition-none"
+    />
+  </div>
   <div
-    class="absolute inset-0 -z-10 bg-linear-to-t from-primary from-30% via-primary/85 via-55% to-primary/0"
+    class="event-veil absolute inset-0 -z-10 bg-linear-to-t from-primary from-30% via-primary/85 via-55% to-primary/0"
+  ></div>
+  <div
+    class="event-veil-side absolute inset-0 -z-10 bg-linear-to-r from-primary from-45% to-primary/0 to-60% opacity-0"
   ></div>
 
   <!-- Date badge: the start day, large, so the date reads at a glance -->
@@ -25,7 +32,7 @@
   </p>
 
   <!-- Small gold text (status) goes last, on the solid navy at the bottom, for AA contrast -->
-  <div class="flex flex-col gap-2 p-6">
+  <div class="event-info flex flex-col gap-2 p-6">
     <h3 class="line-clamp-2 text-xl text-surface md:text-2xl">
       <a [routerLink]="['/events', event().id]" class="outline-none after:absolute after:inset-0">
         {{ event().title }}

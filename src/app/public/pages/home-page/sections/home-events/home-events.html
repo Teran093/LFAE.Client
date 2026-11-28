@@ -17,7 +17,7 @@
       </div>
 
       <!-- TODO: i18n (label) -->
-      <app-carousel class="events-carousel" label="Upcoming events" [onDark]="true">
+      <app-carousel class="events-carousel" label="Upcoming events" [onDark]="true" staticFrom="lg">
         @for (event of events(); track event.id) {
           <app-event-card role="listitem" [event]="event"></app-event-card>
         }

@@ -26,15 +26,32 @@ export class Carousel {
   public label = input.required<string>();
   /** Light buttons, for carousels on dark (navy) backgrounds. */
   public onDark = input<boolean>(false);
+  /**
+   * From this breakpoint on, the slides are a plain row: Embla is off and the buttons are hidden.
+   * Use it when every slide fits on large screens (e.g. to let slides change width on hover).
+   */
+  public staticFrom = input<'lg'>();
 
   protected buttonVariant = computed(() => (this.onDark() ? 'surface' : 'primary'));
-  protected readonly options: EmblaOptionsType = { align: 'start', containScroll: 'trimSnaps' };
+  protected options = computed<EmblaOptionsType>(() => ({
+    align: 'start',
+    containScroll: 'trimSnaps',
+    ...(this.staticFrom() === 'lg' && { breakpoints: { '(min-width: 64rem)': { active: false } } }),
+  }));
   protected readonly events: EmblaEventType[] = ['init', 'reInit', 'select', 'resize'];
 
   private embla = viewChild.required(EmblaCarouselDirective);
   protected canGoBack = signal(false);
   protected canGoForward = signal(false);
   protected hasNavigation = computed(() => this.canGoBack() || this.canGoForward());
+  /** Invisible (space kept) when every slide fits; gone in static mode, where nothing scrolls. */
+  protected navClasses = computed(() =>
+    [
+      'flex justify-end gap-3 pt-6',
+      this.hasNavigation() ? '' : 'invisible',
+      this.staticFrom() === 'lg' ? 'lg:hidden' : '',
+    ].join(' '),
+  );
 
   protected updateButtons(): void {
     const api = this.embla().emblaApi;

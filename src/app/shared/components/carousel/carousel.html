@@ -1,7 +1,7 @@
 <div
   class="overflow-hidden"
   emblaCarousel
-  [options]="options"
+  [options]="options()"
   [subscribeToEvents]="events"
   (emblaChange)="updateButtons()"
 >
@@ -11,7 +11,7 @@
 </div>
 
 <!-- Space is always reserved, so the page doesn't shift when Embla starts in the browser -->
-<div class="flex justify-end gap-3 pt-6" [class.invisible]="!hasNavigation()">
+<div [class]="navClasses()">
   <app-button
     [variant]="buttonVariant()"
     [outline]="true"
