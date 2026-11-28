@@ -1,0 +1,73 @@
+import { isDevMode, Service, signal } from '@angular/core';
+import { MinistryEvent } from '../models/ministry-event';
+
+// TODO: replace with the API (httpResource)
+const EVENTS: MinistryEvent[] = [
+  {
+    id: 'spanish-conference-2026',
+    title: 'Spanish Conference 2026', // TODO: i18n
+    startDate: '2026-12-05',
+    endDate: '2026-12-07',
+    location: 'Madrid, Spain', // TODO: i18n
+    status: 'coming-soon',
+    image: '/images/events/madrid.webp',
+    imageAlt: 'Aerial view of Madrid', // TODO: i18n
+  },
+  // Samples so the events carousel can be seen with several events during development
+  {
+    id: 'sample-porto',
+    title: 'Sample event in Porto',
+    startDate: '2027-02-13',
+    location: 'Porto, Portugal',
+    status: 'open',
+    registrationUrl: 'https://example.org/sample-registration',
+    image: '/images/events/porto.webp',
+    imageAlt: 'View of Porto',
+    sample: true,
+  },
+  {
+    id: 'sample-vaihingen',
+    title: 'Sample event in Vaihingen',
+    startDate: '2027-04-02',
+    endDate: '2027-04-04',
+    location: 'Vaihingen, Germany',
+    status: 'coming-soon',
+    image: '/images/events/vaihingen.webp',
+    imageAlt: 'View of Vaihingen',
+    sample: true,
+  },
+  {
+    id: 'sample-european-conference',
+    title: 'Sample European conference with a longer title',
+    startDate: '2027-07-23',
+    endDate: '2027-07-26',
+    location: 'Torres Vedras, Portugal',
+    status: 'closed',
+    image: '/images/events/portugal.webp',
+    imageAlt: 'Portuguese landscape',
+    sample: true,
+  },
+];
+
+/** Upcoming ministry events. The home and the events page read them from here. */
+@Service()
+export class EventService {
+  /** Upcoming events, soonest first. Ended events, and samples in production, are left out. */
+  public readonly upcoming = signal(upcomingEvents(EVENTS, todayIso())).asReadonly();
+}
+
+/** An event stays upcoming until the end of its last day. */
+function upcomingEvents(events: MinistryEvent[], today: string): MinistryEvent[] {
+  return events
+    .filter((event) => isDevMode() || !event.sample)
+    .filter((event) => (event.endDate ?? event.startDate) >= today)
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+}
+
+/**
+ * Today's date as YYYY-MM-DD in the ministry's time zone, so the server (SSR) and the browser
+ * agree on which events have ended. ISO dates compare correctly as plain strings.
+ */
+function todayIso(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+}
