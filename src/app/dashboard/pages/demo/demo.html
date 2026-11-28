@@ -29,10 +29,7 @@
 
     <h2 class="text-xl font-bold">Button Components</h2>
 
-    <div
-      class="flex w-fit items-center gap-2 py-2"
-      [class]="outline() ? 'bg-primary/25 -ml-2 px-2' : ''"
-    >
+    <div class="flex w-fit items-center gap-2 py-2" [class]="previewClasses()">
       <app-button
         [variant]="variant()"
         [disabled]="disable()"
@@ -42,14 +39,22 @@
       >
         {{ variant() }}
       </app-button>
+      <app-button-link link="/events" [variant]="variant()" [outline]="outline()" [size]="size()">
+        Internal link
+      </app-button-link>
+      <app-button-link
+        link="https://oquetemosvistoeouvido.com.br/category/imersao/imersao-ingles/"
+        [variant]="variant()"
+        [outline]="outline()"
+        [size]="size()"
+      >
+        External link
+      </app-button-link>
     </div>
 
     <h2 class="text-xl font-bold">Select Components</h2>
 
-    <div
-      class="flex w-fit items-center gap-2 py-2"
-      [class]="outline() ? 'bg-primary/25 -ml-2 px-2' : ''"
-    >
+    <div class="flex w-fit items-center gap-2 py-2" [class]="previewClasses()">
       <app-select
         class="block w-44"
         placeholder="Choose a place"
@@ -73,10 +78,7 @@
 
     <h2 class="text-xl font-bold">Checkbox Components</h2>
 
-    <div
-      class="flex w-fit items-center gap-2 py-2"
-      [class]="outline() ? 'bg-primary/25 -ml-2 px-2' : ''"
-    >
+    <div class="flex w-fit items-center gap-2 py-2" [class]="previewClasses()">
       <app-checkbox
         [variant]="variant()"
         [(checked)]="checkboxValue"

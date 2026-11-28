@@ -1,0 +1,14 @@
+<!-- Content is projected once here: two <ng-content> in the @if branches would only fill the last one -->
+<ng-template #content><ng-content></ng-content></ng-template>
+
+@if (isExternal()) {
+  <a [class]="classes()" [href]="link()" target="_blank" rel="noopener noreferrer">
+    <ng-container [ngTemplateOutlet]="content"></ng-container>
+    <!-- TODO: i18n -->
+    <span class="sr-only">(opens in a new tab)</span>
+  </a>
+} @else {
+  <a [class]="classes()" [routerLink]="link()">
+    <ng-container [ngTemplateOutlet]="content"></ng-container>
+  </a>
+}
