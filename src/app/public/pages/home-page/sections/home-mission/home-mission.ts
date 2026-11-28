@@ -19,14 +19,16 @@ export class HomeMission {
           wordsClass: 'mission-word',
         });
 
-        // The words light up one by one, following the scroll (scrub), as if read aloud.
+        // The words light up and grow one by one, following the scroll (scrub), as if read aloud.
         // GSAP can't tween oklch colors, so it tweens --lit and the CSS mixes the color.
         // fromTo, not from: --lit has no value of its own, so from() would end at 0 (invisible).
+        // Scale (a transform) instead of font-size, so the lines never reflow while scrolling.
         gsap.fromTo(
           split.words,
-          { '--lit': 70 },
+          { '--lit': 70, scale: 0.8, transformOrigin: '50% 80%' },
           {
             '--lit': 100,
+            scale: 1,
             stagger: 0.1,
             ease: 'none',
             scrollTrigger: {
