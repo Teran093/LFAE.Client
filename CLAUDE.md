@@ -139,8 +139,14 @@ Pick the tool by the kind of motion:
 - A ScrollTrigger whose `start` is never reached stays hidden forever. Near the end of a page (e.g. a footer) the container may not scroll far enough for a start like `'top 80%'`: keep the default `'top bottom'` there.
 - Spend motion where it matters: one memorable moment (e.g. the hero) and subtle reveals elsewhere. The same fade-and-slide-up on every section reads as generic.
 - The `gsap-*` skills in `.claude/skills/` document the API. Their examples use React or Vue: in Angular, `injectGsap()` replaces `useGSAP()`.
+- Animations that must start on the first paint (e.g. the hero photo's zoom) are CSS keyframes inside `@media (prefers-reduced-motion: no-preference)`: GSAP loads after the first paint, so it would make them jump.
+- GSAP can't tween `oklch` colors (all the tokens): tween a CSS custom property instead (e.g. `--lit`) and mix the color in CSS with `color-mix()`. Use `fromTo()` for custom properties without a value of their own.
+- Transforms (`scale`, `x`, `y`) are ignored on `inline` elements: make them `inline-block`.
+- `SplitText` (`injectGsap(setup, { splitText: true })`): put a plain copy of the text in `sr-only`, mark the animated copy `aria-hidden="true"` and split it with `aria: 'none'`. Elements created at runtime need `:host ::ng-deep` to be styled. See `home-mission`.
 
-**Carousel rules:** no autoplay (WCAG 2.2.2), visible previous/next buttons (`app-button`) and keyboard support, not only swipe gestures. Slides render as a normal list on the server; Embla starts in the browser.
+**Carousel rules:** no autoplay (WCAG 2.2.2), visible previous/next buttons (`app-button`) and keyboard support, not only swipe gestures. Slides render as a normal list on the server; Embla starts in the browser. Use the shared `app-carousel` (it already does all of this, including showing a slide that gets keyboard focus); give each projected slide `role="listitem"`.
+
+**Text over photos:** AXE can't check it, so measure it. Hide the text, take a screenshot and check the brightest pixel behind it (the worst case). Strengthen the navy veil or the text weight until it passes.
 
 **Don't add:** smooth-scroll libraries such as Lenis (they hijack native scrolling, which confuses older users and keyboard users), AOS or Rellax (abandoned).
 

@@ -198,13 +198,13 @@ cards), already optimized: `hero-worship`, `vision-youth-reading`, `join-sisters
 - [x] 1. `app-button-link` component
 - [x] 2. Event model, data and `EventService`
 - [x] 3. Hero
-- [x] 4. Mission (signature animation). **Waiting for Isaac's review before going on**
-- [ ] 5. Vision
-- [ ] 6. `app-carousel`, `app-event-card` and the events section
-- [ ] 7. Join us
-- [ ] 8. Programs
-- [ ] 9. Resources
-- [ ] 10. Give
+- [x] 4. Mission (signature animation). Reviewed by Isaac (softer word growth)
+- [x] 5. Vision
+- [x] 6. `app-carousel`, `app-event-card` and the events section
+- [x] 7. Join us
+- [x] 8. Programs
+- [x] 9. Resources
+- [x] 10. Give
 - [ ] 11. Final review: 360px, 768px and 1280px; keyboard; reduced motion; AXE;
       `web-design-guidelines`
 
