@@ -1,6 +1,6 @@
 # LFAE.Client
 
-Angular 22 front end for **Life For All Europe (LFAE)**. It uses SSR with hydration (`@angular/ssr` + Express), Tailwind CSS v4, Angular CDK and `@ng-icons`. The backend is a separate Spring Boot API, reached through `/api/**`.
+Angular 22 front end for **Life For All Europe (LFAE)**. It uses SSR with hydration (`@angular/ssr`, deployed to Cloudflare Workers), Tailwind CSS v4, Angular CDK and `@ng-icons`. The backend is a separate Spring Boot API, reached through `/api/**`.
 
 ## Product context
 
@@ -57,7 +57,8 @@ Package manager is **pnpm** (`packageManager: pnpm@12`).
 
 - `pnpm start`: dev server on http://localhost:4200. The dev configuration uses [proxy.conf.json](proxy.conf.json) to forward `/api/**` to `http://localhost:8080` (the backend must be running there).
 - `pnpm build`: production build to `dist/LFAE.Client/` (browser + server bundles).
-- `pnpm serve:ssr:LFAE.Client`: run the built SSR server (port `PORT` or 4000).
+- `pnpm serve:ssr:LFAE.Client`: run the built app locally with `wrangler dev` (Workers runtime, http://localhost:8787). Build first.
+- `pnpm deploy`: build and `wrangler deploy`. Production deploys run automatically through Workers Builds (config in [wrangler.jsonc](wrangler.jsonc)); allowed SSR hosts are in `security.allowedHosts` in angular.json.
 - `pnpm lint`: ESLint over `src/**/*.ts` and `src/**/*.html`.
 - `pnpm test`: Vitest through `@angular/build:unit-test` (jsdom). There are no spec files yet; schematics are set to `skipTests: true`.
 - `start:lan` and `build:test` call configurations `lan` and `test`, which do **not** exist in [angular.json](angular.json) yet. They fail until those configurations are added.
@@ -68,7 +69,7 @@ Production budgets: initial bundle 500kB warning / 1MB error; **component styles
 
 ```
 src/
-  main.ts / main.server.ts / server.ts   browser bootstrap, server bootstrap, Express SSR server
+  main.ts / main.server.ts / server.ts   browser bootstrap, server bootstrap, Workers fetch handler
   app/
     app.config.ts            router, hydration, HttpClient + errorInterceptor, GlobalErrorHandler
     app.config.server.ts     merges server rendering + serverRoutes

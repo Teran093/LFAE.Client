@@ -34,7 +34,7 @@ The application has two areas:
 ## Tech stack
 
 - [Angular 22](https://angular.dev): standalone components, signals, zoneless change detection
-- Angular SSR + Express: pages are prerendered, server-rendered or client-rendered depending on the route
+- Angular SSR on Cloudflare Workers: pages are prerendered, server-rendered or client-rendered depending on the route
 - [Tailwind CSS 4](https://tailwindcss.com) with custom design tokens
 - [Angular CDK](https://material.angular.dev/cdk) for overlays and accessibility
 - [ng-icons](https://ng-icons.github.io/ng-icons) (Phosphor, Lucide, Tabler, Simple Icons)
@@ -64,7 +64,7 @@ Open `http://localhost:4200`. In development, requests to `/api/**` are proxied 
 | ---------------------------- | ---------------------------------------------------------- |
 | `pnpm start`                 | Start the dev server with live reload                      |
 | `pnpm build`                 | Production build (browser + server) in `dist/LFAE.Client/` |
-| `pnpm serve:ssr:LFAE.Client` | Run the built SSR server (default port 4000, or `PORT`)    |
+| `pnpm serve:ssr:LFAE.Client` | Run the built app with `wrangler dev` (port 8787)          |
 | `pnpm watch`                 | Rebuild in development mode on every change                |
 | `pnpm lint`                  | Lint TypeScript and HTML templates                         |
 | `pnpm test`                  | Run unit tests with Vitest                                 |
@@ -80,7 +80,7 @@ src/
 │   └── shared/      Reusable UI: components, directives, icons, models, utils
 ├── styles/          Design tokens, color roles and shared control styles
 ├── styles.css       Global stylesheet entry point
-└── server.ts        Express server for SSR
+└── server.ts        Workers fetch handler for SSR
 ```
 
 ## Contributing
