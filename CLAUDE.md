@@ -142,6 +142,8 @@ Pick the tool by the kind of motion:
 - Animations that must start on the first paint (e.g. the hero photo's zoom) are CSS keyframes inside `@media (prefers-reduced-motion: no-preference)`: GSAP loads after the first paint, so it would make them jump.
 - GSAP can't tween `oklch` colors (all the tokens): tween a CSS custom property instead (e.g. `--lit`) and mix the color in CSS with `color-mix()`. Use `fromTo()` for custom properties without a value of their own.
 - Transforms (`scale`, `x`, `y`) are ignored on `inline` elements: make them `inline-block`.
+- GSAP takes over an element's CSS `rotate`/`translate`/`scale`, so CSS hover effects on them stop working. Let GSAP move an outer wrapper and keep the CSS tilt and hover on an inner element (see the polaroids in `home-join`).
+- Elements that animate in from the sides can make the page scroll sideways on phones: give their section `overflow-x-clip` (not `overflow-hidden`, which would break ScrollTrigger).
 - `SplitText` (`injectGsap(setup, { splitText: true })`): put a plain copy of the text in `sr-only`, mark the animated copy `aria-hidden="true"` and split it with `aria: 'none'`. Elements created at runtime need `:host ::ng-deep` to be styled. See `home-mission`.
 
 **Carousel rules:** no autoplay (WCAG 2.2.2), visible previous/next buttons (`app-button`) and keyboard support, not only swipe gestures. Slides render as a normal list on the server; Embla starts in the browser. Use the shared `app-carousel` (it already does all of this, including showing a slide that gets keyboard focus); give each projected slide `role="listitem"`.
