@@ -1,6 +1,5 @@
 @reference "#styles.css";
 
-/* A thin gold line on top separates it from the programs above without another color band */
 :host {
-  @apply block border-t-4 border-tertiary bg-white;
+  @apply block bg-white;
 }

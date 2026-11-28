@@ -3,6 +3,9 @@ import {
   phosphorCalendarBlank,
   phosphorEmpty,
   phosphorMapPin,
+  phosphorMusicNotes,
+  phosphorPalette,
+  phosphorPresentationChart,
 } from '@ng-icons/phosphor-icons/regular';
 import { phosphorCaretDownFill } from '@ng-icons/phosphor-icons/fill';
 import {
@@ -23,6 +26,9 @@ export const NG_ICON_LIST = {
   phosphorEmpty,
   phosphorCalendarBlank,
   phosphorMapPin,
+  phosphorMusicNotes,
+  phosphorPalette,
+  phosphorPresentationChart,
   phosphorCaretDownFill,
   phosphorCaretLeftBold,
   phosphorCaretRightBold,

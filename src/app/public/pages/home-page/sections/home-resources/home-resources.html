@@ -1,19 +1,35 @@
-<section
-  class="mx-auto flex max-w-6xl flex-col items-start gap-6 px-6 py-16 md:flex-row md:items-center md:justify-between md:px-12"
-  aria-labelledby="resources-title"
->
-  <div class="flex max-w-2xl flex-col gap-3">
-    <h2 id="resources-title" class="text-2xl sm:text-3xl">
-      <!-- TODO: i18n -->
-      Resources for churches
-    </h2>
-    <p>
-      <!-- TODO: i18n -->
-      Hymns and lyrics, visual identity and conference materials, ready to use.
-    </p>
+<section class="mx-auto max-w-6xl px-6 py-20 md:px-12" aria-labelledby="resources-title">
+  <!-- A panel of its own, so the section stands out between the programs and the give band -->
+  <div
+    class="grid items-center gap-10 rounded-3xl bg-primary/5 p-8 ring-1 ring-primary/10 md:p-12 lg:grid-cols-[1fr_auto]"
+  >
+    <div class="flex flex-col items-start gap-5">
+      <h2 id="resources-title">
+        <!-- TODO: i18n -->
+        Resources for churches
+      </h2>
+      <p class="max-w-xl">
+        <!-- TODO: i18n -->
+        Hymns and lyrics, visual identity and conference materials, ready to use.
+      </p>
+      <app-button-link link="/resources" size="large" rounded="medium">
+        <!-- TODO: i18n -->
+        See resources
+      </app-button-link>
+    </div>
+
+    <!-- What's inside, as a list (not cards): only the button above is a link -->
+    <ul class="grid grid-cols-3 gap-4 sm:gap-8">
+      @for (kind of kinds; track kind.icon) {
+        <li class="flex flex-col items-center gap-3 text-center">
+          <span
+            class="flex size-16 items-center justify-center rounded-2xl bg-white text-tertiary shadow-md ring-1 ring-primary/10 sm:size-20"
+          >
+            <span [appIcon]="kind.icon" [size]="36"></span>
+          </span>
+          <span class="max-w-28 text-base font-semibold leading-snug">{{ kind.label }}</span>
+        </li>
+      }
+    </ul>
   </div>
-  <app-button-link class="shrink-0" link="/resources" size="large" rounded="medium">
-    <!-- TODO: i18n -->
-    See resources
-  </app-button-link>
 </section>
