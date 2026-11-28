@@ -1,12 +1,18 @@
-import {} from '@ng-icons/simple-icons';
+import { simpleInstagram, simpleSpotify, simpleYoutube } from '@ng-icons/simple-icons';
 import {
+  phosphorArrowUpRight,
   phosphorCalendarBlank,
+  phosphorCaretDown,
   phosphorEmpty,
+  phosphorEnvelope,
+  phosphorGlobe,
   phosphorHandHeart,
+  phosphorList,
   phosphorMapPin,
   phosphorMusicNotes,
   phosphorPalette,
   phosphorPresentationChart,
+  phosphorX,
 } from '@ng-icons/phosphor-icons/regular';
 import { phosphorCaretDownFill } from '@ng-icons/phosphor-icons/fill';
 import {
@@ -25,17 +31,26 @@ import { lucideHome } from '@ng-icons/lucide';
 export const NG_ICON_LIST = {
   // Phosphor icons
   phosphorEmpty,
+  phosphorEnvelope,
+  phosphorGlobe,
   phosphorHandHeart,
+  phosphorArrowUpRight,
   phosphorCalendarBlank,
+  phosphorCaretDown,
+  phosphorList,
   phosphorMapPin,
   phosphorMusicNotes,
   phosphorPalette,
   phosphorPresentationChart,
+  phosphorX,
   phosphorCaretDownFill,
   phosphorCaretLeftBold,
   phosphorCaretRightBold,
   phosphorCheckBold,
   // Simple icons
+  simpleInstagram,
+  simpleSpotify,
+  simpleYoutube,
   // Lucide icons
   lucideKey,
   lucideHome,

@@ -7,6 +7,9 @@
   --font-display: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Fira Sans", ui-sans-serif, system-ui, sans-serif;
 
+  /* Height of the public navbar: `h-navbar`, and for full-screen sections below it */
+  --spacing-navbar: 4.5rem;
+
   /* Base */
   --color-primary: oklch(30.2% 0.043 231.5); /* #153240 */
   --color-secondary: oklch(43% 0.055 220); /* #295765 */

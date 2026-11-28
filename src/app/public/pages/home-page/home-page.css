@@ -1,6 +1,6 @@
 @reference "#styles.css";
 
-/* The window never scrolls in this app: the page scrolls inside its own host */
+/* No scroll of its own: the layout scrolls the page and the footer together */
 :host {
-  @apply bg-surface flex size-full flex-col overflow-y-auto;
+  @apply block grow bg-surface;
 }

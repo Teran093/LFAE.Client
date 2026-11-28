@@ -1,0 +1,26 @@
+@reference "#styles.css";
+
+:host {
+  @apply block;
+}
+
+/* Bar links: large target, and a gold line under the hovered or current page */
+.nav-link {
+  @apply relative inline-flex min-h-12 cursor-pointer items-center gap-1.5 rounded-lg px-3 font-display text-lg font-semibold text-surface;
+}
+.nav-link::after {
+  @apply absolute inset-x-3 bottom-1.5 h-0.5 origin-left scale-x-0 rounded-full bg-tertiary-light content-[''];
+}
+.nav-link:is(:hover, .is-current)::after {
+  @apply scale-x-100;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-link::after {
+    @apply transition-transform duration-300 ease-out;
+  }
+}
+
+/* Panel entries (dropdowns): big, readable rows on a light card */
+.panel-link {
+  @apply flex flex-col gap-0.5 rounded-xl px-4 py-3 text-left text-lg text-primary hover:bg-primary/5;
+}

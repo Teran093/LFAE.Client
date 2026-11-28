@@ -31,6 +31,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
  */
 @Directive({
   selector: '[appOverlay]',
+  // Lets a template read the state, e.g. #trigger="appOverlay" then trigger.isOpen()
+  exportAs: 'appOverlay',
   // ARIA only when there is a panel: a host without one (e.g. a plain nav link) is not a button
   host: {
     '[attr.role]': 'actsAsButton() ? "button" : null',

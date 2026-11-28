@@ -1,4 +1,21 @@
-<app-navbar class="shrink-0 flex"></app-navbar>
-<main class="grow overflow-hidden min-h-0">
-  <router-outlet></router-outlet>
-</main>
+<!-- First stop for keyboard users: jump over the navbar -->
+<!-- TODO: i18n -->
+<a
+  href="#main-content"
+  class="sr-only z-50 rounded-lg bg-surface px-4 py-3 font-semibold text-primary focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+  (click)="skipToContent($event)"
+  >Skip to content</a
+>
+
+<app-navbar class="shrink-0"></app-navbar>
+
+<!--
+  The only scrolling element: the window never scrolls (see CLAUDE.md). <main> and the footer are
+  siblings inside it, so the footer stays the site's footer landmark (not part of <main>).
+-->
+<div #scroller class="min-h-0 grow overflow-y-auto">
+  <main #main id="main-content" tabindex="-1" class="flex min-h-full flex-col outline-none">
+    <router-outlet (activate)="scrollToTop()"></router-outlet>
+  </main>
+  <app-footer></app-footer>
+</div>

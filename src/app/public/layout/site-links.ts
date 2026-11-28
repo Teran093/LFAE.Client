@@ -1,0 +1,88 @@
+import { AppIconName } from '../../shared/directives/icon.directive';
+
+/*
+ * Links shared by the navbar, the mobile menu and the footer, so the three menus can't drift
+ * apart. Links that start with http(s) are external and open in a new tab.
+ */
+
+/** A link in a menu. `description` is an optional second line (dropdown panels). */
+export interface SiteLink {
+  label: string;
+  link: string;
+  description?: string;
+}
+
+/** A top-level menu entry: a plain link, or a group whose links open in a dropdown. */
+export type NavItem = SiteLink | { label: string; children: SiteLink[] };
+
+export const IMMERSION_URL =
+  'https://oquetemosvistoeouvido.com.br/category/imersao/imersao-ingles/';
+export const CONTACT_EMAIL = 'staff@lifeforall-europe.org';
+
+// TODO: i18n (labels and descriptions)
+const PROGRAMS: SiteLink[] = [
+  {
+    label: 'CEAPE',
+    link: '/ceape',
+    description: 'Missionary training in Torres Vedras, Portugal.',
+  },
+  { label: 'Immersion', link: IMMERSION_URL, description: 'Daily devotionals' },
+];
+
+/** Main navigation, few items on purpose (older visitors). Churches first: the main goal. */
+// TODO: add Beliefs and Contact under "About us" once Isaac decides those pages (MIGRATION.md)
+export const MAIN_NAV: NavItem[] = [
+  { label: 'Churches', link: '/churches' },
+  { label: 'Events', link: '/events' },
+  { label: 'Programs', children: PROGRAMS },
+  { label: 'Resources', link: '/resources' },
+  { label: 'About us', link: '/about' },
+];
+
+/** Footer link columns. Privacy and Terms pages are still to be migrated. */
+// TODO: i18n (headings and labels)
+export const FOOTER_COLUMNS: { heading: string; links: SiteLink[] }[] = [
+  {
+    heading: 'Explore',
+    links: [
+      { label: 'Churches', link: '/churches' },
+      { label: 'Events', link: '/events' },
+      { label: 'Resources', link: '/resources' },
+      { label: 'Give', link: '/offerings' },
+    ],
+  },
+  { heading: 'Programs', links: PROGRAMS },
+  {
+    heading: 'The ministry',
+    links: [
+      { label: 'About us', link: '/about' },
+      { label: 'Privacy policy', link: '/privacy' },
+      { label: 'Terms of service', link: '/terms' },
+    ],
+  },
+];
+
+/** The ministry's channels: following them is a recurring call to action. */
+export const SOCIAL_LINKS: (SiteLink & { icon: AppIconName })[] = [
+  { label: 'YouTube', link: 'https://www.youtube.com/@lifeforall-europe', icon: 'simpleYoutube' },
+  {
+    label: 'Spotify',
+    link: 'https://open.spotify.com/show/7omrpEfEN794JONo8jfQpV',
+    icon: 'simpleSpotify',
+  },
+  {
+    label: 'Instagram',
+    link: 'https://www.instagram.com/life.for.all.europe',
+    icon: 'simpleInstagram',
+  },
+];
+
+export const PARTNER_LINKS: SiteLink[] = [
+  { label: 'Editora Árvore da Vida', link: 'https://arvoredavida.org.br' },
+  { label: 'Instituto Vida Para Todos', link: 'https://institutovidaparatodos.org.br' },
+];
+
+/** True for full URLs (other sites). */
+export function isExternal(link: string): boolean {
+  return /^https?:\/\//.test(link);
+}

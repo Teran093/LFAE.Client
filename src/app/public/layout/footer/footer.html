@@ -1,0 +1,108 @@
+<!-- TODO: i18n (all strings and aria-labels in this file) -->
+<footer class="relative isolate overflow-hidden bg-primary-active text-surface">
+  <!-- The crown closes the page, large and faint, as in the hero -->
+  <img
+    ngSrc="/images/brand/lfae-crown-white.webp"
+    width="1024"
+    height="613"
+    alt=""
+    class="pointer-events-none absolute -right-64 -bottom-40 -z-10 w-[48rem] max-w-none opacity-[0.03]"
+  />
+
+  <div class="mx-auto flex max-w-6xl flex-col gap-12 px-6 pt-16 pb-8 md:px-12 md:pt-20">
+    <div class="grid gap-12 lg:grid-cols-[2fr_3fr]">
+      <!-- Brand: who we are, how to write to us and where to follow us -->
+      <div class="flex flex-col items-start gap-6">
+        <a routerLink="/" aria-label="Life For All Europe, home page" class="rounded">
+          <img
+            ngSrc="/images/brand/lfae-logo-horizontal-white.webp"
+            width="171"
+            height="40"
+            alt=""
+          />
+        </a>
+        <!-- TODO: confirm with the ministry (translated from the Astro footer) -->
+        <p class="max-w-sm text-base text-surface">
+          Churches and a Christian community in Portugal, Spain and Germany, proclaiming the gospel
+          of the kingdom.
+        </p>
+        <a
+          [href]="'mailto:' + email"
+          class="flex items-center gap-2 text-base font-semibold underline decoration-tertiary-light underline-offset-4 hover:decoration-2"
+        >
+          <span appIcon="phosphorEnvelope" [size]="20" class="text-tertiary-light"></span>
+          {{ email }}
+        </a>
+        <ul class="flex gap-3" aria-label="Follow us">
+          @for (social of socials; track social.link) {
+            <li>
+              <a
+                [href]="social.link"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex size-12 items-center justify-center rounded-full ring-1 ring-surface/30 transition-colors hover:bg-surface hover:text-primary motion-reduce:transition-none"
+                [attr.aria-label]="social.label + ' (opens in a new tab)'"
+              >
+                <span [appIcon]="social.icon" [size]="20"></span>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <nav aria-label="Footer navigation" class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+        @for (column of columns; track column.heading) {
+          <div class="flex flex-col gap-3">
+            <h2 class="text-base font-bold text-tertiary-light">{{ column.heading }}</h2>
+            <ul class="flex flex-col gap-1">
+              @for (item of column.links; track item.link) {
+                <li>
+                  @if (isExternal(item.link)) {
+                    <a
+                      [href]="item.link"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="footer-link"
+                    >
+                      {{ item.label }}
+                      <span appIcon="phosphorArrowUpRight" [size]="16"></span>
+                      <span class="sr-only">(opens in a new tab)</span>
+                    </a>
+                  } @else {
+                    <a [routerLink]="item.link" class="footer-link">{{ item.label }}</a>
+                  }
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      </nav>
+    </div>
+
+    <div
+      class="flex flex-col gap-4 border-t border-surface/15 pt-6 text-base sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p class="flex flex-wrap gap-x-4">
+        <span>© {{ year }} Life For All Europe</span>
+        <span>A ministry of ACIP</span>
+      </p>
+      <div class="flex flex-col gap-x-4 sm:flex-row sm:items-center">
+        <p id="footer-partners">In partnership with</p>
+        <ul class="flex flex-wrap gap-x-4" aria-labelledby="footer-partners">
+          @for (partner of partners; track partner.link) {
+            <li>
+              <a
+                [href]="partner.link"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="footer-link font-semibold"
+              >
+                {{ partner.label }}<span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
