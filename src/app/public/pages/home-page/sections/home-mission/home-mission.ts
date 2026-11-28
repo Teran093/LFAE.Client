@@ -1,0 +1,44 @@
+import { Component } from '@angular/core';
+import { injectGsap } from '../../../../../shared/utils/gsap';
+
+/** The ministry's mission and its verse, Matthew 24:14: the page's signature moment. */
+@Component({
+  selector: 'app-home-mission',
+  styleUrl: './home-mission.css',
+  templateUrl: './home-mission.html',
+})
+export class HomeMission {
+  constructor() {
+    injectGsap(
+      ({ gsap, SplitText }) => {
+        // aria 'auto' keeps the quote readable as one sentence for screen readers
+        const split = SplitText!.create('.mission-quote', {
+          type: 'words',
+          aria: 'auto',
+          tag: 'span',
+          wordsClass: 'mission-word',
+        });
+
+        // The words light up one by one, following the scroll (scrub), as if read aloud.
+        // GSAP can't tween oklch colors, so it tweens --lit and the CSS mixes the color.
+        // fromTo, not from: --lit has no value of its own, so from() would end at 0 (invisible).
+        gsap.fromTo(
+          split.words,
+          { '--lit': 70 },
+          {
+            '--lit': 100,
+            stagger: 0.1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.mission-quote',
+              start: 'top 80%',
+              end: 'bottom 45%',
+              scrub: true,
+            },
+          },
+        );
+      },
+      { splitText: true },
+    );
+  }
+}

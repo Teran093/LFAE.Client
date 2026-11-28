@@ -1,0 +1,13 @@
+@reference "#styles.css";
+
+:host {
+  @apply block bg-surface;
+}
+
+/*
+ * Words created by SplitText at runtime (ng-deep: Angular doesn't scope dynamic elements).
+ * --lit goes from 70 (muted, still 5:1 contrast) to 100 (full navy) as the visitor scrolls.
+ */
+:host ::ng-deep .mission-word {
+  color: color-mix(in srgb, var(--color-primary) calc(var(--lit, 100) * 1%), var(--color-surface));
+}

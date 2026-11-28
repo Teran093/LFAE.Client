@@ -195,10 +195,10 @@ cards), already optimized: `hero-worship`, `vision-youth-reading`, `join-sisters
 
 ### Build steps (Isaac and Claude)
 
-- [ ] 1. `app-button-link` component
-- [ ] 2. Event model, data and `EventService`
-- [ ] 3. Hero
-- [ ] 4. Mission (signature animation). **Isaac reviews it before going on**
+- [x] 1. `app-button-link` component
+- [x] 2. Event model, data and `EventService`
+- [x] 3. Hero
+- [x] 4. Mission (signature animation). **Waiting for Isaac's review before going on**
 - [ ] 5. Vision
 - [ ] 6. `app-carousel`, `app-event-card` and the events section
 - [ ] 7. Join us
