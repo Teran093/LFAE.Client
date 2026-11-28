@@ -19,7 +19,7 @@ Life For All Europe (LFAE) is an evangelical Christian ministry with churches in
 - **Channels:** Instagram, YouTube and Spotify, which publish daily spiritual content. Inviting visitors to subscribe is a recurring call to action.
 - **Contact:** staff@lifeforall-europe.org. A common goal of a visitor is to get connected with a local church community in their city.
 - **Tone:** welcoming, inclusive, community-oriented and Christ-centered. Typical imagery shows young people reading devotionals together, messages given at the European Conference, and members embracing.
-- **Content rule:** never write doctrinal or theological copy (statement of faith, Bible interpretations, the ministry's descriptions of itself). The ministry provides this text. Use clearly marked placeholders until it does.
+- **Content rule:** never write doctrinal or theological copy (statement of faith, Bible interpretations, the ministry's descriptions of itself). The ministry provides this text. Use clearly marked placeholders until it does. Never invent facts, dates, names, addresses or numbers either.
 
 ### Planned scope
 
@@ -43,7 +43,7 @@ Dashboard (`dashboard/`, routes under `/dashboard`, auth required):
 - Manage languages and countries.
 - Manage the invitation letters for events.
 
-Current status: every public page is an empty stub, and the dashboard only has a home page. The Offerings page and route don't exist yet. Leaflet isn't installed yet. Only the languages API (`LanguageService`) is wired up. The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
+Current status: the home page and the public layout (navbar, mobile menu, footer) are built; the other public pages are empty stubs being migrated from the Astro site (see MIGRATION.md while it exists). The dashboard only has a home page. The Offerings page and route don't exist yet. Leaflet isn't installed yet. Only the languages API (`LanguageService`) is wired up. The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
 
 ### Audience and design direction
 
@@ -51,6 +51,7 @@ The site has to work for older adults, who visit and use it most, while also app
 
 - Readable first: generous font sizes (body text at least 16px), strong contrast (WCAG AA as a minimum), clear headings and plenty of spacing.
 - Obvious navigation: few top-level items, descriptive labels, large click and tap targets, and no actions hidden behind hover-only or gesture-only interactions.
+- Headings in sentence case ("Upcoming events", not "Upcoming Events"). Text left-aligned; center only short quotations.
 - Modern feel: bold photography, the brand tokens in `token.css`, subtle transitions, and a polished mobile layout. Respect `prefers-reduced-motion`, and never let visual effects hurt readability.
 - The tone is warm and welcoming, contemporary but not trendy for its own sake. The ministry is evangelical and somewhat modern, but not edgy.
 - The site is multilingual (Portuguese, Spanish, English, French, German, Italian). Keep UI strings ready for translation, and avoid layouts that break with longer text.
@@ -176,6 +177,7 @@ Comments MUST be short and concise: one line in most cases. The reader to write 
 The project ships these skills in [.claude/skills/](.claude/skills/) (sources and licenses in [SOURCES.md](.claude/skills/SOURCES.md)):
 
 - `new-page`: scaffolds a page with its route, title and SSR render mode.
+- `migrate-page` (temporary, migration branch only): migrates one Astro page following MIGRATION.md. Deleted with that file.
 - `frontend-design`: visual direction for new or reworked UI. Brand and product rules in this file win over its defaults.
 - `accessibility`, `seo`, `core-web-vitals`: WCAG 2.2, SEO and performance audits.
 - `gsap-core`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-performance`, `gsap-plugins`: official GSAP guidance.
@@ -221,6 +223,10 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 - It MUST pass all AXE checks.
 - It MUST follow all WCAG AA minimums, including focus management, color contrast, and ARIA attributes.
+- Every page has exactly one `<h1>` and headings in order (no skipped levels). The public layout already provides the landmarks and the "Skip to content" link.
+- Interactive targets are at least 44×44 CSS px (links inside running text are the exception).
+- Never convey information by color alone, and never put text inside images (dates, names and titles are HTML text).
+- Links to other sites open in a new tab, use `rel="noopener noreferrer"` and say so with sr-only text ("(opens in a new tab)").
 
 ### Components
 
