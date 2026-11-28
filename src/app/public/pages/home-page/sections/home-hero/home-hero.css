@@ -1,0 +1,22 @@
+@reference "#styles.css";
+
+:host {
+  @apply block min-h-full;
+}
+
+/*
+ * Slow zoom-out of the photo on load. It's CSS, not GSAP: GSAP loads after the first paint,
+ * so the photo would visibly jump when the animation started. Only transform is animated,
+ * so the photo (the page's LCP) is still painted right away.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-photo {
+    animation: hero-zoom 8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.08);
+  }
+}

@@ -1,4 +1,6 @@
 @reference "#styles.css";
+
+/* The window never scrolls in this app: the page scrolls inside its own host */
 :host {
-  @apply bg-surface flex size-full flex-col;
+  @apply bg-surface flex size-full flex-col overflow-y-auto;
 }
