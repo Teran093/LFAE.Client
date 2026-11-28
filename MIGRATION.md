@@ -221,7 +221,7 @@ rebuild them; add links in one place.
   (external). Below `lg`: logo, _Give_ (from `sm`) and a _Menu_ button with a visible label.
 - **Mobile menu**: a native modal `<dialog>` (focus stays inside, Esc closes, focus returns to
   _Menu_). Full screen on phones, a side sheet on tablets. Big rows, _Give_ and the languages.
-- **Footer**: the ministry line, the email, the three channels, link columns, the legal line and
+- **Footer**: the ministry line (confirmed by Isaac), the email, the three channels, link columns, the legal line and
   the partners. It is darker than the navy sections (`primary-active`) so it never merges with
   a navy band above it.
 - **Scrolling**: the layout has one scroll area with `<main>` and the footer. Pages don't scroll
@@ -231,11 +231,9 @@ rebuild them; add links in one place.
 - Gotcha: a `hidden` class on a component's host (e.g. `<app-button-link class="hidden">`) loses
   to the component's own `display` style. Wrap it in a `<div class="hidden …">` instead.
 
-Pending, ask Isaac:
+Pending, ask Isaac (the Astro "Visit us on a Sunday" band is left out on purpose):
 
 - [ ] Beliefs and Contact in the menus (under _About us_) once those pages are decided.
-- [ ] The footer's ministry line is translated from the Astro footer: confirm it with the ministry.
-- [ ] The Astro "Visit us on a Sunday" band above the footer: depends on the churches decisions.
 
 ## Done means
 
