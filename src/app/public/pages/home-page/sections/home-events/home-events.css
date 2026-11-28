@@ -4,12 +4,19 @@
   @apply block;
 }
 
+/* Width of the photo's soft left edge; registered so it can be transitioned */
+@property --photo-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /*
  * Expanding posters (large screens, mouse, motion allowed). The carousel is static here, so the
  * cards are a plain flex row: the hovered or keyboard-focused card grows (flex-grow) and the
  * others shrink. Flex handles the edges: the first card grows right, the last one left, the
  * middle one both ways. The card grows under the cursor, so the hover never flickers.
- * The photo stays put and the widening card uncovers more of it, like a curtain opening.
+ * Open, the photo slides aside to the right and the text stays on the card's own navy.
  * Cards are styled through ::ng-deep because they belong to app-event-card.
  */
 @media (min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -37,25 +44,34 @@
     @apply text-xl;
   }
 
-  /* The widening is the effect: no photo zoom on top of it */
+  /* The photo moves together with the card, its left edge fading into the navy */
+  :host ::ng-deep .events-carousel .event-photo {
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--photo-fade));
+    transition:
+      left 0.7s cubic-bezier(0.45, 0, 0.2, 1),
+      --photo-fade 0.7s cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  /* The slide is the effect: no photo zoom on top of it */
   :host ::ng-deep .events-carousel .event-photo img {
     scale: none;
   }
-
-  /* The veils and the badge follow the widening, a moment later, instead of all at once */
-  :host ::ng-deep .events-carousel :is(.event-veil, .event-veil-side) {
-    transition: opacity 0.5s ease 0.15s;
+  /* Closing: the veil returns at once, so the text is never left on a bare photo */
+  :host ::ng-deep .events-carousel .event-veil {
+    transition: opacity 0.3s ease;
   }
   :host ::ng-deep .events-carousel .event-badge {
     transition: background-color 0.5s ease 0.15s;
   }
 
-  /* Open: a soft navy fade from the left replaces the bottom one; the photo shows on the right */
+  /* Open: the photo starts just past the text, which no longer needs the veil */
+  :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-photo {
+    left: 14rem;
+    --photo-fade: 3rem;
+  }
+  /* Opening: the veil waits until the photo has left the text behind */
   :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-veil {
     opacity: 0;
-  }
-  :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-veil-side {
-    opacity: 1;
+    transition: opacity 0.35s ease 0.4s;
   }
   /* Already on navy, so the badge box would only add noise */
   :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-badge {
