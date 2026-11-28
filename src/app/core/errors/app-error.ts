@@ -38,7 +38,8 @@ export type KnownErrorCode =
   | 'BAD_REQUEST'
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
-  | 'NOT_FOUND';
+  | 'NOT_FOUND'
+  | 'BACKEND_UNAVAILABLE';
 
 /** Known error code autocomplete with support for dynamic backend codes. */
 export type AppErrorCode = KnownErrorCode | (string & {});
@@ -52,5 +53,6 @@ export const ERROR_I18N_KEYS: Record<string, string> = {
   FORBIDDEN: 'ERRORS.FORBIDDEN',
   NOT_FOUND: 'ERRORS.NOT_FOUND',
   SERVER_ERROR: 'ERRORS.SERVER',
+  BACKEND_UNAVAILABLE: 'ERRORS.BACKEND_UNAVAILABLE',
   EVENT_INVALID_DATES: 'ERRORS.EVENT_INVALID_DATES',
 };

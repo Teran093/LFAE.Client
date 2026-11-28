@@ -100,7 +100,7 @@ Code runs on the server too. Guard browser-only APIs (`window`, `document`, `ale
 
 ### Data access
 
-Services use `httpResource` for reads and `HttpClient` for writes, then call `.reload()` on the resource. [language.service.ts](src/app/shared/services/language.service.ts) is the reference pattern. API URLs are relative (`/api/...`). New singleton services use `@Service()` from `@angular/core`.
+Services use `httpResource` for reads and `HttpClient` for writes, then call `.reload()` on the resource. [language.service.ts](src/app/shared/services/language.service.ts) is the reference pattern. API URLs are built from the `API_BASE_URL` token ([api-base-url.ts](src/app/core/tokens/api-base-url.ts)): `''` in development (relative `/api/...` through the proxy), `null` in production because no backend is deployed yet. When it is `null`, `httpResource` request functions return `undefined` (no request) and write methods return `throwError(backendUnavailableError)`. New singleton services use `@Service()` from `@angular/core`.
 
 ### Shared UI system
 

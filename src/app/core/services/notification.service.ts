@@ -40,6 +40,7 @@ export class NotificationService {
       'ERRORS.NOT_FOUND': 'The requested resource does not exist.',
       'ERRORS.EVENT_INVALID_DATES': 'The end date cannot be earlier than the start date.',
       'ERRORS.VALIDATION': 'Please review the entered data.',
+      'ERRORS.BACKEND_UNAVAILABLE': 'This feature is not available yet.',
     };
     return mockTranslations[key] || fallback || 'Unknown error';
   }
