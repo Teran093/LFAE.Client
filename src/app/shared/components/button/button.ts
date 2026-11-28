@@ -19,7 +19,8 @@ export class Button extends VariantBase {
   public active = input<boolean>(false);
   /** Horizontal alignment of the content. */
   public align = input<Align>('center');
-  public tabindex = input<number>(-1);
+  /** Keep 0 so keyboard users can reach the button; -1 removes it from the Tab order. */
+  public tabindex = input<number>(0);
   /** Options of the dropdown menu. Without options, it's a plain button. */
   public menuOptions = input<MenuOption[]>();
   public menuPlaceholder = input<string>();
