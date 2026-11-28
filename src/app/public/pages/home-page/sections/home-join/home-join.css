@@ -1,5 +1,24 @@
 @reference "#styles.css";
 
 :host {
-  @apply block bg-white;
+  /* Clip the photos while they drop in from the sides; clip (unlike hidden) keeps the page scroll */
+  @apply block overflow-x-clip bg-white;
+}
+
+/* White frame with a thicker bottom edge, like an instant photo */
+.polaroid {
+  @apply m-0 rounded-md bg-white p-2.5 pb-8 shadow-xl ring-1 ring-primary/5;
+  /* GSAP moves the outer .photo-slot, so this tilt and its hover are never overwritten */
+  transition:
+    rotate 0.4s ease,
+    translate 0.4s ease;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .photo-slot:hover {
+    @apply z-10;
+  }
+  .polaroid:hover {
+    @apply rotate-0 -translate-y-2;
+  }
 }

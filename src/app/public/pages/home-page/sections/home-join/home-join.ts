@@ -3,7 +3,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { ButtonLink } from '../../../../../shared/components/button-link/button-link';
 import { injectGsap } from '../../../../../shared/utils/gsap';
 
-/** Invitation to get to know the ministry, with a collage of photos that has depth. */
+/** Invitation to get to know the ministry, next to an album of photos with depth. */
 @Component({
   imports: [NgOptimizedImage, ButtonLink],
   selector: 'app-home-join',
@@ -13,12 +13,23 @@ import { injectGsap } from '../../../../../shared/utils/gsap';
 export class HomeJoin {
   constructor() {
     injectGsap(({ gsap }) => {
-      // Each photo moves at its own speed (data-depth) while the section scrolls by: depth, not 3D
-      gsap.utils.toArray<HTMLElement>('[data-depth]').forEach((photo) => {
-        gsap.to(photo, {
-          yPercent: Number(photo.dataset['depth']),
+      gsap.utils.toArray<HTMLElement>('.photo-slot').forEach((slot) => {
+        const drop = Number(slot.dataset['drop']);
+
+        // Drop into place: extra tilt and offset that settle as the album scrolls into view
+        gsap.from(slot, {
+          rotation: drop,
+          xPercent: drop * 1.5,
+          yPercent: -25,
           ease: 'none',
-          scrollTrigger: { trigger: '.join', start: 'top bottom', end: 'bottom top', scrub: true },
+          scrollTrigger: { trigger: '.join', start: 'top 90%', end: 'top 30%', scrub: true },
+        });
+
+        // Depth: each slot then moves at its own speed while the section scrolls by
+        gsap.to(slot, {
+          y: () => (Number(slot.dataset['depth']) / 100) * slot.offsetHeight,
+          ease: 'none',
+          scrollTrigger: { trigger: '.join', start: 'top 30%', end: 'bottom top', scrub: true },
         });
       });
     });
