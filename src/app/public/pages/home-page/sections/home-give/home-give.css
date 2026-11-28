@@ -4,7 +4,46 @@
   @apply block;
 }
 
-/* The crown fades out towards the text, mirroring the hero */
+/* Navy with a soft blue-green light from the opposite corner, for depth */
+.give {
+  background:
+    radial-gradient(
+      ellipse at 0% 100%,
+      color-mix(in srgb, var(--color-secondary) 55%, transparent),
+      transparent 60%
+    ),
+    var(--color-primary);
+}
+
+/* Gold glow plus thin rings around the crown, fading out towards the edges */
+.give-art {
+  background:
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-tertiary-light) 24%, transparent),
+      transparent 38%
+    ),
+    repeating-radial-gradient(
+      circle,
+      transparent 0 3.9rem,
+      color-mix(in srgb, var(--color-tertiary-light) 22%, transparent) 3.9rem 4rem
+    );
+  mask-image: radial-gradient(circle, #000 15%, transparent 68%);
+}
+
+/* The crown in gold: the image only gives the shape, so it reads as the source of the light */
 .give-crown {
-  mask-image: linear-gradient(to left, black 35%, transparent 85%);
+  background-color: var(--color-tertiary-light);
+  mask: url("/images/brand/lfae-crown-white.webp") center / contain no-repeat;
+  opacity: 0.3;
+}
+
+/* The light grows a little while the Give button is hovered or focused */
+@media (prefers-reduced-motion: no-preference) {
+  .give-art {
+    transition: scale 0.8s cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  .give:has(.give-cta a:is(:hover, :focus-visible)) .give-art {
+    scale: 1.06;
+  }
 }

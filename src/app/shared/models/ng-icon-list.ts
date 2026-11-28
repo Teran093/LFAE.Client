@@ -2,6 +2,7 @@ import {} from '@ng-icons/simple-icons';
 import {
   phosphorCalendarBlank,
   phosphorEmpty,
+  phosphorHandHeart,
   phosphorMapPin,
   phosphorMusicNotes,
   phosphorPalette,
@@ -24,6 +25,7 @@ import { lucideHome } from '@ng-icons/lucide';
 export const NG_ICON_LIST = {
   // Phosphor icons
   phosphorEmpty,
+  phosphorHandHeart,
   phosphorCalendarBlank,
   phosphorMapPin,
   phosphorMusicNotes,
