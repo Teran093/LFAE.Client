@@ -15,9 +15,6 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .photo-slot:hover {
-    @apply z-10;
-  }
   .polaroid:hover {
     @apply rotate-0 -translate-y-2;
   }

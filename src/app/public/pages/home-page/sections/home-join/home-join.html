@@ -6,11 +6,12 @@
     Photo album: three polaroids, slightly tilted (their final tilt is CSS, so it shows without
     animation too). GSAP moves the outer slot: it drops into place (data-drop) and moves at its
     own speed (data-depth). The inner polaroid keeps its CSS tilt, which straightens on hover.
+    The stacking is fixed (z-0, z-10, z-20), also on hover: third over second over first.
   -->
   <div class="relative h-[28rem] md:h-[36rem]">
     <div class="absolute inset-[12%] -z-0 rounded-full bg-tertiary-light/30 blur-3xl"></div>
 
-    <div data-depth="-10" data-drop="-14" class="photo-slot absolute top-2 left-0 w-[72%]">
+    <div data-depth="-10" data-drop="-14" class="photo-slot absolute top-2 left-0 z-0 w-[72%]">
       <figure class="polaroid -rotate-4">
         <div class="relative aspect-16/10 overflow-hidden rounded-sm">
           <!-- TODO: i18n (alt) -->
@@ -25,7 +26,7 @@
       </figure>
     </div>
 
-    <div data-depth="8" data-drop="16" class="photo-slot absolute top-[22%] right-0 w-[42%]">
+    <div data-depth="8" data-drop="16" class="photo-slot absolute top-[22%] right-0 z-10 w-[42%]">
       <figure class="polaroid rotate-5">
         <div class="relative aspect-3/4 overflow-hidden rounded-sm">
           <!-- TODO: i18n (alt) -->
@@ -40,7 +41,7 @@
       </figure>
     </div>
 
-    <div data-depth="-4" data-drop="-10" class="photo-slot absolute bottom-0 left-[6%] w-[62%]">
+    <div data-depth="-4" data-drop="-10" class="photo-slot absolute bottom-0 left-[6%] z-20 w-[62%]">
       <figure class="polaroid -rotate-2">
         <div class="relative aspect-16/10 overflow-hidden rounded-sm">
           <!-- TODO: i18n (alt) -->
