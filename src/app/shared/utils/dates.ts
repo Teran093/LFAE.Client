@@ -7,6 +7,19 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 });
 
+const DAY_FORMAT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', timeZone: 'UTC' });
+const MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+/** Day and month of an ISO date as separate parts, for date badges: { day: "5", month: "Dec 2026" }. */
+export function dateBadge(date: string): { day: string; month: string } {
+  const value = new Date(date);
+  return { day: DAY_FORMAT.format(value), month: MONTH_FORMAT.format(value) };
+}
+
 /**
  * Formats an ISO date, or a range of them, for people: "5 December 2026",
  * "5–7 December 2026" or "30 November – 2 December 2026".

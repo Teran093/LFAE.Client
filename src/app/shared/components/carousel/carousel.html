@@ -13,7 +13,7 @@
 <!-- Space is always reserved, so the page doesn't shift when Embla starts in the browser -->
 <div class="flex justify-end gap-3 pt-6" [class.invisible]="!hasNavigation()">
   <app-button
-    variant="primary"
+    [variant]="buttonVariant()"
     [outline]="true"
     rounded="medium"
     [disabled]="!canGoBack()"
@@ -24,7 +24,7 @@
     Previous
   </app-button>
   <app-button
-    variant="primary"
+    [variant]="buttonVariant()"
     [outline]="true"
     rounded="medium"
     [disabled]="!canGoForward()"

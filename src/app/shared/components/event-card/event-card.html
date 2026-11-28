@@ -1,33 +1,44 @@
-<!-- The title link covers the whole card (after:absolute), so the card has a single link -->
+<!--
+  Poster card: the photo fills the card, a navy gradient keeps the text readable, and the
+  fixed aspect ratio gives every card the same height. The title link covers the whole card.
+-->
 <article
-  class="group relative flex h-full flex-col overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-primary/10 focus-within:ring-2 focus-within:ring-primary"
+  class="event-card group relative isolate flex aspect-3/4 flex-col md:aspect-4/5 justify-end overflow-hidden rounded-2xl bg-primary text-surface ring-tertiary-light focus-within:ring-4"
 >
-  <div class="relative aspect-[3/2] overflow-hidden">
-    <img
-      [ngSrc]="event().image"
-      fill
-      sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 85vw"
-      [alt]="event().imageAlt"
-      class="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
-    />
-  </div>
+  <img
+    [ngSrc]="event().image"
+    fill
+    sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 85vw"
+    [alt]="event().imageAlt"
+    class="-z-20 object-cover transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transition-none"
+  />
+  <div
+    class="absolute inset-0 -z-10 bg-linear-to-t from-primary from-30% via-primary/85 via-55% to-primary/0"
+  ></div>
 
-  <div class="flex grow flex-col gap-3 p-5">
-    <h3 class="text-xl">
+  <!-- Date badge: the start day, large, so the date reads at a glance -->
+  <p
+    class="absolute top-4 left-4 flex flex-col items-center rounded-xl bg-primary/90 px-4 py-2 leading-tight"
+  >
+    <span class="font-display text-3xl font-extrabold">{{ badge().day }}</span>
+    <span class="text-sm font-bold text-tertiary-light">{{ badge().month }}</span>
+  </p>
+
+  <!-- Small gold text (status) goes last, on the solid navy at the bottom, for AA contrast -->
+  <div class="flex flex-col gap-2 p-6">
+    <h3 class="line-clamp-2 text-xl text-surface md:text-2xl">
       <a [routerLink]="['/events', event().id]" class="outline-none after:absolute after:inset-0">
         {{ event().title }}
       </a>
     </h3>
-
-    <p class="flex items-center gap-2 text-base">
-      <span appIcon="phosphorCalendarBlank" [size]="20" class="shrink-0 text-tertiary"></span>
+    <p class="flex items-center gap-2">
+      <span appIcon="phosphorCalendarBlank" [size]="20" class="shrink-0 text-tertiary-light"></span>
       {{ dates() }}
     </p>
-    <p class="flex items-center gap-2 text-base">
-      <span appIcon="phosphorMapPin" [size]="20" class="shrink-0 text-tertiary"></span>
+    <p class="flex items-center gap-2">
+      <span appIcon="phosphorMapPin" [size]="20" class="shrink-0 text-tertiary-light"></span>
       {{ event().location }}
     </p>
-
-    <p class="mt-auto pt-2 text-base font-semibold text-secondary">{{ status() }}</p>
+    <p class="pt-1 font-bold text-tertiary-light">{{ status() }}</p>
   </div>
 </article>

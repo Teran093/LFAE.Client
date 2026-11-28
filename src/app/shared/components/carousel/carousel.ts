@@ -24,7 +24,10 @@ import { IconDirective } from '../../directives/icon.directive';
 export class Carousel {
   /** Accessible name of the carousel, e.g. "Upcoming events". */
   public label = input.required<string>();
+  /** Light buttons, for carousels on dark (navy) backgrounds. */
+  public onDark = input<boolean>(false);
 
+  protected buttonVariant = computed(() => (this.onDark() ? 'surface' : 'primary'));
   protected readonly options: EmblaOptionsType = { align: 'start', containScroll: 'trimSnaps' };
   protected readonly events: EmblaEventType[] = ['init', 'reInit', 'select', 'resize'];
 

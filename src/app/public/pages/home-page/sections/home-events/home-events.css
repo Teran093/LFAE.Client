@@ -1,5 +1,5 @@
 @reference "#styles.css";
 
 :host {
-  @apply block bg-surface;
+  @apply block;
 }
