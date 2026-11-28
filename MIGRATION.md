@@ -1,54 +1,154 @@
-# Home page migration: Astro → Angular
+# Astro → Angular migration guide
 
-> **Temporary file.** It only lives on the `dev-astro-angular-migration` branch. The last task
-> of the checklist deletes it, together with the `@MIGRATION.md` line in `CLAUDE.md`, before
-> merging into `main`.
+> **Temporary file.** It only lives on the `dev-astro-angular-migration` branch, which is merged
+> into `main` only when the whole migration is finished. The last task of the checklist deletes
+> this file, together with the `@MIGRATION.md` line in `CLAUDE.md`.
 
-You are building the **home page** of this Angular project, using the Astro site
-(`lfae-website` repository) as a starting point. It is **not a 1:1 copy**: Isaac, the owner of
-this repository, reviewed the Astro home and decided what to keep, drop and redesign. Everything
-in `CLAUDE.md` still applies. Where this file is more specific, it wins.
+## Who does what
 
-Don't change these decisions. If something isn't covered here, **ask Isaac** instead of guessing.
+- **The colleague** (owner of the Astro site, `lfae-website` repository) migrates **the whole
+  Astro site** into this Angular project, page by page.
+- **Isaac** (owner of this repository) and Claude prepare the ground: these guidelines, the base
+  changes the migration needs (shared components, tokens, patterns) and **the home page, built
+  as the reference page**. The home shows how pages must look, move and be structured here.
+
+Everything in `CLAUDE.md` still applies. Where this file is more specific, it wins. Don't change
+these decisions. When a page needs a design decision that isn't written here, **ask Isaac**
+instead of guessing.
+
+## How to migrate a page
+
+1. Check the page's status in [Pages](#pages). If it says "decisions pending", ask Isaac first.
+2. Read the Astro template and content (see [Sources](#sources)).
+3. Scaffold it with the `new-page` skill (route, title, SSR render mode).
+4. Rebuild it with **this project's patterns, as the home does**: shared components, tokens,
+   images, animation rules and English text. Don't port Astro components or CSS 1:1.
+5. Check it as described in [Done means](#done-means), and commit (Conventional Commits in
+   English, e.g. `feat(events): add events page`).
 
 ## Sources
 
-| What                                  | Where                                            |
-| ------------------------------------- | ------------------------------------------------ |
-| Astro home (structure reference only) | `lfae-website/src/templates/HomeTemplate.astro`  |
-| Live Astro version                    | https://lfae-website.jvcm1598.workers.dev/es/    |
-| Original English home text            | `lfae-website/docs/audit/pages/home/content.md`  |
-| Event data                            | `lfae-website/src/content/events/*.yaml`         |
-| Event card reference                  | `lfae-website/src/components/ui/EventCard.astro` |
-| Photos (already optimized)            | `public/images/home/`, `public/images/events/`   |
-| Brand images                          | `public/images/brand/`                           |
+| What                                  | Where in `lfae-website`                       |
+| ------------------------------------- | --------------------------------------------- |
+| Page templates                        | `src/templates/*Template.astro`               |
+| Content (churches, events, pages…)    | `src/content/**/*.yaml`                       |
+| UI strings (PT/ES only)               | `src/i18n/ui/es.ts`                           |
+| Original English text of the old site | `docs/audit/pages/*/content.md`               |
+| Live Astro version                    | https://lfae-website.jvcm1598.workers.dev/es/ |
 
-## Concept
+## General rules (every page)
+
+### Don't copy the Astro infrastructure
+
+Cloudflare Worker, CSP, sitemap, ICS calendars, JSON-LD, `scripts/`, the i18n route map and the
+Astro content collections. This project has its own SSR server, router and future API.
+
+### Styles and colors
+
+- **This project's styles only:** `token.css`, `roles.css`, `controls.css`, `typography.css`,
+  `VariantBase` and Tailwind utilities. **Don't** use the Astro `tokens.css`, its fonts (Outfit,
+  Source Sans 3, Caveat Brush) or the "LFA 2026 ID (proposal)" brand kit. None of them is
+  official, and this project's styles take priority.
+- Follow "Color roles and contrast" in `CLAUDE.md`. In short: dark gold `tertiary` on light
+  backgrounds, light gold `tertiary-light` on navy, `surface` controls on navy, and navy and
+  `secondary` never on top of each other.
+- **Don't add new colors or fonts.** If no token fits, ask Isaac.
+- **Avoid the generic look** of the Astro version (the `frontend-design` skill explains why): no
+  identical bordered cards for everything, no `·` middle-dot meta strings ("Madrid · España"), no
+  `→` arrows on links, no single word in a different font.
+- Component CSS budget is 4 kB (error at 8 kB): prefer Tailwind utilities in templates.
+
+### Text
+
+- **English only**, the future default language. There is no i18n system yet: write strings in
+  the templates and mark each one with `<!-- TODO: i18n -->` (or `// TODO: i18n` in TS).
+- Take English text from `docs/audit/pages/*/content.md` (the old site) when it exists. Otherwise
+  translate the Spanish Astro content into plain English.
+- **Never write doctrinal or ministry copy yourself** (see "Content rule" in `CLAUDE.md`): the
+  statement of faith, Bible quotations and the ministry's descriptions of itself are copied, never
+  written. If a text is missing, leave a visible placeholder and a `TODO`.
+- The donation action is called **Give** everywhere (buttons, links, navbar). Never "Donate" or
+  "Offer".
+- **Immersion** is a page with short daily devotionals, one per weekday, by the ministry's leader,
+  Pedro Dong. It is an external site: link to it, don't describe it. The Astro text describing it
+  as an English-language immersion programme is **wrong**.
+
+### Data
+
+There is no API yet for churches, events or other content. For each kind of content:
+
+- an interface in `src/app/core/models/`, shaped like the Astro YAML but in English only (drop the
+  `pt`/`es` maps);
+- a service in `src/app/core/services/` (`@Service()`) that exposes the data as signals from a
+  typed static array, with `// TODO: replace with the API (httpResource)`. Skip `sample: true`
+  entries.
+
+Components only talk to the services, so swapping in the API later doesn't touch them.
+`EventService` (built with the home) is the reference. Compute dates in services, never with
+`new Date()` in templates.
+
+### Components
+
+- Reuse the shared components first: `app-button`, `app-button-link`, `app-select`,
+  `app-checkbox`, `app-carousel`, `app-event-card`, the `appIcon` and `appOverlay` directives.
+- Split each page into section components under `<page>/sections/`, like the home.
+- A component used by two pages goes to `src/app/shared/components/`.
+
+### Animations
+
+Follow "Animation and carousels" in `CLAUDE.md`. Per page, spend motion in **one or two places**
+that matter, and keep the rest still. Hover and focus effects on cards are fine. No
+fade-and-slide-up on every section. Everything must work and be readable with reduced motion.
+
+### Images
+
+- Optimize every photo before adding it: WebP, at most 1920 px wide for full-width photos and
+  1200 px for the rest, **metadata stripped** (no GPS). Put them in `public/images/<page>/`.
+- Use `NgOptimizedImage` with `width`/`height` (or `fill` inside a box with a fixed
+  `aspect-ratio`). Only the page's main image gets `priority`.
+- `alt` describes the scene, never names people. Decorative images get `alt=""`.
+- Photos of people from ministry events can be published: consent is collected through a form at
+  each event. Ask Isaac before using photos from any other source.
+- More ministry photos, logos and icons: ask Isaac (he keeps the photo library).
+
+### Routing
+
+Add every route to `app.routes.server.ts` (the `new-page` skill does it): `Server` for pages that
+show events or other changing data, `Prerender` for static pages.
+
+## Pages
+
+| Astro page                         | Angular route      | Status                                                                                                                    |
+| ---------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Home                               | `/`                | **Reference page, built by Isaac and Claude.** Don't rebuild it; follow it. Decisions in [Home](#home-the-reference-page) |
+| About (`sobre-nosotros`)           | `/about`           | Migrate content                                                                                                           |
+| Beliefs (`creencias`)              | not created yet    | **Decisions pending:** route and whether it's a separate page                                                             |
+| Churches + church detail           | `/churches`        | **Decisions pending:** the map (`CLAUDE.md` plans Leaflet; Astro uses static maps) and the list design                    |
+| Events + event detail              | `/events`          | Migrate content. Reuse `app-event-card` and `EventService`                                                                |
+| Programs (`herramientas`) + detail | `/ceape`           | **Decisions pending:** whether a programs page exists. Immersion is only an external link                                 |
+| Resources                          | `/resources`       | Migrate content                                                                                                           |
+| Give (`ofrendar`)                  | `/offerings`       | **Decisions pending:** payment methods and their texts                                                                    |
+| Contact                            | not created yet    | **Decisions pending:** the form needs a backend endpoint (the Astro one uses a Cloudflare Worker)                         |
+| Privacy, Terms                     | not created yet    | Migrate content (legal text: copy it, never rewrite it)                                                                   |
+| 404                                | `**` (no page yet) | Migrate content                                                                                                           |
+| Photo gallery                      | `/photos`          | Not in Astro. **Out of scope** for now                                                                                    |
+
+## Home: the reference page
+
+Isaac reviewed the Astro home and redesigned it. These decisions explain the reference page.
+
+### Concept
 
 **"The words that light up."** The ministry's own line is _"The place to find the words that
 make you feel the presence of God"_. The page's one memorable moment comes from it: as the
 visitor scrolls, the words of Matthew 24:14 light up one by one. Everything else stays calm and
-lets **real photos of people** carry the emotion. It's a church: faces, embraces and worship
-matter more than decoration.
+lets **real photos of people** carry the emotion. Isaac wants to try this concept before
+confirming it.
 
-Isaac wants to try this concept before confirming it. Build the mission section early (step 4
-of the checklist) so he can review it.
-
-## Decisions
-
-### Scope
-
-1. **Only the home page.** Keep the existing navbar. Don't migrate the footer, other pages, the
-   mobile menu or the language switcher.
-2. **Don't copy the Astro infrastructure:** Cloudflare Worker, CSP, sitemap, contact form, ICS
-   calendars, JSON-LD, `scripts/`.
-3. **No churches list on the home.** Isaac rejected it. The hero button "Find a church" links to
-   `/churches` instead.
-
-### Section order
+### Sections
 
 ```
-1. Hero        full-bleed worship photo, navy overlay, headline, 2 buttons, crown
+1. Hero        full-bleed worship photo, navy overlay, heading, 2 buttons, crown
 2. Mission     "Our mission is…" + Matthew 24:14, large and centered   ← signature moment
 3. Vision      vision + the five values, next to a photo of young people reading
 4. Events      upcoming events carousel (hidden when there are none)
@@ -58,159 +158,67 @@ of the checklist) so he can review it.
 8. Give        navy band with the crown
 ```
 
-Left-aligned text everywhere (easier to read for older visitors), except the verse in the
-mission section, which is centered like a quotation.
+There is **no churches list** on the home: Isaac rejected it. Text is left-aligned (easier for
+older visitors), except the verse, which is centered like a quotation.
 
-### Styles
+### Texts
 
-4. **Use this project's styles only:** `token.css`, `roles.css`, `controls.css`,
-   `typography.css`, `VariantBase` and Tailwind utilities. **Don't** use the Astro `tokens.css`,
-   its fonts (Outfit, Source Sans 3, Caveat Brush) or the "LFA 2026 ID (proposal)" brand kit.
-   None of them is official, and this project's styles take priority.
-5. Navy `primary` is the background of the strong moments (hero, give). Gold `tertiary` is an
-   accent only, never text on white. Alternate `bg-surface` and `bg-white` for the other bands.
-6. **Don't add new colors or fonts.** If no existing token fits, stop and ask Isaac.
-7. **Avoid the generic look of the Astro version** (the `frontend-design` skill explains why):
-   - no identical bordered cards for everything: cards only where the content is a real
-     collection (events, programs);
-   - no `·` middle-dot meta strings ("Madrid · España") and no `→` arrows on links;
-   - no single word in a different font (the Astro "Juntos").
-8. **Component CSS budget is 4 kB** (error at 8 kB). Prefer Tailwind utilities in templates.
+| Section   | Text                                                                                                                                                                                                                                                            |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero      | Heading: _The place to find the words that make you feel the presence of God_ · Intro: _Follow the path of God_ · Buttons: _Find a church_ (`/churches`), _Upcoming events_ (`/events`)                                                                         |
+| Mission   | _Our mission is to fulfil what Jesus laid down in His Word:_ · Quote: _"And this gospel of the kingdom shall be preached in all the world for a witness unto all nations; and then shall the end come."_ · Citation: _Matthew 24:14_                            |
+| Vision    | _Our vision is to disseminate the pure Word of God to every corner of the earth._ · _Our values are love, enthusiasm, excellence, inclusion and commitment in the service of God._                                                                              |
+| Events    | Heading: _Upcoming events_ · Link: _See all events_ (`/events`)                                                                                                                                                                                                 |
+| Join us   | Heading: _Join us in sharing God's love and transforming lives across Europe._ · _Curious to know more about who we are and what we stand for? Learn about our story, our values, and the vision God has placed in our hearts._ · Button: _About us_ (`/about`) |
+| Programs  | Heading: _Training and tools_ · Immersion: _Daily devotionals by Pedro Dong_ + link _Read the devotionals_ (external, new tab) · CEAPE: _Missionary training in Torres Vedras, Portugal, since 1998._ + link _Learn about CEAPE_ (`/ceape`)                     |
+| Resources | Heading: _Resources for churches_ · _Hymns and lyrics, visual identity and conference materials, ready to use._ · Button: _See resources_ (`/resources`)                                                                                                        |
+| Give      | Heading: _Support this work_ · _Your offering helps us preach the gospel and care for the churches across Europe._ · Button: _Give_ (`/offerings`)                                                                                                              |
 
-### Text
-
-9. **English only**, the future default language. There is no i18n system yet: write the
-   strings in the templates and mark each one with `<!-- TODO: i18n -->` (or `// TODO: i18n`
-   in TS).
-10. **Never write doctrinal or ministry copy yourself** (see "Content rule" in `CLAUDE.md`). Use
-    exactly these texts:
-
-| Section   | Text                                                                                                                                                                                                                                                                                                                                                                                  |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero      | Heading: _The place to find the words that make you feel the presence of God_ · Intro: _Follow the path of God_ · Buttons: _Find a church_ (`/churches`), _Upcoming events_ (`/events`)                                                                                                                                                                                               |
-| Mission   | _Our mission is to fulfil what Jesus laid down in His Word:_ · Quote: _"And this gospel of the kingdom shall be preached in all the world for a witness unto all nations; and then shall the end come."_ · Citation: _Matthew 24:14_                                                                                                                                                  |
-| Vision    | _Our vision is to disseminate the pure Word of God to every corner of the earth._ · _Our values are love, enthusiasm, excellence, inclusion and commitment in the service of God._ (all **five** values: Isaac's decision)                                                                                                                                                            |
-| Events    | Heading: _Upcoming events_ · Link: _See all events_ (`/events`)                                                                                                                                                                                                                                                                                                                       |
-| Join us   | Heading: _Join us in sharing God's love and transforming lives across Europe._ · _Curious to know more about who we are and what we stand for? Learn about our story, our values, and the vision God has placed in our hearts._ · Button: _About us_ (`/about`)                                                                                                                       |
-| Programs  | Heading: _Training and tools_ · **Immersion:** _Daily devotionals by Pedro Dong_ + link _Read the devotionals_ to https://oquetemosvistoeouvido.com.br/category/imersao/imersao-ingles/ (external, new tab). **No description**: the real texts aren't available yet · **CEAPE:** _Missionary training in Torres Vedras, Portugal, since 1998._ + link _Learn about CEAPE_ (`/ceape`) |
-| Resources | Heading: _Resources for churches_ · _Hymns and lyrics, visual identity and conference materials, ready to use._ · Button: _See resources_ (`/resources`)                                                                                                                                                                                                                              |
-| Give      | Heading: _Support this work_ · _Your offering helps us preach the gospel and care for the churches across Europe._ · Button: **_Give_** (`/offerings`)                                                                                                                                                                                                                                |
-
-11. The donation button is called **Give** across the whole site (the navbar already uses it).
-    Never "Donate" or "Offer".
-12. The Astro version describes Immersion as an English-language immersion programme. **That's
-    wrong**: Immersion is a page with short daily devotionals, one per weekday, by the ministry's
-    leader, Pedro Dong. Don't copy the Astro Immersion text.
-
-### Data
-
-13. There is no API for events yet. Create:
-    - `src/app/core/models/ministry-event.ts`, shaped like the Astro event YAML (English only:
-      drop the `pt`/`es` maps). Use `image` (a path in `public/images/events/`) instead of
-      `artwork`;
-    - `src/app/core/services/event.service.ts` (`@Service()`), exposing the **upcoming** events as
-      a signal from a typed static array, with `// TODO: replace with the API (httpResource)`.
-      Compute "upcoming" in the service, never with `new Date()` in a template. Skip
-      `sample: true` entries.
-14. Programs (Immersion, CEAPE) are fixed content: keep them in the programs section component,
-    not in a service.
-15. **The home renders with `RenderMode.Server`** (already set in `app.routes.server.ts`), so the
-    upcoming events are fresh on every request. Don't switch it back to `Prerender`.
-
-### Components
-
-16. Structure:
-
-```
-src/app/public/pages/home-page/
-  home-page.ts             composes the sections; its host scrolls (overflow-y-auto)
-  sections/
-    home-hero/  home-mission/  home-vision/  home-events/
-    home-join/  home-programs/  home-resources/  home-give/
-src/app/shared/components/
-  button-link/             links styled as buttons
-  carousel/                Embla + accessible previous/next buttons (the gallery will reuse it)
-  event-card/
-```
-
-17. **`app-button-link`:** `app-button` renders a `<button>`, but the CTAs are navigation links.
-    It renders `<a routerLink>` for routes and `<a href target="_blank" rel="noopener noreferrer">`
-    for external URLs, extends `VariantBase` with prefix `ctrl` and reuses
-    `buildVariantClasses`. Don't modify `app-button`.
-18. **`app-carousel`:** wraps the `emblaCarousel` directive (`embla-carousel-angular`). Slides are
-    projected content. Previous/next buttons use `app-button`, are always visible and get
-    disabled at the ends. No autoplay. Keyboard accessible. On the server it renders as a
-    normal list. Desktop shows 3 cards; phones show 1 card with the next one peeking in.
-19. **`app-event-card`:** image, title, dates and city. Show the registration status
-    (`coming-soon`, `open`, `closed`) as plain text, not as a pill-shaped badge.
-20. Link to routes that don't exist yet anyway (`/churches`, `/events`, `/about`, `/ceape`,
-    `/resources`, `/offerings`); they will be built later.
+Immersion URL: https://oquetemosvistoeouvido.com.br/category/imersao/imersao-ingles/
 
 ### Animations
 
-Follow "Animation and carousels" in `CLAUDE.md` (`injectGsap()`, reduced motion, LCP). Spend
-motion in **three places only**, and keep the rest still:
-
-| Section          | Motion                                                                                                                                                                                                        | Tool                             |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| Hero             | On load, the photo slowly zooms out (scale 1.08 → 1, `transform` only, never opacity). The crown drifts with the scroll. **The heading is not animated**: it's the LCP                                        | GSAP                             |
-| Mission          | **Signature moment.** Split the quote into words. As the section scrolls through the viewport, each word goes from a muted color to `primary` (scrubbed). The muted color must still pass AA contrast (4.5:1) | GSAP `SplitText` + ScrollTrigger |
-| Join us          | Depth: the 2–3 photos move at different speeds while scrolling (subtle parallax, `yPercent` inside `overflow-hidden` frames)                                                                                  | GSAP ScrollTrigger               |
-| Events, programs | Hover and focus only: the card image scales slightly                                                                                                                                                          | Tailwind + `motion-reduce:`      |
-| Everything else  | Nothing. No fade-and-slide-up on every section                                                                                                                                                                | —                                |
-
-`SplitText` is part of the `gsap` package (`gsap/SplitText`). Register it inside the
-`injectGsap()` setup. Splitting the text must keep it readable by screen readers (SplitText's
-`aria` option) and must not change the layout.
+| Section          | Motion                                                                                                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero             | On load, the photo slowly zooms out (scale 1.08 → 1, `transform` only). The crown drifts with the scroll. **The heading is not animated**: it's the LCP                                        |
+| Mission          | **Signature moment.** The quote is split into words with GSAP `SplitText`; as the section scrolls through, each word goes from a muted color to `primary` (scrubbed). The muted color keeps AA |
+| Join us          | Depth: the photos move at different speeds while scrolling (subtle parallax)                                                                                                                   |
+| Events, programs | Hover and focus only                                                                                                                                                                           |
+| Everything else  | Nothing                                                                                                                                                                                        |
 
 ### Images
 
-21. Photos are already optimized as WebP, without metadata (no GPS):
+All in `public/images/home/` (photos) and `public/images/events/` (city backgrounds for event
+cards), already optimized: `hero-worship`, `vision-youth-reading`, `join-sisters-embracing`,
+`join-brothers-embracing`, `join-laughing`, `program-immersion`, `program-ceape`, and
+`madrid`, `porto`, `portugal`, `vaihingen`.
 
-| File                                                          | Use                            | Size      |
-| ------------------------------------------------------------- | ------------------------------ | --------- |
-| `public/images/home/hero-worship.webp`                        | Hero (LCP: `priority`)         | 1920×1074 |
-| `public/images/home/vision-youth-reading.webp`                | Vision                         | 1200×984  |
-| `public/images/home/join-sisters-embracing.webp`              | Join us collage                | 1200×625  |
-| `public/images/home/join-brothers-embracing.webp`             | Join us collage                | 783×1400  |
-| `public/images/home/join-laughing.webp`                       | Join us collage                | 1200×671  |
-| `public/images/home/program-immersion.webp`                   | Immersion                      | 1036×1400 |
-| `public/images/home/program-ceape.webp`                       | CEAPE                          | 1200×901  |
-| `public/images/events/{madrid,porto,portugal,vaihingen}.webp` | Event cards                    | 960 wide  |
-| `public/images/brand/lfae-crown-{white,navy}.webp`            | Hero and give crown (`alt=""`) | 1024×613  |
-
-22. Always use `NgOptimizedImage` with `width`/`height` (or `fill` inside a box with a fixed
-    `aspect-ratio`) so nothing shifts while loading. Only the hero photo gets `priority`; the rest
-    load lazily. Use `object-fit: cover`.
-23. **`alt` text** describes the scene, never names people: e.g. _"Young people worshipping
-    together at a conference"_. Decorative images (crowns) get `alt=""`.
-24. **Consent:** the ministry collects photo consent through a form at each of its events, so
-    these photos can be published. Don't add other photos of people without asking Isaac.
-
-## Checklist
-
-Work **one step per commit**, in this order. Use Conventional Commits in English, e.g.
-`feat(home): add hero section`.
+### Build steps (Isaac and Claude)
 
 - [ ] 1. `app-button-link` component
 - [ ] 2. Event model, data and `EventService`
 - [ ] 3. Hero
-- [ ] 4. Mission (signature animation). **Ask Isaac to review it before going on**
+- [ ] 4. Mission (signature animation). **Isaac reviews it before going on**
 - [ ] 5. Vision
-- [ ] 6. `app-carousel`, `app-event-card` and the events section (hidden when empty)
+- [ ] 6. `app-carousel`, `app-event-card` and the events section
 - [ ] 7. Join us
 - [ ] 8. Programs
 - [ ] 9. Resources
 - [ ] 10. Give
-- [ ] 11. Final review: responsive at 360px, 768px and 1280px; keyboard navigation; reduced
-      motion; AXE; and the `web-design-guidelines` skill if installed
-- [ ] 12. **Delete this file and the `@MIGRATION.md` line in `CLAUDE.md`**, then open the PR
+- [ ] 11. Final review: 360px, 768px and 1280px; keyboard; reduced motion; AXE;
+      `web-design-guidelines`
 
-## Done means (for every step)
+## Done means
+
+For every page or step:
 
 1. `pnpm lint` passes.
 2. `npx tsc -p tsconfig.app.json --noEmit` passes.
 3. `pnpm build` passes, with no budget errors.
-4. With `pnpm start` running, take Playwright screenshots of the section at 360px and 1280px,
-   and check it with reduced motion enabled too.
-5. Tick the item in the checklist above, in the same commit.
+4. With `pnpm start` running, take Playwright screenshots at 360px and 1280px, and check the page
+   with reduced motion enabled too.
+
+## Before merging into `main`
+
+- [ ] Every page in [Pages](#pages) is migrated or explicitly left out by Isaac.
+- [ ] Delete this file and the `@MIGRATION.md` line in `CLAUDE.md`, then open the PR.
