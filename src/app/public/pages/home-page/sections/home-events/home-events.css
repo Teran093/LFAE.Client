@@ -4,11 +4,26 @@
   @apply block;
 }
 
-/* Width of the photo's soft left edge; registered so it can be transitioned */
-@property --photo-fade {
-  syntax: "<length>";
+/* The veil's angle and stops are registered so the browser can animate the gradient itself */
+@property --veil-angle {
+  syntax: "<angle>";
   inherits: false;
-  initial-value: 0px;
+  initial-value: 0deg;
+}
+@property --veil-solid {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 30%;
+}
+@property --veil-mid {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 55%;
+}
+@property --veil-clear {
+  syntax: "<length-percentage>";
+  inherits: false;
+  initial-value: 100%;
 }
 
 /*
@@ -16,7 +31,7 @@
  * cards are a plain flex row: the hovered or keyboard-focused card grows (flex-grow) and the
  * others shrink. Flex handles the edges: the first card grows right, the last one left, the
  * middle one both ways. The card grows under the cursor, so the hover never flickers.
- * Open, the photo slides aside to the right and the text stays on the card's own navy.
+ * Open, the navy veil turns from the bottom to the left side as one piece, uncovering the photo.
  * Cards are styled through ::ng-deep because they belong to app-event-card.
  */
 @media (min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -44,34 +59,33 @@
     @apply text-xl;
   }
 
-  /* The photo moves together with the card, its left edge fading into the navy */
-  :host ::ng-deep .events-carousel .event-photo {
-    mask-image: linear-gradient(to right, transparent 0, #000 var(--photo-fade));
-    transition:
-      left 0.7s cubic-bezier(0.45, 0, 0.2, 1),
-      --photo-fade 0.7s cubic-bezier(0.45, 0, 0.2, 1);
-  }
-  /* The slide is the effect: no photo zoom on top of it */
+  /* The widening is the effect: no photo zoom on top of it */
   :host ::ng-deep .events-carousel .event-photo img {
     scale: none;
   }
-  /* Closing: the veil returns at once, so the text is never left on a bare photo */
+
+  /* Same look as the card's own veil at rest, but built from the animatable values above */
   :host ::ng-deep .events-carousel .event-veil {
-    transition: opacity 0.3s ease;
+    background-image: linear-gradient(
+      var(--veil-angle),
+      var(--color-primary) var(--veil-solid),
+      color-mix(in srgb, var(--color-primary) 85%, transparent) var(--veil-mid),
+      transparent var(--veil-clear)
+    );
+    transition-property: --veil-angle, --veil-solid, --veil-mid, --veil-clear;
+    transition-duration: 0.7s;
+    transition-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
   }
   :host ::ng-deep .events-carousel .event-badge {
     transition: background-color 0.5s ease 0.15s;
   }
 
-  /* Open: the photo starts just past the text, which no longer needs the veil */
-  :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-photo {
-    left: 14rem;
-    --photo-fade: 3rem;
-  }
-  /* Opening: the veil waits until the photo has left the text behind */
+  /* Open: the veil lies on the left, solid behind the text (15rem) and clear soon after */
   :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-veil {
-    opacity: 0;
-    transition: opacity 0.35s ease 0.4s;
+    --veil-angle: 90deg;
+    --veil-solid: 14rem;
+    --veil-mid: 15.5rem;
+    --veil-clear: 18rem;
   }
   /* Already on navy, so the badge box would only add noise */
   :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-badge {
