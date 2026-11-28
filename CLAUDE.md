@@ -133,7 +133,7 @@ Pick the tool by the kind of motion:
 **GSAP rules:**
 
 - Always go through `injectGsap()` from [gsap.ts](src/app/shared/utils/gsap.ts), called in the component's constructor. Never import `gsap` statically: `injectGsap()` loads it lazily and keeps it out of the initial bundle. It also runs only in the browser, skips everything when the user prefers reduced motion, scopes selectors to the component and reverts on destroy.
-- In this app the **window never scrolls**: each page scrolls inside its own container. `injectGsap()` sets that container as the ScrollTrigger scroller, so don't pass `scroller` yourself.
+- In this app the **window never scrolls**: the public layout has one scroll area holding `<main>` (the page) and the footer. Pages don't scroll themselves: their host is `flex grow flex-col`. `injectGsap()` sets that scroll area as the ScrollTrigger scroller, so don't pass `scroller` yourself.
 - Content must be visible without animation (SSR, reduced motion, no JS). Animate **from** hidden with `gsap.from()`. Never hide content with CSS or `opacity-0` classes waiting for GSAP to reveal it.
 - Don't animate the LCP element (the hero heading or main image): it delays the page's first paint.
 - A ScrollTrigger whose `start` is never reached stays hidden forever. Near the end of a page (e.g. a footer) the container may not scroll far enough for a start like `'top 80%'`: keep the default `'top bottom'` there.

@@ -129,7 +129,7 @@ show events or other changing data, `Prerender` for static pages.
 | Resources                          | `/resources`       | Migrate content                                                                                                           |
 | Give (`ofrendar`)                  | `/offerings`       | **Decisions pending:** payment methods and their texts                                                                    |
 | Contact                            | not created yet    | **Decisions pending:** the form needs a backend endpoint (the Astro one uses a Cloudflare Worker)                         |
-| Privacy, Terms                     | not created yet    | Migrate content (legal text: copy it, never rewrite it)                                                                   |
+| Privacy, Terms                     | not created yet    | Migrate content (legal text: copy it, never rewrite it). Use the routes `/privacy` and `/terms`: the footer links there   |
 | 404                                | `**` (no page yet) | Migrate content                                                                                                           |
 | Photo gallery                      | `/photos`          | Not in Astro. **Out of scope** for now                                                                                    |
 
@@ -207,6 +207,35 @@ cards), already optimized: `hero-worship`, `vision-youth-reading`, `join-sisters
 - [x] 10. Give
 - [ ] 11. Final review: 360px, 768px and 1280px; keyboard; reduced motion; AXE;
       `web-design-guidelines`
+
+## Layout: navbar, mobile menu and footer
+
+Built by Isaac and Claude, from Isaac's navbar and the Astro header, mobile menu and footer. Don't
+rebuild them; add links in one place.
+
+- **Links live in [site-links.ts](src/app/public/layout/site-links.ts)**: the navbar, the mobile
+  menu and the footer all read from it, so they can't drift apart. To add a page to the menus,
+  edit that file only.
+- **Navbar** (`lg` and up): logo, _Churches · Events · Programs ▾ · Resources · About us_, the
+  language (globe + code) and _Give_. _Programs_ opens a panel with CEAPE and Immersion
+  (external). Below `lg`: logo, _Give_ (from `sm`) and a _Menu_ button with a visible label.
+- **Mobile menu**: a native modal `<dialog>` (focus stays inside, Esc closes, focus returns to
+  _Menu_). Full screen on phones, a side sheet on tablets. Big rows, _Give_ and the languages.
+- **Footer**: the ministry line, the email, the three channels, link columns, the legal line and
+  the partners. It is darker than the navy sections (`primary-active`) so it never merges with
+  a navy band above it.
+- **Scrolling**: the layout has one scroll area with `<main>` and the footer. Pages don't scroll
+  themselves (host `flex grow flex-col`, as the `new-page` skill does) and get the footer for free.
+- **Languages**: the six languages are listed, but choosing one changes nothing until there is
+  an i18n system (`SiteLanguageService`, `TODO: i18n`).
+- Gotcha: a `hidden` class on a component's host (e.g. `<app-button-link class="hidden">`) loses
+  to the component's own `display` style. Wrap it in a `<div class="hidden …">` instead.
+
+Pending, ask Isaac:
+
+- [ ] Beliefs and Contact in the menus (under _About us_) once those pages are decided.
+- [ ] The footer's ministry line is translated from the Astro footer: confirm it with the ministry.
+- [ ] The Astro "Visit us on a Sunday" band above the footer: depends on the churches decisions.
 
 ## Done means
 
