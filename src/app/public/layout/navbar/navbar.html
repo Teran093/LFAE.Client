@@ -28,6 +28,7 @@
                 orientation="start"
                 [overlayOffset]="12"
                 overlayClasses="rounded-2xl"
+                [panelInTabOrder]="true"
               >
                 {{ item.label }}
                 <span
@@ -37,19 +38,22 @@
                   [class.rotate-180]="groupTrigger.isOpen()"
                 ></span>
               </button>
+              <!-- CDK renders panels at the end of <body>: a named nav keeps them in a landmark -->
               <ng-template #groupPanel>
-                <ul
-                  class="flex w-80 flex-col gap-1 rounded-2xl bg-surface p-2 text-primary shadow-2xl"
-                >
-                  @for (child of item.children; track child.link) {
-                    <li>
-                      <ng-container
-                        [ngTemplateOutlet]="panelLink"
-                        [ngTemplateOutletContext]="{ $implicit: child }"
-                      ></ng-container>
-                    </li>
-                  }
-                </ul>
+                <nav [attr.aria-label]="item.label">
+                  <ul
+                    class="flex w-80 flex-col gap-1 rounded-2xl bg-surface p-2 text-primary shadow-2xl"
+                  >
+                    @for (child of item.children; track child.link) {
+                      <li>
+                        <ng-container
+                          [ngTemplateOutlet]="panelLink"
+                          [ngTemplateOutletContext]="{ $implicit: child }"
+                        ></ng-container>
+                      </li>
+                    }
+                  </ul>
+                </nav>
               </ng-template>
             } @else {
               <a
@@ -81,6 +85,7 @@
         orientation="end"
         [overlayOffset]="12"
         overlayClasses="rounded-2xl"
+        [panelInTabOrder]="true"
       >
         <span appIcon="phosphorGlobe" [size]="20"></span>
         <span class="uppercase">{{ currentLanguage().code }}</span>
@@ -156,26 +161,26 @@
 </ng-template>
 
 <ng-template #languagePanel>
+  <!-- A named nav, like the Programs panel, so the panel is inside a landmark -->
   <!-- TODO: i18n (aria-label) -->
-  <ul
-    class="flex w-56 flex-col gap-1 rounded-2xl bg-surface p-2 text-primary shadow-2xl"
-    aria-label="Languages"
-  >
-    @for (language of languages; track language.code) {
-      <li>
-        <button
-          type="button"
-          class="flex min-h-12 w-full cursor-pointer items-center justify-between rounded-xl px-4 text-lg hover:bg-primary/5"
-          [attr.lang]="language.code"
-          [attr.aria-current]="language.code === currentLanguage().code ? 'true' : null"
-          (click)="chooseLanguage(language.code)"
-        >
-          {{ language.name }}
-          @if (language.code === currentLanguage().code) {
-            <span appIcon="phosphorCheckBold" [size]="16" class="text-tertiary"></span>
-          }
-        </button>
-      </li>
-    }
-  </ul>
+  <nav aria-label="Languages">
+    <ul class="flex w-56 flex-col gap-1 rounded-2xl bg-surface p-2 text-primary shadow-2xl">
+      @for (language of languages; track language.code) {
+        <li>
+          <button
+            type="button"
+            class="flex min-h-12 w-full cursor-pointer items-center justify-between rounded-xl px-4 text-lg hover:bg-primary/5"
+            [attr.lang]="language.code"
+            [attr.aria-current]="language.code === currentLanguage().code ? 'true' : null"
+            (click)="chooseLanguage(language.code)"
+          >
+            {{ language.name }}
+            @if (language.code === currentLanguage().code) {
+              <span appIcon="phosphorCheckBold" [size]="16" class="text-tertiary"></span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  </nav>
 </ng-template>

@@ -77,6 +77,11 @@ export class OverlayDirective implements OnDestroy {
   public enterToClass = input<string>('opacity-100 scale-100');
   public leaveFromClass = input<string>('opacity-100 scale-100');
   public leaveToClass = input<string>('opacity-0 scale-95');
+  /**
+   * Tab reaches the panel right after the host, as if it came next in the page (CDK renders it at
+   * the end of <body>). Use it for panels of links, like the navbar dropdowns.
+   */
+  public panelInTabOrder = input<boolean>(false);
   /** Max wait for the leave transition, in case `transitionend` never fires. */
   public transitionFallbackMs = input<number>(300);
 
@@ -212,6 +217,9 @@ export class OverlayDirective implements OnDestroy {
         .keydownEvents()
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((ev) => {
+          if (ev.key === 'Tab' && this.panelInTabOrder()) {
+            this.moveTabThroughPanel(ev);
+          }
           if (ev.code === 'Escape') {
             // Return focus to the host so keyboard users don't lose their place
             const focusWasInside = this.overlayRef!.overlayElement.contains(document.activeElement);
@@ -243,6 +251,36 @@ export class OverlayDirective implements OnDestroy {
 
     const templatePortal = new TemplatePortal(template, this.vcr);
     this.overlayRef.attach(templatePortal);
+  }
+
+  /**
+   * Tab from the host enters the panel; Tab from its last item or Shift+Tab from its first one
+   * closes it and goes back to the host. For the forward case focus lands on the host *before*
+   * the browser's default Tab runs, so that default then moves on to the element after the host.
+   */
+  private moveTabThroughPanel(ev: KeyboardEvent): void {
+    const host = this.element.nativeElement;
+    const items = Array.from(
+      this.overlayRef!.overlayElement.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    if (!items.length) {
+      return;
+    }
+    const focused = document.activeElement;
+
+    if (!ev.shiftKey && focused === host) {
+      ev.preventDefault();
+      items[0].focus();
+    } else if (!ev.shiftKey && focused === items[items.length - 1]) {
+      this.close();
+      host.focus();
+    } else if (ev.shiftKey && focused === items[0]) {
+      ev.preventDefault();
+      this.close();
+      host.focus();
+    }
   }
 
   /**
