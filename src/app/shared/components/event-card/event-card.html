@@ -2,7 +2,7 @@
   Poster card: the photo fills the card, a navy gradient keeps the text readable, and the
   fixed aspect ratio gives every card the same height. The title link covers the whole card.
   The event-* classes let a parent restyle the layers (e.g. the home widens the card on hover
-  and slides the photo aside to make room for the text).
+  and pulls the veil back from the photo).
 -->
 <article
   class="event-card group relative isolate flex aspect-3/4 flex-col justify-end overflow-hidden rounded-2xl bg-primary text-surface ring-1 ring-surface/15 focus-within:ring-4 focus-within:ring-tertiary-light md:aspect-4/5"
@@ -11,7 +11,7 @@
     <img
       [ngSrc]="event().image"
       fill
-      sizes="(min-width: 1024px) 50vw, (min-width: 768px) 50vw, 85vw"
+      sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 85vw"
       [alt]="event().imageAlt"
       class="object-cover transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transition-none"
     />
@@ -30,7 +30,7 @@
 
   <!-- Small gold text (status) goes last, on the solid navy at the bottom, for AA contrast -->
   <div class="event-info flex flex-col gap-2 p-6">
-    <h3 class="line-clamp-2 text-xl text-surface md:text-2xl">
+    <h3 class="line-clamp-2 text-xl text-balance text-surface md:text-2xl">
       <a [routerLink]="['/events', event().id]" class="outline-none after:absolute after:inset-0">
         {{ event().title }}
       </a>
