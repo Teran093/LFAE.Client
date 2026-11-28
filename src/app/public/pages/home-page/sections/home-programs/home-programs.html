@@ -74,13 +74,16 @@
         />
       </div>
       <div class="flex grow flex-col items-start gap-4 p-6 md:p-8">
-        <div class="flex w-full items-end justify-between gap-4">
-          <h3>CEAPE</h3>
-          <!-- The founding year as a large figure: decades of training, at a glance -->
-          <p class="flex flex-col items-end leading-none">
+        <!--
+          The name and the founding year share one baseline and the same size, so they read as a
+          single, aligned line: decades of training, at a glance
+        -->
+        <div class="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h3 class="text-3xl leading-none sm:text-4xl">CEAPE</h3>
+          <p class="flex items-baseline gap-2 leading-none">
             <!-- TODO: i18n -->
-            <span class="text-sm font-semibold">Since</span>
-            <span class="font-display text-4xl font-extrabold text-tertiary">1998</span>
+            <span class="text-base font-semibold">Since</span>
+            <span class="font-display text-3xl font-extrabold text-tertiary sm:text-4xl">1998</span>
           </p>
         </div>
         <p class="flex items-start gap-2">
