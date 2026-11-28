@@ -1,7 +1,15 @@
 import {} from '@ng-icons/simple-icons';
-import { phosphorEmpty } from '@ng-icons/phosphor-icons/regular';
+import {
+  phosphorCalendarBlank,
+  phosphorEmpty,
+  phosphorMapPin,
+} from '@ng-icons/phosphor-icons/regular';
 import { phosphorCaretDownFill } from '@ng-icons/phosphor-icons/fill';
-import { phosphorCheckBold } from '@ng-icons/phosphor-icons/bold';
+import {
+  phosphorCaretLeftBold,
+  phosphorCaretRightBold,
+  phosphorCheckBold,
+} from '@ng-icons/phosphor-icons/bold';
 import { tablerSearch } from '@ng-icons/tabler-icons';
 import { lucideKey } from '@ng-icons/lucide';
 import { lucideHome } from '@ng-icons/lucide';
@@ -13,7 +21,11 @@ import { lucideHome } from '@ng-icons/lucide';
 export const NG_ICON_LIST = {
   // Phosphor icons
   phosphorEmpty,
+  phosphorCalendarBlank,
+  phosphorMapPin,
   phosphorCaretDownFill,
+  phosphorCaretLeftBold,
+  phosphorCaretRightBold,
   phosphorCheckBold,
   // Simple icons
   // Lucide icons
