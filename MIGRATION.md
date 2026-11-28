@@ -1,4 +1,4 @@
-# Astro → Angular migration guide
+# Migration guide: the colleague's site → this project
 
 > **Temporary file.** It only lives on the `dev-astro-angular-migration` branch, which is merged
 > into `main` only when the whole migration is finished. The last task of the checklist deletes
@@ -7,15 +7,23 @@
 `CLAUDE.md` imports this file, so Claude Code reads it in every session on this branch.
 Everything in `CLAUDE.md` still applies; where this file is more specific, it wins.
 
+> **Change (29 Nov 2026): the source is now the colleague's Angular project.** He ported his
+> Astro site to Angular, so pages are migrated from **his Angular project** into this one. The
+> Astro names in this guide (templates, YAML files, `docs/audit`) stay as references: find the
+> equivalent in his Angular project, and use the Astro repository only for what his project
+> doesn't have (e.g. `docs/audit` with the old site's English text). Being Angular too doesn't
+> change the rules: pages are **rebuilt with this project's patterns**, never copied 1:1.
+
 ## Start here
 
 ### For the person migrating
 
-1. Have the Astro repository (`lfae-website`) on your machine, ideally next to this one.
+1. Have your **Angular project** (the Angular version of the site) on your machine, ideally next
+   to this one. Keep the Astro repository (`lfae-website`) too: `docs/audit` lives there.
 2. Open Claude Code in **this** repository, on the `dev-astro-angular-migration` branch, with
    `pnpm start` running.
 3. Type `/migrate-page <page>`, for example `/migrate-page about`. Claude reads this guide and
-   the Astro sources, **shows you a plan and waits for your OK**, builds the page, checks it,
+   your project's sources, **shows you a plan and waits for your OK**, builds the page, checks it,
    updates the [Pages](#pages) table and commits.
 4. One page per session. Review the screenshots it shows you before saying OK to the commit.
 5. If Claude says a page has **pending decisions**, send the listed questions to Isaac and pick
@@ -35,31 +43,36 @@ Everything in `CLAUDE.md` still applies; where this file is more specific, it wi
 
 ## Who does what
 
-- **The colleague** (owner of the Astro site) migrates **the whole Astro site** into this Angular
-  project, page by page.
+- **The colleague** (owner of the Astro site, now ported by him to Angular) migrates **his whole
+  site** into this project, page by page.
 - **Isaac** (owner of this repository) and Claude prepared the ground: these guidelines, the base
   changes (shared components, tokens, patterns), **the home page as the reference page** and
   **the layout** (navbar, mobile menu, footer). Isaac answers every pending decision.
 
 ## Sources
 
-| What                                  | Where in `lfae-website`                       |
-| ------------------------------------- | --------------------------------------------- |
-| Page templates                        | `src/templates/*Template.astro`               |
-| Content (churches, events, pages…)    | `src/content/**/*.yaml`                       |
-| UI strings (PT/ES only)               | `src/i18n/ui/es.ts`                           |
-| Original English text of the old site | `docs/audit/pages/*/content.md`               |
-| Astro decisions (for context only)    | `DECISIONS.md`, `REVIEW.md`                   |
-| Live Astro version                    | https://lfae-website.jvcm1598.workers.dev/es/ |
+**Main source: the colleague's Angular project.** Ask him (or the user) for its path. Its page
+components, data (models, services, JSON or YAML) and texts replace the Astro files below; the
+Astro names are kept because the table in [Pages](#pages) uses them.
 
-Use the Astro version to know **what** a page contains, never **how** it looks or is built.
+| What                                  | Where in the Astro repository (`lfae-website`)                |
+| ------------------------------------- | ------------------------------------------------------------- |
+| Page templates                        | `src/templates/*Template.astro` (find the Angular equivalent) |
+| Content (churches, events, pages…)    | `src/content/**/*.yaml` (find the Angular equivalent)         |
+| UI strings (PT/ES only)               | `src/i18n/ui/es.ts`                                           |
+| Original English text of the old site | `docs/audit/pages/*/content.md`                               |
+| Astro decisions (for context only)    | `DECISIONS.md`, `REVIEW.md`                                   |
+| Live Astro version                    | https://lfae-website.jvcm1598.workers.dev/es/                 |
+
+Use the colleague's project to know **what** a page contains and as the source of its data and
+texts, never **how** it looks or is built.
 
 ## Pages
 
 Status: `To do` · `Decisions pending` (ask Isaac first) · `In progress` · `Done` · `Out of scope`.
 Render mode goes in `app.routes.server.ts` (the `new-page` skill does it).
 
-| Page              | Route                    | Render    | Astro sources                                                                                     | Status            | Notes                                                                                                                                                                                                      |
+| Page              | Route                    | Render    | Sources (Astro names)                                                                             | Status            | Notes                                                                                                                                                                                                      |
 | ----------------- | ------------------------ | --------- | ------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Home              | `/`                      | Server    | `HomeTemplate`, `pages/home.yaml`                                                                 | Done (reference)  | Built by Isaac and Claude. Don't rebuild it; follow it. See [Home](#home-the-reference-page)                                                                                                               |
 | About             | `/about`                 | Prerender | `ContentPageTemplate`, `pages/about.yaml`, `docs/audit/pages/about-us`                            | To do             | Mission, vision and values are the ministry's words: copy them from the old site, never write them                                                                                                         |
@@ -82,22 +95,27 @@ Render mode goes in `app.routes.server.ts` (the `new-page` skill does it).
 
 1. Scaffold with the `new-page` skill (route, title, render mode, page host classes).
 2. Split the page into section components under `<page>/sections/`, like the home.
-3. Rebuild with **this project's patterns, as the home does**. Never port Astro components or CSS
-   1:1, and never copy the Astro infrastructure: Cloudflare Worker, CSP, sitemap, ICS calendars,
-   JSON-LD, `scripts/`, the i18n route map, the content collections, Sanity.
+3. Rebuild with **this project's patterns, as the home does**. Never port the colleague's
+   components or CSS 1:1 (Astro or Angular), and never copy his infrastructure: Cloudflare Worker,
+   CSP, sitemap, ICS calendars, JSON-LD, `scripts/`, his i18n setup and route map, Sanity.
+   **What can be reused** from his Angular project: data, models and pure helpers (e.g. date
+   functions), adapted to this project's conventions (`CLAUDE.md`: `@Service()` with signals,
+   `input()`/`output()`, explicit `public`/`protected`/`private`, files without the `.component`
+   suffix, short English comments, English-only data).
 4. Commit with Conventional Commits in English, e.g. `feat(events): add events page`.
 
 ### Styles and colors
 
 - **This project's styles only:** `token.css`, `roles.css`, `controls.css`, `typography.css`,
-  `VariantBase` and Tailwind utilities. **Don't** use the Astro `tokens.css`, its fonts (Outfit,
-  Source Sans 3, Caveat Brush), its brand rules or the "LFA 2026 ID (proposal)" brand kit. None of
-  them is official, and this project's styles take priority.
+  `VariantBase` and Tailwind utilities. **Don't** use the colleague's styles (Astro `tokens.css`
+  or whatever his Angular project uses), his fonts (Outfit, Source Sans 3, Caveat Brush), his brand
+  rules or the "LFA 2026 ID (proposal)" brand kit. None of them is official, and this project's
+  styles take priority.
 - Follow "Color roles and contrast" in `CLAUDE.md`: dark gold `tertiary` on light backgrounds,
   light gold `tertiary-light` on navy, `surface` controls on navy, and navy and `secondary` never
   on top of each other.
 - **Don't add new colors or fonts.** If no token fits, ask Isaac.
-- **Avoid the generic look** of the Astro version (the `frontend-design` skill explains why): no
+- **Avoid the generic look** of the colleague's version (the `frontend-design` skill explains why): no
   identical bordered cards for everything, no `·` middle-dot meta strings ("Madrid · España"), no
   `→` arrows on links, no single word in a different font.
 - Headings in sentence case. Text left-aligned; center only short quotations.
@@ -256,12 +274,18 @@ Built by Isaac and Claude from Isaac's navbar and the Astro header, mobile menu 
 - Resources keep their titles as published; Drive permissions are reviewed before launch.
 - Legal details (ACIP) only as already published. No per-church contact persons for now.
 
+### Isaac's answers
+
+- The menu label stays **Programs** (not "Tools", even though the Astro owner renamed it).
+- **No routes or redirects for the old live site's URLs** (`/about-us/`, `/offers/`,
+  `/photo-gallery/`…) for now. Use only the routes in the [Pages](#pages) table.
+
 ## Texts to review
 
 Texts written without a source (not copied from the old site or approved by Isaac). Add yours
 here; a person checks the list before launch.
 
-- [ ] Menus: _Programs_, _Explore_, _The ministry_, _In partnership with_, _Follow us_ (aria),
+- [ ] Menus: _Explore_, _The ministry_, _In partnership with_, _Follow us_ (aria),
       _Skip to content_, _Menu_, _Close_, _Language_.
 - [ ] Footer: _A ministry of ACIP_ (from the Astro legal line).
 - [ ] Home, Give: _Questions about giving? Write to staff@lifeforall-europe.org_.
@@ -300,9 +324,6 @@ For every page:
 - [ ] Programs index: does it exist?
 - [ ] Give: payment methods and their texts.
 - [ ] Contact: backend endpoint for the form.
-- [ ] Menu label: _Programs_ or _Tools_ (the Astro owner renamed it «Herramientas»).
-- [ ] Old URLs of the live site (`/about-us/`, `/offers/`, `/photo-gallery/`, `/privacy-policy`,
-      `/terms-of-service`): redirect them to the new routes when the site goes live?
 
 ## Before merging into `main`
 

@@ -43,7 +43,7 @@ Dashboard (`dashboard/`, routes under `/dashboard`, auth required):
 - Manage languages and countries.
 - Manage the invitation letters for events.
 
-Current status: the home page and the public layout (navbar, mobile menu, footer) are built; the other public pages are empty stubs being migrated from the Astro site (see MIGRATION.md while it exists). The dashboard only has a home page. The Offerings page and route don't exist yet. Leaflet isn't installed yet. Only the languages API (`LanguageService`) is wired up. The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
+Current status: the home page and the public layout (navbar, mobile menu, footer) are built; the other public pages are empty stubs being migrated from the colleague's site (see MIGRATION.md while it exists). The dashboard only has a home page. The Offerings page and route don't exist yet. Leaflet isn't installed yet. Only the languages API (`LanguageService`) is wired up. The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
 
 ### Audience and design direction
 
@@ -177,7 +177,7 @@ Comments MUST be short and concise: one line in most cases. The reader to write 
 The project ships these skills in [.claude/skills/](.claude/skills/) (sources and licenses in [SOURCES.md](.claude/skills/SOURCES.md)):
 
 - `new-page`: scaffolds a page with its route, title and SSR render mode.
-- `migrate-page` (temporary, migration branch only): migrates one Astro page following MIGRATION.md. Deleted with that file.
+- `migrate-page` (temporary, migration branch only): migrates one page of the colleague's site (his Angular port of the Astro site) following MIGRATION.md. Deleted with that file.
 - `frontend-design`: visual direction for new or reworked UI. Brand and product rules in this file win over its defaults.
 - `accessibility`, `seo`, `core-web-vitals`: WCAG 2.2, SEO and performance audits.
 - `gsap-core`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-performance`, `gsap-plugins`: official GSAP guidance.
