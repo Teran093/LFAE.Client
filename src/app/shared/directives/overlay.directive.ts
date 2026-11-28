@@ -6,6 +6,7 @@ import {
   ScrollStrategy,
 } from '@angular/cdk/overlay';
 import {
+  computed,
   DestroyRef,
   Directive,
   effect,
@@ -30,14 +31,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
  */
 @Directive({
   selector: '[appOverlay]',
+  // ARIA only when there is a panel: a host without one (e.g. a plain nav link) is not a button
   host: {
-    role: 'button',
-    tabindex: '0',
+    '[attr.role]': 'actsAsButton() ? "button" : null',
+    '[attr.tabindex]': 'actsAsButton() ? 0 : null',
     '(click)': 'onClck($event)',
     '(mouseenter)': 'onMouseEnter()',
     '(mouseleave)': 'onMouseLeave()',
-    '[attr.aria-haspopup]': '!enabledOnHover()',
-    '[attr.aria-expanded]': 'isOpen()',
+    '[attr.aria-haspopup]': 'appOverlay() ? !enabledOnHover() : null',
+    '[attr.aria-expanded]': 'appOverlay() ? isOpen() : null',
   },
 })
 export class OverlayDirective implements OnDestroy {
@@ -77,6 +79,11 @@ export class OverlayDirective implements OnDestroy {
   public transitionFallbackMs = input<number>(300);
 
   public readonly isOpen = signal<boolean>(false);
+
+  /** A non-button host that opens a panel needs the button role and keyboard focus. */
+  protected readonly actsAsButton = computed(
+    () => !!this.appOverlay() && this.element.nativeElement.tagName !== 'BUTTON',
+  );
 
   /** True from the start of the leave animation until the overlay is detached. */
   public readonly isClosing = signal<boolean>(false);
