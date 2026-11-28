@@ -25,7 +25,7 @@ export class HomeMission {
         // Scale (a transform) instead of font-size, so the lines never reflow while scrolling.
         gsap.fromTo(
           split.words,
-          { '--lit': 70, scale: 0.8, transformOrigin: '50% 80%' },
+          { '--lit': 70, scale: 0.9, transformOrigin: '50% 80%' },
           {
             '--lit': 100,
             scale: 1,
