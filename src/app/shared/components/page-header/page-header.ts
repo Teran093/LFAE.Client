@@ -1,6 +1,8 @@
 import { Component, input } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { injectGsap } from '../../utils/gsap';
+import { driftOnScroll } from '../../utils/motion';
 
 /** A link in the breadcrumb trail, between "Home" and the current page. */
 export interface Crumb {
@@ -17,8 +19,8 @@ export interface PageHeaderImage {
 
 /**
  * The navy header every inner page starts with: breadcrumbs, the page's only `<h1>`, an optional
- * intro and photo. Projected content (e.g. buttons) goes under the intro. Not animated: the
- * heading is the page's LCP element.
+ * intro and photo. Projected content (e.g. buttons) goes under the intro. The inner-page version
+ * of the home hero: same photo zoom and crown drift; the heading (the LCP) is never animated.
  */
 @Component({
   imports: [NgOptimizedImage, RouterLink],
@@ -32,4 +34,9 @@ export class PageHeader {
   /** Crumbs between "Home" and this page. Leave empty for pages right under Home. */
   public crumbs = input<Crumb[]>([]);
   public image = input<PageHeaderImage>();
+
+  constructor() {
+    // The crown drifts down slower than the page scrolls, as in the home hero
+    injectGsap(({ gsap }) => driftOnScroll(gsap, '.header-crown', '.page-header'));
+  }
 }

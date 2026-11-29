@@ -1,4 +1,4 @@
-<div class="relative isolate overflow-hidden bg-primary">
+<div class="page-header relative isolate overflow-hidden bg-primary">
   @if (image(); as img) {
     <img
       [ngSrc]="img.src"
@@ -6,7 +6,7 @@
       priority
       sizes="100vw"
       [alt]="img.alt"
-      class="-z-20 object-cover"
+      class="anim-photo-zoom -z-20 object-cover"
       [style.object-position]="img.position ?? 'center'"
     />
     <!--
@@ -18,18 +18,21 @@
     ></div>
   }
 
-  <!-- Faint crown on the left, as in the home hero. Without a photo it is the largest image -->
+  <!--
+    Faint crown on the left, drifting with the scroll as in the home hero. Without a photo it is
+    the largest image
+  -->
   <img
     ngSrc="/images/brand/lfae-crown-white.webp"
     width="1024"
     height="613"
     [priority]="!image()"
     alt=""
-    class="pointer-events-none absolute top-1/2 -left-32 -z-10 w-[40rem] max-w-none -translate-y-1/2 opacity-[0.07]"
+    class="header-crown pointer-events-none absolute top-1/2 -left-32 -z-10 w-[40rem] max-w-none -translate-y-1/2 opacity-[0.07]"
   />
 
   <div
-    class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pt-8 pb-12 md:px-12 md:pb-16"
+    class="page-container flex flex-col gap-5 pt-8 pb-12 md:pb-16"
     [class]="image() ? 'min-h-[24rem] justify-between md:min-h-[28rem]' : ''"
   >
     <!-- TODO: i18n (aria-label) -->

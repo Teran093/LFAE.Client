@@ -1,11 +1,7 @@
 <button
   type="button"
-  class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-2 px-4 font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
-  [class]="
-    onDark()
-      ? 'border-surface text-surface hover:bg-surface hover:text-primary focus-visible:outline-tertiary-light'
-      : 'border-primary text-primary hover:bg-primary hover:text-surface focus-visible:outline-primary'
-  "
+  class="ctrl-base ctrl-outline ctrl-size-medium min-h-11 w-auto rounded-md font-semibold"
+  [class]="onDark() ? 'role-surface' : 'role-primary'"
   (click)="copy()"
 >
   <span [appIcon]="state() === 'copied' ? 'phosphorCheckBold' : 'phosphorCopy'" [size]="20"></span>
