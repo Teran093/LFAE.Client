@@ -4,7 +4,7 @@
 
 @MIGRATION.md
 
-Angular 22 front end for **Life For All Europe (LFAE)**. It uses SSR with hydration (`@angular/ssr` + Express), Tailwind CSS v4, Angular CDK and `@ng-icons`. The backend is a separate Spring Boot API, reached through `/api/**`.
+Angular 22 front end for **Life For All Europe (LFAE)**. It uses SSR with hydration (`@angular/ssr`, deployed to Cloudflare Workers), Tailwind CSS v4, Angular CDK and `@ng-icons`. The backend is a separate Spring Boot API, reached through `/api/**`.
 
 ## Product context
 
@@ -62,7 +62,8 @@ Package manager is **pnpm** (`packageManager: pnpm@12`).
 
 - `pnpm start`: dev server on http://localhost:4200. The dev configuration uses [proxy.conf.json](proxy.conf.json) to forward `/api/**` to `http://localhost:8080` (the backend must be running there).
 - `pnpm build`: production build to `dist/LFAE.Client/` (browser + server bundles).
-- `pnpm serve:ssr:LFAE.Client`: run the built SSR server (port `PORT` or 4000).
+- `pnpm serve:ssr:LFAE.Client`: run the built app locally with `wrangler dev` (Workers runtime, http://localhost:8787). Build first.
+- `pnpm deploy`: build and `wrangler deploy`. Production deploys run automatically through Workers Builds (config in [wrangler.jsonc](wrangler.jsonc)); allowed SSR hosts are in `security.allowedHosts` in angular.json.
 - `pnpm lint`: ESLint over `src/**/*.ts` and `src/**/*.html`.
 - `pnpm test`: Vitest through `@angular/build:unit-test` (jsdom). There are no spec files yet; schematics are set to `skipTests: true`.
 - `start:lan` and `build:test` call configurations `lan` and `test`, which do **not** exist in [angular.json](angular.json) yet. They fail until those configurations are added.
@@ -73,7 +74,7 @@ Production budgets: initial bundle 500kB warning / 1MB error; **component styles
 
 ```
 src/
-  main.ts / main.server.ts / server.ts   browser bootstrap, server bootstrap, Express SSR server
+  main.ts / main.server.ts / server.ts   browser bootstrap, server bootstrap, Workers fetch handler
   app/
     app.config.ts            router, hydration, HttpClient + errorInterceptor, GlobalErrorHandler
     app.config.server.ts     merges server rendering + serverRoutes
@@ -95,17 +96,17 @@ src/
 
 ### SSR caveats
 
-Code runs on the server too. Guard browser-only APIs (`window`, `document`, `alert`, DOM measurement) with `isPlatformBrowser(PLATFORM_ID)` or `afterRenderEffect`/`afterNextRender`. For example, `IconDirective` renders only in `afterRenderEffect`, and `NotificationService` falls back to `console.error` on the server.
+Code runs on the server too. Guard browser-only APIs (`window`, `document`, `alert`, DOM measurement) with `isPlatformBrowser(PLATFORM_ID)` or `afterRenderEffect`/`afterNextRender`. For example, `IconDirective` renders only in `afterRenderEffect`.
 
 ### Error handling
 
 - [error.interceptor.ts](src/app/core/interceptors/error.interceptor.ts) turns every `HttpErrorResponse` into an `AppError` ([app-error.ts](src/app/core/errors/app-error.ts)). It reads Spring Boot `ProblemDetail` bodies (`code`, `detail`, `fieldErrors`), falls back to HTTP status codes, and uses `NETWORK_ERROR` for status 0.
 - [GlobalErrorHandler](src/app/core/errors/global-error-handler.ts) logs through `LoggerService` and notifies through `NotificationService`, skipping errors already `markAsHandled()`. If a component handles an `AppError` itself, call `markAsHandled()` so the user isn't notified twice.
-- To add an error code, map it in `ERROR_I18N_KEYS`. i18n and toasts are still mocks (`alert` + hard-coded strings in `NotificationService`).
+- To add an error code, map it in `ERROR_I18N_KEYS`. i18n and toasts are still mocks: `NotificationService` only logs to the console (never `alert()`) and uses hard-coded strings.
 
 ### Data access
 
-Services use `httpResource` for reads and `HttpClient` for writes, then call `.reload()` on the resource. [language.service.ts](src/app/shared/services/language.service.ts) is the reference pattern. API URLs are relative (`/api/...`). New singleton services use `@Service()` from `@angular/core`.
+Services use `httpResource` for reads and `HttpClient` for writes, then call `.reload()` on the resource. [language.service.ts](src/app/shared/services/language.service.ts) is the reference pattern. API URLs are built from the `API_BASE_URL` token ([api-base-url.ts](src/app/core/tokens/api-base-url.ts)): `''` in development (relative `/api/...` through the proxy), `null` in production because no backend is deployed yet. When it is `null`, `httpResource` request functions return `undefined` (no request) and write methods return `throwError(backendUnavailableError)`. New singleton services use `@Service()` from `@angular/core`.
 
 ### Shared UI system
 

@@ -3,7 +3,7 @@ import { provideRouter, withViewTransitions } from '@angular/router';
 import { routes } from './app.routes';
 import { provideClientHydration } from '@angular/platform-browser';
 import { GlobalErrorHandler } from './core/errors/global-error-handler';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 
 export const appConfig: ApplicationConfig = {
@@ -12,7 +12,8 @@ export const appConfig: ApplicationConfig = {
     // Cross-fades between pages where the browser supports the View Transitions API
     provideRouter(routes, withViewTransitions()),
     provideClientHydration(),
-    provideHttpClient(withInterceptors([errorInterceptor])),
+    // fetch works natively on the Workers runtime, so SSR doesn't need the XHR polyfill
+    provideHttpClient(withFetch(), withInterceptors([errorInterceptor])),
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
   ],
 };
