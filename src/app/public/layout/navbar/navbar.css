@@ -6,7 +6,8 @@
 
 /* Bar links: large target, and a gold line under the hovered or current page */
 .nav-link {
-  @apply relative inline-flex min-h-12 cursor-pointer items-center gap-1.5 rounded-lg px-3 font-display text-lg font-semibold text-surface;
+  /* nowrap and narrower padding below xl: six entries must fit on one line at 1024px */
+  @apply relative inline-flex min-h-12 cursor-pointer items-center gap-1.5 rounded-lg px-2 font-display text-lg font-semibold whitespace-nowrap text-surface xl:px-3;
 }
 .nav-link::after {
   @apply absolute inset-x-3 bottom-1.5 h-0.5 origin-left scale-x-0 rounded-full bg-tertiary-light content-[''];
