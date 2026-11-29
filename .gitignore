@@ -58,3 +58,6 @@ yarn.lock
 
 # Playwright MCP output (screenshots, snapshots, console logs)
 /.playwright-mcp
+
+# Local Worker secrets (wrangler dev)
+.dev.vars

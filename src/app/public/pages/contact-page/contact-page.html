@@ -1,0 +1,65 @@
+<!-- Intro: the old site's own words ("Get Connected", About page) -->
+<!-- TODO: i18n (heading, intro) -->
+<app-page-header
+  heading="Contact"
+  intro="If you are interested in getting to know us better, send us a message and we will connect you with the brothers in your city."
+></app-page-header>
+
+<div
+  class="mx-auto grid w-full max-w-6xl gap-12 px-6 py-16 md:px-12 md:py-20 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16"
+>
+  <app-contact-form class="min-w-0"></app-contact-form>
+
+  <!-- Translated from the colleague's project (MIGRATION.md, Texts to review) -->
+  <!-- TODO: i18n -->
+  <aside aria-label="Other ways to reach us" class="flex flex-col gap-8 lg:pt-2">
+    <section
+      aria-labelledby="email-title"
+      class="flex flex-col gap-3 rounded-2xl bg-primary p-6 text-surface"
+    >
+      <h2 id="email-title" class="text-2xl text-surface">General email</h2>
+      <a
+        [href]="'mailto:' + email"
+        class="inline-flex min-h-11 items-center gap-2 font-semibold break-all underline underline-offset-4 hover:text-tertiary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tertiary-light"
+      >
+        <span appIcon="phosphorEnvelope" [size]="22" class="shrink-0 text-tertiary-light"></span>
+        {{ email }}
+      </a>
+      <p>
+        Have questions or comments? Write to us at this address. You can also visit one of our
+        <a
+          routerLink="/churches"
+          class="font-semibold underline underline-offset-4 hover:text-tertiary-light"
+          >churches</a
+        >
+        on a Sunday.
+      </p>
+    </section>
+
+    <section aria-labelledby="follow-title" class="flex flex-col gap-3">
+      <h2 id="follow-title" class="text-2xl">Follow us</h2>
+      <ul class="flex flex-col gap-2">
+        @for (channel of channels; track channel.link) {
+          <li>
+            <a
+              [href]="channel.link"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 items-center gap-3 text-lg font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2"
+            >
+              <span [appIcon]="channel.icon" [size]="22"></span>
+              {{ channel.label }}
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <p class="text-base">
+      Life for All Europe is the public name of
+      <strong>ACIP – Associação Cristã – As Igrejas em Portugal</strong>, Rua Cruz da Carreira, 4B,
+      1150-119 Lisboa.
+    </p>
+  </aside>
+</div>
