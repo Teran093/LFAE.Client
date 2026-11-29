@@ -1,5 +1,5 @@
 <header
-  class="shrink-0 grid grid-cols-[1fr_auto_1fr] items-center justify-between bg-tertiary p-2 grow"
+  class="flex min-w-0 grow flex-wrap items-center justify-between gap-x-5 gap-y-1 bg-tertiary p-2 lg:grid lg:grid-cols-[1fr_auto_1fr]"
 >
   <!-- TODO: Replace the text wordmark with the real logo file once it's added to public/ -->
   <a
@@ -9,7 +9,9 @@
   >
 
   <nav aria-label="Main navigation" class="flex items-center">
-    <ul class="grid grid-flow-col auto-cols-max list-none gap-5">
+    <ul class="flex list-none flex-wrap gap-x-5">
+      <li><app-nav-link navTitle="Languages" link="/dashboard"></app-nav-link></li>
+      <li><app-nav-link navTitle="Events" link="/dashboard/events"></app-nav-link></li>
       <li><app-nav-link navTitle="Demo" link="/demo"></app-nav-link></li>
     </ul>
   </nav>
