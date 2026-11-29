@@ -73,17 +73,12 @@ export class Select<T> extends VariantBase implements FormValueControl<T | undef
   constructor() {
     super();
 
-    // Keep the displayed option in sync with `value`. An unknown value resets it to empty.
+    // Keep the displayed option in sync with `value`. An unknown value shows the placeholder but
+    // is never cleared: options can arrive later (loaded from the API, or their inputs not set
+    // yet on the first run), and clearing it would erase the value of a bound form field.
     effect(() => {
-      const options = this.selectOptions();
-      if (options.length === 0) {
-        return;
-      }
       const value = this.value();
-      this.currentOption.set(options.find((option) => option.value() === value));
-      if (!this.currentOption()) {
-        this.value.set(undefined);
-      }
+      this.currentOption.set(this.selectOptions().find((option) => option.value() === value));
     });
 
     // Connect each option to this Select and listen to its clicks.
