@@ -6,7 +6,8 @@
     [image]="headerImage()"
   ></app-page-header>
 
-  <div class="mx-auto flex w-full max-w-6xl flex-col gap-16 px-6 py-16 md:px-12 md:py-20">
+  <!-- Bands as on the home: surface, white, navy (the church's events), surface -->
+  <div class="page-container page-section">
     <section aria-labelledby="practical-title" class="grid gap-10 lg:grid-cols-2 lg:items-start">
       <div class="flex flex-col gap-8">
         <!-- TODO: i18n -->
@@ -51,7 +52,7 @@
 
       @if (church.streetMap) {
         <figure class="flex flex-col gap-2">
-          <div class="relative overflow-hidden rounded-2xl ring-1 ring-primary/15">
+          <div class="relative overflow-hidden rounded-xl ring-1 ring-primary/10">
             <!-- TODO: i18n (alt) -->
             <img
               [ngSrc]="church.streetMap"
@@ -83,64 +84,67 @@
         </figure>
       }
     </section>
+  </div>
 
-    <section aria-labelledby="expect-title" class="prose">
-      <!-- TODO: i18n -->
-      <h2 id="expect-title">What to expect</h2>
-      <p>
-        Everyone is welcome: there is no need to sign up. If this is your first visit and you have
-        any questions, write to us before you come.
-      </p>
-      @for (paragraph of church.description; track $index) {
-        <p>{{ paragraph }}</p>
-      }
-      <p>
-        For more information, write to <a [href]="'mailto:' + email">{{ email }}</a
-        >.
-      </p>
-    </section>
-
-    @if (churchEvents().length) {
-      <section aria-labelledby="church-events-title" class="flex flex-col gap-8">
+  <div class="bg-white">
+    <section aria-labelledby="expect-title" class="page-container page-section">
+      <div class="prose">
         <!-- TODO: i18n -->
-        <h2 id="church-events-title">Upcoming events at this church</h2>
+        <h2 id="expect-title">What to expect</h2>
+        <p>
+          Everyone is welcome: there is no need to sign up. If this is your first visit and you have
+          any questions, write to us before you come.
+        </p>
+        @for (paragraph of church.description; track $index) {
+          <p>{{ paragraph }}</p>
+        }
+        <p>
+          For more information, write to <a [href]="'mailto:' + email">{{ email }}</a
+          >.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  @if (churchEvents().length) {
+    <section aria-labelledby="church-events-title" class="bg-primary">
+      <div class="page-container page-section flex flex-col gap-10">
+        <!-- TODO: i18n -->
+        <h2 id="church-events-title" class="text-surface">Upcoming events at this church</h2>
         <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           @for (event of churchEvents(); track event.id) {
             <li><app-event-card [event]="event"></app-event-card></li>
           }
         </ul>
-      </section>
-    }
+      </div>
+    </section>
+  }
 
-    <nav aria-labelledby="others-title" class="flex flex-col gap-6">
-      <!-- TODO: i18n -->
-      <h2 id="others-title">Other churches</h2>
-      <ul class="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-        @for (other of others(); track other.id) {
-          <li class="border-t border-primary/20">
-            <a
-              [routerLink]="['/churches', other.id]"
-              class="flex min-h-14 flex-col justify-center py-3 hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  <nav aria-labelledby="others-title" class="page-container page-section flex flex-col gap-6">
+    <!-- TODO: i18n -->
+    <h2 id="others-title">Other churches</h2>
+    <ul class="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+      @for (other of others(); track other.id) {
+        <li class="border-t border-primary/20">
+          <a
+            [routerLink]="['/churches', other.id]"
+            class="flex min-h-14 flex-col justify-center py-3 hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <span
+              class="font-display text-lg font-bold underline decoration-tertiary underline-offset-4"
             >
-              <span
-                class="font-display text-lg font-bold underline decoration-tertiary underline-offset-4"
-              >
-                {{ other.name }}
-              </span>
-              <span class="text-base">{{ other.country }}</span>
-            </a>
-          </li>
-        }
-      </ul>
-      <a
-        routerLink="/churches"
-        class="inline-flex min-h-11 w-fit items-center text-lg font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2"
-      >
-        <!-- TODO: i18n -->
-        See all churches
-      </a>
-    </nav>
-  </div>
+              {{ other.name }}
+            </span>
+            <span class="text-base">{{ other.country }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+    <a routerLink="/churches" class="text-link inline-flex min-h-11 w-fit items-center text-lg">
+      <!-- TODO: i18n -->
+      See all churches
+    </a>
+  </nav>
 } @else {
   <app-not-found-page></app-not-found-page>
 }
