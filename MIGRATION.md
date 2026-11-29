@@ -72,22 +72,22 @@ texts, never **how** it looks or is built.
 Status: `To do` · `Decisions pending` (ask Isaac first) · `In progress` · `Done` · `Out of scope`.
 Render mode goes in `app.routes.server.ts` (the `new-page` skill does it).
 
-| Page              | Route                    | Render    | Sources (Astro names)                                                                             | Status            | Notes                                                                                                                                                                                                      |
-| ----------------- | ------------------------ | --------- | ------------------------------------------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Home              | `/`                      | Server    | `HomeTemplate`, `pages/home.yaml`                                                                 | Done (reference)  | Built by Isaac and Claude. Don't rebuild it; follow it. See [Home](#home-the-reference-page)                                                                                                               |
-| About             | `/about`                 | Prerender | `ContentPageTemplate`, `pages/about.yaml`, `docs/audit/pages/about-us`                            | To do             | Mission, vision and values are the ministry's words: copy them from the old site, never write them                                                                                                         |
-| Beliefs           | not created yet          | —         | `ContentPageTemplate`, `pages/beliefs.yaml`                                                       | Decisions pending | Route, and whether it is a separate page or part of About. Statement of faith: copied, never written                                                                                                       |
-| Churches + detail | `/churches`              | Server    | `ChurchesTemplate`, `ChurchDetailTemplate`, `content/churches/*` (9 churches)                     | Decisions pending | The map (`CLAUDE.md` plans Leaflet; Astro uses static maps) and the list design. No per-church contact persons: contact goes through the general email                                                     |
-| Events + detail   | `/events`, `/events/:id` | Server    | `EventsTemplate`, `EventDetailTemplate`, `content/events/*`                                       | To do             | Reuse `EventService` (already has the events and hides past ones) and `app-event-card`. Needs an empty state                                                                                               |
-| CEAPE             | `/ceape`                 | Prerender | `ProgramDetailTemplate`, `programs/ceape.yaml`, `docs/audit/pages/ceape`                          | To do             | Use the old site's original English text, same headings and order                                                                                                                                          |
-| Programs index    | not created yet          | —         | `ProgramsTemplate`                                                                                | Decisions pending | Whether this page exists at all. Immersion is only an external link, never a page                                                                                                                          |
-| Resources         | `/resources`             | Server    | `ResourcesTemplate`, `content/resources/*` (14 Drive folders)                                     | To do             | Titles as published. Drive links open in a new tab. Before launch Isaac reviews the Drive sharing permissions                                                                                              |
-| Give              | `/offerings`             | —         | `GiveTemplate`, `pages/give.yaml`, `content/giving/*`                                             | Decisions pending | Payment methods and their texts. Legal details only as already published. The action is always **Give**                                                                                                    |
-| Contact           | not created yet          | —         | `ContactTemplate`, `pages/contact.yaml`                                                           | Decisions pending | The form needs a backend endpoint (Astro uses a Cloudflare Worker)                                                                                                                                         |
-| Privacy, Terms    | `/privacy`, `/terms`     | Prerender | `pages/privacy.yaml`, `pages/terms.yaml`, `docs/audit/pages/privacy-policy`, `…/terms-of-service` | To do             | Legal text: copy the old site's English text, never rewrite it. The Astro version describes Astro's own services (Cloudflare, Turnstile): don't copy those parts. The footer already links to these routes |
-| 404               | `**` (last route)        | Server    | `NotFoundTemplate`                                                                                | To do             | Must answer with HTTP status 404 (Angular `RESPONSE_INIT`), plus links to the main sections                                                                                                                |
-| Photo gallery     | `/photos`                | —         | not in Astro                                                                                      | Out of scope      | Not now                                                                                                                                                                                                    |
-| Frota CODE        | —                        | —         | —                                                                                                 | Out of scope      | Removed from the site (Astro decision): don't migrate it                                                                                                                                                   |
+| Page              | Route                    | Render    | Sources (Astro names)                                                                             | Status            | Notes                                                                                                                                                                                                                    |
+| ----------------- | ------------------------ | --------- | ------------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Home              | `/`                      | Server    | `HomeTemplate`, `pages/home.yaml`                                                                 | Done (reference)  | Built by Isaac and Claude. Don't rebuild it; follow it. See [Home](#home-the-reference-page)                                                                                                                             |
+| About             | `/about`                 | Prerender | `ContentPageTemplate`, `pages/about.yaml`, `docs/audit/pages/about-us`                            | To do             | Mission, vision and values are the ministry's words: copy them from the old site, never write them                                                                                                                       |
+| Beliefs           | `/about/beliefs`         | Prerender | `ContentPageTemplate`, `pages/beliefs.yaml`, `docs/audit/pages/about-us`                          | To do             | Separate page, as the colleague's project. Statement of faith: copied, never written. See [Pages that follow the colleague's project](#pages-that-follow-the-colleagues-project)                                         |
+| Churches + detail | `/churches`              | Server    | `ChurchesTemplate`, `ChurchDetailTemplate`, `content/churches/*` (9 churches)                     | To do             | Maps and list as the colleague's project (no Leaflet). No per-church contact persons: contact goes through the general email. See [Pages that follow the colleague's project](#pages-that-follow-the-colleagues-project) |
+| Events + detail   | `/events`, `/events/:id` | Server    | `EventsTemplate`, `EventDetailTemplate`, `content/events/*`                                       | To do             | Reuse `EventService` (already has the events and hides past ones) and `app-event-card`. Needs an empty state                                                                                                             |
+| CEAPE             | `/ceape`                 | Prerender | `ProgramDetailTemplate`, `programs/ceape.yaml`, `docs/audit/pages/ceape`                          | To do             | Use the old site's original English text, same headings and order                                                                                                                                                        |
+| Programs index    | not created yet          | —         | `ProgramsTemplate`                                                                                | Decisions pending | Whether this page exists at all. Immersion is only an external link, never a page                                                                                                                                        |
+| Resources         | `/resources`             | Server    | `ResourcesTemplate`, `content/resources/*` (14 Drive folders)                                     | To do             | Titles as published. Drive links open in a new tab. Before launch Isaac reviews the Drive sharing permissions                                                                                                            |
+| Give              | `/offerings`             | Prerender | `GiveTemplate`, `pages/give.yaml`, `content/giving/*`                                             | To do             | Payment methods and texts as the colleague's project. Legal details only as already published. The action is always **Give**. See [Pages that follow the colleague's project](#pages-that-follow-the-colleagues-project) |
+| Contact           | `/contact`               | Prerender | `ContactTemplate`, `pages/contact.yaml`, `worker/contact.ts`                                      | To do             | As the colleague's project, including how the form is sent. See [Pages that follow the colleague's project](#pages-that-follow-the-colleagues-project)                                                                   |
+| Privacy, Terms    | `/privacy`, `/terms`     | Prerender | `pages/privacy.yaml`, `pages/terms.yaml`, `docs/audit/pages/privacy-policy`, `…/terms-of-service` | To do             | Legal text: copy the old site's English text, never rewrite it. The Astro version describes Astro's own services (Cloudflare, Turnstile): don't copy those parts. The footer already links to these routes               |
+| 404               | `**` (last route)        | Server    | `NotFoundTemplate`                                                                                | To do             | Must answer with HTTP status 404 (Angular `RESPONSE_INIT`), plus links to the main sections                                                                                                                              |
+| Photo gallery     | `/photos`                | —         | not in Astro                                                                                      | Out of scope      | Not now                                                                                                                                                                                                                  |
+| Frota CODE        | —                        | —         | —                                                                                                 | Out of scope      | Removed from the site (Astro decision): don't migrate it                                                                                                                                                                 |
 
 ## Rules for every page
 
@@ -280,6 +280,28 @@ Built by Isaac and Claude from Isaac's navbar and the Astro header, mobile menu 
 - **No routes or redirects for the old live site's URLs** (`/about-us/`, `/offers/`,
   `/photo-gallery/`…) for now. Use only the routes in the [Pages](#pages) table.
 
+### Pages that follow the colleague's project
+
+Isaac agreed (29 Nov 2026) that **Beliefs, Churches, Give and Contact** follow what the
+colleague's Angular project does. "Follow" means the same content, structure and behaviour; the
+pages are still rebuilt with this project's patterns, styles and accessibility rules. Where this
+conflicts with the rules above, this section wins for these four pages only.
+
+- **Beliefs:** a separate page at `/about/beliefs`, linked from About. The ten-point statement of
+  faith is copied from the old site's English text (`docs/audit/pages/about-us`), never written.
+- **Churches:** the overview map is an inline SVG drawn at build time from Natural Earth data, as
+  his project does (the `d3-geo`, `topojson-client` and `world-atlas` packages may be added).
+  Church detail pages show his static street maps (OpenStreetMap, with attribution). **No
+  Leaflet** and no map requests to third parties. The list and the detail pages show what his
+  pages show.
+- **Give:** his three methods: online payment through Stripe (card, Multibanco and more), MB WAY
+  (only in Portugal) and bank transfer (SEPA), with the details copied exactly from his project,
+  including the copy buttons. The button is labelled **Give**. The treasurer still has to check
+  the IBAN, the phone number and the Stripe link (listed in [Texts to review](#texts-to-review)).
+- **Contact:** the page and the form as his project, and the form is sent the way his project
+  does it (an `/api/contact` endpoint with Cloudflare Turnstile and Resend). How that endpoint
+  fits this project's deploy is settled in the Contact session, with Isaac's keys and accounts.
+
 ## Texts to review
 
 Texts written without a source (not copied from the old site or approved by Isaac). Add yours
@@ -289,6 +311,8 @@ here; a person checks the list before launch.
       _Skip to content_, _Menu_, _Close_, _Language_.
 - [ ] Footer: _A ministry of ACIP_ (from the Astro legal line).
 - [ ] Home, Give: _Questions about giving? Write to staff@lifeforall-europe.org_.
+- [ ] Give (treasurer): the IBAN, the MB WAY number and the Stripe link, copied from the
+      colleague's project.
 
 ## Gotchas (learned while building the home)
 
@@ -319,11 +343,11 @@ For every page:
 
 ## Pending decisions (ask Isaac)
 
-- [ ] Beliefs: route, and separate page or part of About.
-- [ ] Churches: map (Leaflet or static) and list design.
+- [x] Beliefs: route, and separate page or part of About (follow the colleague's project).
+- [x] Churches: map (Leaflet or static) and list design (follow the colleague's project).
 - [ ] Programs index: does it exist?
-- [ ] Give: payment methods and their texts.
-- [ ] Contact: backend endpoint for the form.
+- [x] Give: payment methods and their texts (follow the colleague's project).
+- [x] Contact: backend endpoint for the form (follow the colleague's project).
 
 ## Before merging into `main`
 
