@@ -1,0 +1,50 @@
+/*
+ * Shared component classes. Kept here, not in component CSS, because of the 4 kB per-component
+ * style budget.
+ */
+@layer components {
+  /*
+   * Long text (About, Beliefs, CEAPE, Privacy, Terms): a readable line length and spacing.
+   * :where() keeps specificity at zero, so utility classes on the children still win.
+   */
+  .prose {
+    @apply max-w-[68ch] text-lg leading-relaxed text-ink;
+
+    & > :where(* + *) {
+      margin-top: 1.25em;
+    }
+    & :where(h2) {
+      margin-top: 2.25em;
+    }
+    & :where(h3) {
+      margin-top: 1.75em;
+    }
+    & > :where(:first-child) {
+      margin-top: 0;
+    }
+    & > :where(h2 + *, h3 + *) {
+      margin-top: 0.75em;
+    }
+    & :where(ul) {
+      @apply list-disc pl-6;
+    }
+    & :where(ol) {
+      @apply list-decimal pl-6;
+    }
+    & :where(li + li) {
+      margin-top: 0.5em;
+    }
+    & :where(li)::marker {
+      color: var(--color-tertiary);
+    }
+    & :where(a) {
+      @apply font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2;
+    }
+    & :where(strong) {
+      @apply font-bold;
+    }
+    & :where(blockquote) {
+      @apply border-l-4 border-tertiary pl-5 font-display text-xl font-semibold;
+    }
+  }
+}

@@ -1,0 +1,10 @@
+<div class="flex flex-col items-start gap-4 rounded-2xl bg-surface-hover p-8 md:p-10">
+  <span [appIcon]="icon()" [size]="40" class="text-tertiary"></span>
+  <h2 class="text-2xl sm:text-3xl">{{ heading() }}</h2>
+  @if (text()) {
+    <p class="max-w-2xl">{{ text() }}</p>
+  }
+  <div class="flex flex-wrap gap-3 empty:hidden">
+    <ng-content></ng-content>
+  </div>
+</div>

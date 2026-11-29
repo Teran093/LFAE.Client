@@ -5,9 +5,16 @@ import { Select } from '../../../shared/components/select/select';
 import { SelectOption } from '../../../shared/components/select-option/select-option';
 import { Checkbox } from '../../../shared/components/checkbox/checkbox';
 import { VariantSize, VariantStyle } from '../../../shared/models/variants.types';
+import {
+  Crumb,
+  PageHeader,
+  PageHeaderImage,
+} from '../../../shared/components/page-header/page-header';
+import { Faq, FaqItem } from '../../../shared/components/faq/faq';
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 
 @Component({
-  imports: [Button, ButtonLink, Select, SelectOption, Checkbox],
+  imports: [Button, ButtonLink, Select, SelectOption, Checkbox, PageHeader, Faq, EmptyState],
   selector: 'app-demo',
   styleUrl: './demo.css',
   templateUrl: './demo.html',
@@ -20,6 +27,19 @@ export class Demo {
 
   protected checkboxValue = signal<boolean>(false);
   protected place = signal<string | undefined>(undefined);
+
+  protected readonly sampleCrumbs: Crumb[] = [{ label: 'Parent page', link: '/' }];
+  protected readonly sampleImage: PageHeaderImage = {
+    src: '/images/home/vision-youth-reading.webp',
+    alt: 'Young people reading together',
+  };
+  protected readonly sampleFaq: FaqItem[] = [
+    { question: 'First sample question?', answer: ['A one-paragraph sample answer.'] },
+    {
+      question: 'Second sample question with a longer text that may wrap on phones?',
+      answer: ['First paragraph of a sample answer.', 'Second paragraph of a sample answer.'],
+    },
+  ];
 
   /** Background behind the previews: navy for surface (meant for dark backgrounds), a tint for outlines. */
   protected previewClasses = computed(() => {

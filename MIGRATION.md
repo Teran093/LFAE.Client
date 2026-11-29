@@ -167,6 +167,9 @@ Components only talk to the services, so swapping in the API later doesn't touch
 
 - Reuse the shared components first: `app-button`, `app-button-link`, `app-select`,
   `app-checkbox`, `app-carousel`, `app-event-card`, the `appIcon` and `appOverlay` directives.
+- Every inner page starts with `app-page-header` (breadcrumbs, `<h1>`, intro, optional photo).
+  Long text goes in a `<div class="prose">`, questions in `app-faq`, empty lists in
+  `app-empty-state`. All four can be seen on `/dashboard/demo`.
 - A component used by two pages goes to `src/app/shared/components/`.
 - The navbar, mobile menu and footer are done. To add a page to the menus, edit only
   [site-links.ts](src/app/public/layout/site-links.ts).
@@ -332,6 +335,7 @@ here; a person checks the list before launch.
       _Skip to content_, _Menu_, _Close_, _Language_.
 - [ ] Footer: _A ministry of ACIP_ (from the Astro legal line).
 - [ ] Home, Give: _Questions about giving? Write to staff@lifeforall-europe.org_.
+- [ ] Page header: _Breadcrumb_ (aria), _Home_ (first crumb).
 - [ ] Give (treasurer): the IBAN, the MB WAY number and the Stripe link, copied from the
       colleague's project.
 
@@ -344,6 +348,9 @@ here; a person checks the list before launch.
   and a named `<nav>` inside (CDK renders them at the end of `<body>`, outside the landmarks).
 - After many edits to the same component the dev server's hot reload can go stale (e.g. a
   `viewChild` that stays `undefined`). Restart `pnpm start` before debugging further.
+- **AXE on this machine:** Playwright's Chrome isn't installed and the browser pane can't reach
+  other local ports. Copy `axe.min.js` to `public/__axe.min.js`, restart `pnpm start`, load it with
+  a `<script src="/__axe.min.js">` and run `axe.run()`. Delete the file before committing.
 - The GSAP lessons (oklch colors, `inline-block` for transforms, SplitText accessibility…) are in
   `CLAUDE.md` under "Animation and carousels".
 

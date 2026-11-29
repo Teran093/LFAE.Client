@@ -125,4 +125,54 @@
       </div>
     </div>
   </div>
+
+  <!-- Shared pieces for the inner pages of the public site (MIGRATION.md) -->
+  <section id="inner-pages" class="flex flex-col gap-8" aria-labelledby="inner-pages-title">
+    <h2 id="inner-pages-title" class="text-xl font-bold">Inner page pieces</h2>
+
+    <app-page-header
+      heading="Sample page"
+      intro="A short sample intro that sits under the heading of an inner page."
+      [crumbs]="sampleCrumbs"
+    ></app-page-header>
+
+    <app-page-header
+      heading="Sample page with a photo"
+      intro="The same header with a photo behind a navy veil."
+      [image]="sampleImage"
+    >
+      <div class="flex flex-wrap gap-3">
+        <app-button-link link="/" variant="surface" size="large" rounded="medium">
+          Sample action
+        </app-button-link>
+      </div>
+    </app-page-header>
+
+    <div class="prose">
+      <h2>Sample prose heading</h2>
+      <p>
+        Sample paragraph for long pages. It checks the line length, the spacing and
+        <a href="/">a link inside running text</a>.
+      </p>
+      <ul>
+        <li>First sample item</li>
+        <li>Second sample item with <strong>bold text</strong></li>
+      </ul>
+      <h3>Sample subheading</h3>
+      <ol>
+        <li>Numbered sample item</li>
+        <li>Another numbered sample item</li>
+      </ol>
+      <blockquote>A sample quotation.</blockquote>
+    </div>
+
+    <app-faq class="max-w-3xl" [items]="sampleFaq"></app-faq>
+
+    <app-empty-state
+      heading="Nothing here yet"
+      text="A sample line that explains why the list is empty and what to do next."
+    >
+      <app-button-link link="/" size="large" rounded="medium">Sample action</app-button-link>
+    </app-empty-state>
+  </section>
 </div>
