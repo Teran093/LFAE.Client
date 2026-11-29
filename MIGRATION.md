@@ -489,7 +489,11 @@ here; a person checks the list before launch.
 - [ ] Events: _Conferences, gatherings and other activities._ (intro, from the Spanish), _There
       are no events scheduled right now_ and _Follow us on Instagram and YouTube to hear as soon as
       we announce the next one._ (empty state, from the Spanish), _When_, _Where_, _Registration_,
-      _Register_.
+      _Register_, the header's alt text.
+- [ ] Events (Isaac): the header collage and the city photos added on 29 Nov 2026
+      (`public/images/events/header`, `rome`, `stuttgart`, `valencia`, `porto-night`) aren't from
+      the ministry's library: confirm their licences (some may need credit), and the watermarked
+      `portugal.webp`.
 - [ ] Churches: _Addresses and meeting times of our churches. Come and visit us on a Sunday!_
       (intro, from the Spanish), _Filter by country_, _All countries_, _Showing N churches_,
       _Directions_, _Practical information_, _Services_, _Address_, _Sunday at 10:00_ (format),
