@@ -4,6 +4,7 @@ export const serverRoutes: ServerRoute[] = [
   // Public pages that are mostly static and can be prerendered
   { path: 'about', renderMode: RenderMode.Prerender },
   { path: 'about/beliefs', renderMode: RenderMode.Prerender },
+  { path: 'offerings', renderMode: RenderMode.Prerender },
   { path: 'ceape', renderMode: RenderMode.Prerender },
 
   // Public pages whose content comes from the API and changes frequently

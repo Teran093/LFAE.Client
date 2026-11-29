@@ -82,7 +82,7 @@ Render mode goes in `app.routes.server.ts` (the `new-page` skill does it).
 | CEAPE             | `/ceape`                     | Prerender | `ProgramDetailTemplate`, `programs/ceape.yaml`, `docs/audit/pages/ceape`                          | Done              | The old site's English text, same headings and order. COE is written CODE (colleague's decision). Contacts as published. No video and no old CEAPE photos yet: ask Isaac                                                                                                               |
 | Programs index    | not created yet              | —         | `ProgramsTemplate`                                                                                | Decisions pending | Whether this page exists at all. Immersion is only an external link, never a page                                                                                                                                                                                                      |
 | Resources         | `/resources`                 | Server    | `ResourcesTemplate`, `content/resources/*` (14 Drive folders)                                     | Done              | `ResourceService` with the 14 folders, titles as published (one corrected, see [Resources](#resources)). Grouped under four headings, no filter. Drive links open in a new tab. Before launch Isaac reviews the Drive sharing permissions                                              |
-| Give              | `/offerings`                 | Prerender | `GiveTemplate`, `pages/give.yaml`, `content/giving/*`                                             | To do             | Payment methods and texts as the colleague's project. Legal details only as already published. The action is always **Give**. See [Pages that follow the colleague's project](#pages-that-follow-the-colleagues-project)                                                               |
+| Offerings (Give)  | `/offerings`                 | Prerender | `GiveTemplate`, `pages/give.yaml`, `content/giving/*`                                             | Done              | Stripe, MB WAY and SEPA transfer as the colleague's project, with copy buttons, "Why make an offering?", who receives the offerings and the FAQ. Named **Offerings**, see [Offerings, not Give](#offerings-not-give)                                                                   |
 | Contact           | `/contact`                   | Prerender | `ContactTemplate`, `pages/contact.yaml`, `worker/contact.ts`                                      | To do             | As the colleague's project, including how the form is sent. See [Pages that follow the colleague's project](#pages-that-follow-the-colleagues-project)                                                                                                                                 |
 | Privacy, Terms    | `/privacy`, `/terms`         | Prerender | `pages/privacy.yaml`, `pages/terms.yaml`, `docs/audit/pages/privacy-policy`, `…/terms-of-service` | To do             | Legal text: copy the old site's English text, never rewrite it. The Astro version describes Astro's own services (Cloudflare, Turnstile): don't copy those parts. The footer already links to these routes                                                                             |
 | 404               | `**` (last route)            | Server    | `NotFoundTemplate`                                                                                | To do             | A basic page already exists (from `main`) and answers with HTTP status 404. Restyle it with the inner-page header and add links to the main sections                                                                                                                                   |
@@ -135,7 +135,9 @@ Render mode goes in `app.routes.server.ts` (the `new-page` skill does it).
   the King James wording). For future translations the Astro project chose ARC (PT) and RVR1960 (ES).
 - Every text **you write** (labels, empty states, short descriptions) goes to
   [Texts to review](#texts-to-review), so a person checks it before launch.
-- The donation action is called **Give** everywhere. Never "Donate" or "Offer".
+- The donation page and its links are called **Offerings**; buttons that act say **Make an
+  offering**. Never "Donate". (Was "Give": changed by the colleague, see
+  [Offerings, not Give](#offerings-not-give).)
 - **Immersion** is a site with short daily devotionals, one per weekday, by the ministry's leader,
   Pedro Dong. Don't show his name on the site for now. It is an external site: link to it, don't
   describe it. The Astro text describing it as an English-language immersion programme is
@@ -224,16 +226,16 @@ lets **real photos of people** carry the emotion.
 
 There is **no churches list** on the home: Isaac rejected it.
 
-| Section   | Text                                                                                                                                                                                                                                                                                                  |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero      | Heading: _The place to find the words that make you feel the presence of God_ · Intro: _Follow the path of God_ · Buttons: _Find a church_ (`/churches`), _Upcoming events_ (`/events`)                                                                                                               |
-| Mission   | _Our mission is to fulfil what Jesus laid down in His Word:_ · Quote: _"And this gospel of the kingdom shall be preached in all the world for a witness unto all nations; and then shall the end come."_ · Citation: _Matthew 24:14_                                                                  |
-| Vision    | _Our vision is to disseminate the pure Word of God to every corner of the earth._ · _Our values are love, enthusiasm, excellence, inclusion and commitment in the service of God._                                                                                                                    |
-| Events    | Heading: _Upcoming events_ · Link: _See all events_ (`/events`)                                                                                                                                                                                                                                       |
-| Join us   | Heading: _Join us in sharing God's love and transforming lives across Europe._ · _Curious to know more about who we are and what we stand for? Learn about our story, our values, and the vision God has placed in our hearts._ · Button: _About us_ (`/about`)                                       |
-| Programs  | Heading: _Training and tools_ · Immersion: _Daily devotionals_, a row of the seven weekdays with today highlighted, and the link _Read the devotionals_ (external, new tab) · CEAPE: _Since 1998_ (large) and _Missionary training in Torres Vedras, Portugal._ + link _Learn about CEAPE_ (`/ceape`) |
-| Resources | `/resources`                                                                                                                                                                                                                                                                                          | Server | `ResourcesTemplate`, `content/resources/*` (14 Drive folders) | Done | `ResourceService` with the 14 folders, titles as published (one corrected, see [Resources](#resources)). Grouped under four headings, no filter. Drive links open in a new tab. Before launch Isaac reviews the Drive sharing permissions |
-| Give      | Heading: _Support this work_ · _Your offering helps us preach the gospel and care for the churches across Europe._ · Button: _Give_ (`/offerings`) · _Questions about giving? Write to staff@lifeforall-europe.org_                                                                                   |
+| Section          | Text                                                                                                                                                                                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero             | Heading: _The place to find the words that make you feel the presence of God_ · Intro: _Follow the path of God_ · Buttons: _Find a church_ (`/churches`), _Upcoming events_ (`/events`)                                                                                                               |
+| Mission          | _Our mission is to fulfil what Jesus laid down in His Word:_ · Quote: _"And this gospel of the kingdom shall be preached in all the world for a witness unto all nations; and then shall the end come."_ · Citation: _Matthew 24:14_                                                                  |
+| Vision           | _Our vision is to disseminate the pure Word of God to every corner of the earth._ · _Our values are love, enthusiasm, excellence, inclusion and commitment in the service of God._                                                                                                                    |
+| Events           | Heading: _Upcoming events_ · Link: _See all events_ (`/events`)                                                                                                                                                                                                                                       |
+| Join us          | Heading: _Join us in sharing God's love and transforming lives across Europe._ · _Curious to know more about who we are and what we stand for? Learn about our story, our values, and the vision God has placed in our hearts._ · Button: _About us_ (`/about`)                                       |
+| Programs         | Heading: _Training and tools_ · Immersion: _Daily devotionals_, a row of the seven weekdays with today highlighted, and the link _Read the devotionals_ (external, new tab) · CEAPE: _Since 1998_ (large) and _Missionary training in Torres Vedras, Portugal._ + link _Learn about CEAPE_ (`/ceape`) |
+| Resources        | `/resources`                                                                                                                                                                                                                                                                                          | Server    | `ResourcesTemplate`, `content/resources/*` (14 Drive folders) | Done | `ResourceService` with the 14 folders, titles as published (one corrected, see [Resources](#resources)). Grouped under four headings, no filter. Drive links open in a new tab. Before launch Isaac reviews the Drive sharing permissions |
+| Offerings (Give) | `/offerings`                                                                                                                                                                                                                                                                                          | Prerender | `GiveTemplate`, `pages/give.yaml`, `content/giving/*`         | Done | Stripe, MB WAY and SEPA transfer as the colleague's project, with copy buttons, "Why make an offering?", who receives the offerings and the FAQ. Named **Offerings**, see [Offerings, not Give](#offerings-not-give)                      |
 
 Immersion URL: https://oquetemosvistoeouvido.com.br/category/imersao/imersao-ingles/
 
@@ -298,6 +300,14 @@ Agreed with the colleague (29 Nov 2026), following the home:
 - **Process:** a short plan and the colleague's OK before each page; screenshots, commit and push
   after it.
 
+### Offerings, not Give
+
+The colleague decided (29 Nov 2026) to call the donation **Offerings** instead of _Give_,
+everywhere: the page title, the navbar, the mobile menu and the footer say _Offerings_; the home
+band's button and the Stripe button say _Make an offering_ / _Make an offering online_; the home
+line is _Questions about offerings?_. This replaces Isaac's rule "Give everywhere" and his home and
+layout labels above, so **Isaac should confirm it** (see Texts to review).
+
 ### CODE, not COE
 
 The colleague decided (29 Nov 2026) that the centre in Torres Vedras is always called **CODE**
@@ -340,7 +350,8 @@ conflicts with the rules above, this section wins for these four pages only.
   comment in `churches-map.ts`.
 - **Give:** his three methods: online payment through Stripe (card, Multibanco and more), MB WAY
   (only in Portugal) and bank transfer (SEPA), with the details copied exactly from his project,
-  including the copy buttons. The button is labelled **Give**. The treasurer still has to check
+  including the copy buttons. The button is labelled **Make an offering online** (see
+  [Offerings, not Give](#offerings-not-give)). The treasurer still has to check
   the IBAN, the phone number and the Stripe link (listed in [Texts to review](#texts-to-review)).
 - **Contact:** the page and the form as his project, and the form is sent the way his project
   does it (an `/api/contact` endpoint with Cloudflare Turnstile and Resend). How that endpoint
@@ -354,7 +365,7 @@ here; a person checks the list before launch.
 - [ ] Menus: _Explore_, _The ministry_, _In partnership with_, _Follow us_ (aria),
       _Skip to content_, _Menu_, _Close_, _Language_.
 - [ ] Footer: _A ministry of ACIP_ (from the Astro legal line).
-- [ ] Home, Give: _Questions about giving? Write to staff@lifeforall-europe.org_.
+- [ ] Home, Offerings: _Questions about offerings? Write to staff@lifeforall-europe.org_.
 - [ ] Page header: _Breadcrumb_ (aria), _Home_ (first crumb).
 - [ ] Events: _Conferences, gatherings and other activities._ (intro, from the Spanish), _There
       are no events scheduled right now_ and _Follow us on Instagram and YouTube to hear as soon as
@@ -384,6 +395,13 @@ here; a person checks the list before launch.
       the facilities. The old CEAPE photos aren't available locally, and some show minors.
 - [ ] Resources: the intro (from the home), the group names, _(Google Drive, opens in a new tab)_,
       and the folder descriptions translated from the colleague's project.
+- [ ] Offerings (Isaac): confirm the rename from _Give_ to _Offerings_ / _Make an offering_ in the
+      navbar, mobile menu, footer and home ([Offerings, not Give](#offerings-not-give)).
+- [ ] Offerings: the intro, _Ways to make an offering_, _Card, Multibanco and more_, _Online
+      payment through Stripe._, _Only in Portugal._, _Beneficiary_, _Number_, _Make an offering
+      online_, _Why make an offering?_ and its paragraph, _Who receives the offerings_ and its two
+      paragraphs, _Questions_ and the three FAQ items (all translated from the colleague's
+      project), _Copy number_, _Copy IBAN_, _Copied_, _Couldn't copy: select the text instead._
 - [ ] Give (treasurer): the IBAN, the MB WAY number and the Stripe link, copied from the
       colleague's project.
 

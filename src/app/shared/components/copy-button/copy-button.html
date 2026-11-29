@@ -1,0 +1,30 @@
+<button
+  type="button"
+  class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-2 px-4 font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+  [class]="
+    onDark()
+      ? 'border-surface text-surface hover:bg-surface hover:text-primary focus-visible:outline-tertiary-light'
+      : 'border-primary text-primary hover:bg-primary hover:text-surface focus-visible:outline-primary'
+  "
+  (click)="copy()"
+>
+  <span [appIcon]="state() === 'copied' ? 'phosphorCheckBold' : 'phosphorCopy'" [size]="20"></span>
+  <!-- TODO: i18n -->
+  {{ state() === "copied" ? "Copied" : label() }}
+</button>
+<!-- TODO: i18n -->
+<p class="sr-only" aria-live="polite">
+  @if (state() === "copied") {
+    Copied
+  }
+</p>
+@if (state() === "failed") {
+  <!-- TODO: i18n -->
+  <p
+    class="mt-2 text-base font-semibold"
+    [class]="onDark() ? 'text-surface' : 'text-danger'"
+    role="alert"
+  >
+    Couldn't copy: select the text instead.
+  </p>
+}

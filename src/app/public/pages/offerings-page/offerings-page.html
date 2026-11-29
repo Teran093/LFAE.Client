@@ -1,0 +1,107 @@
+<!-- TODO: i18n (heading, intro) -->
+<app-page-header
+  heading="Offerings"
+  intro="Your support helps us grow. Join the team, make an offering, and help us make a difference."
+></app-page-header>
+
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-16 px-6 py-16 md:px-12 md:py-20">
+  <section aria-labelledby="ways-title" class="flex flex-col gap-8">
+    <!-- TODO: i18n -->
+    <h2 id="ways-title">Ways to make an offering</h2>
+    <ul class="grid gap-6 lg:grid-cols-3">
+      @for (method of methods(); track method.id; let first = $first) {
+        <!-- The first way (online) is the main one, so it stands out in navy -->
+        <li
+          class="flex flex-col gap-5 rounded-2xl p-6 md:p-8"
+          [class]="first ? 'bg-primary text-surface' : 'bg-surface ring-1 ring-primary/20'"
+        >
+          <div class="flex flex-col gap-1">
+            <h3 [class]="first ? 'text-surface' : ''">{{ method.title }}</h3>
+            @if (method.description) {
+              <p>{{ method.description }}</p>
+            }
+          </div>
+
+          @if (method.details.length) {
+            <dl class="flex flex-col gap-4">
+              @for (detail of method.details; track detail.label) {
+                <div class="flex flex-col gap-1">
+                  <dt class="font-bold" [class]="first ? 'text-tertiary-light' : 'text-tertiary'">
+                    {{ detail.label }}
+                  </dt>
+                  <dd class="font-display text-xl font-bold break-words tabular-nums sm:text-2xl">
+                    {{ detail.value }}
+                  </dd>
+                  @if (detail.copyLabel) {
+                    <dd class="pt-1">
+                      <app-copy-button
+                        [value]="detail.value"
+                        [label]="detail.copyLabel"
+                        [onDark]="first"
+                      ></app-copy-button>
+                    </dd>
+                  }
+                </div>
+              }
+            </dl>
+          }
+
+          @if (method.url) {
+            <div class="mt-auto pt-2">
+              <app-button-link
+                [link]="method.url"
+                [variant]="first ? 'tertiary' : 'primary'"
+                size="large"
+                rounded="medium"
+              >
+                <span class="flex items-center gap-2">
+                  <span appIcon="phosphorHandHeart" [size]="22"></span>
+                  {{ method.urlLabel }}
+                </span>
+              </app-button-link>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- Translated from the colleague's project (MIGRATION.md, Texts to review) -->
+  <!-- TODO: i18n -->
+  <div class="grid gap-12 lg:grid-cols-2">
+    <section aria-labelledby="why-title" class="prose">
+      <h2 id="why-title">Why make an offering?</h2>
+      <p>
+        Offerings sustain the work of Life for All Europe: the churches, the conferences, the
+        training of missionaries at CEAPE and the spreading of the gospel.
+      </p>
+    </section>
+
+    <section
+      aria-labelledby="receives-title"
+      class="flex flex-col gap-4 border-l-4 border-tertiary pl-6"
+    >
+      <h2 id="receives-title" class="text-2xl">Who receives the offerings</h2>
+      <p>
+        Offerings are received by
+        <strong>ACIP – Associação Cristã – As Igrejas em Portugal</strong>, a non-profit association
+        based at Rua Cruz da Carreira, 4B, 1150-119 Lisboa, which works publicly under the name Life
+        for All Europe.
+      </p>
+      <p>
+        Donors' personal data is handled according to our
+        <a
+          routerLink="/privacy"
+          class="font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2"
+          >privacy policy</a
+        >.
+      </p>
+    </section>
+  </div>
+
+  <section aria-labelledby="faq-title" class="flex flex-col gap-6">
+    <!-- TODO: i18n -->
+    <h2 id="faq-title">Questions</h2>
+    <app-faq class="max-w-3xl" [items]="faq"></app-faq>
+  </section>
+</div>

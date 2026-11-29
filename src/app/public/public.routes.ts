@@ -69,6 +69,12 @@ export const PUBLIC_ROUTES: Routes = [
         title: 'Photo Gallery | Life for All Europe',
       },
       {
+        path: 'offerings',
+        loadComponent: () =>
+          import('../public/pages/offerings-page/offerings-page').then((m) => m.OfferingsPage),
+        title: 'Offerings | Life for All Europe',
+      },
+      {
         path: 'resources',
         loadComponent: () =>
           import('../public/pages/resources-page/resources-page').then((m) => m.ResourcesPage),

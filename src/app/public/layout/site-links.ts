@@ -48,7 +48,7 @@ export const FOOTER_COLUMNS: { heading: string; links: SiteLink[] }[] = [
       { label: 'Churches', link: '/churches' },
       { label: 'Events', link: '/events' },
       { label: 'Resources', link: '/resources' },
-      { label: 'Give', link: '/offerings' },
+      { label: 'Offerings', link: '/offerings' },
     ],
   },
   { heading: 'Programs', links: PROGRAMS },

@@ -49,7 +49,7 @@
   opacity: 0.3;
 }
 
-/* The light grows a little while the Give button is hovered or focused */
+/* The light grows a little while the offering button is hovered or focused */
 @media (prefers-reduced-motion: no-preference) {
   .give-art {
     transition: scale 0.8s cubic-bezier(0.33, 1, 0.68, 1);
