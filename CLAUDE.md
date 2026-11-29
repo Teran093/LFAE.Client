@@ -39,7 +39,7 @@ Dashboard (`dashboard/`, routes under `/dashboard`, auth required):
 - Manage languages and countries.
 - Manage the invitation letters for events.
 
-Current status: every public page is an empty stub, and the dashboard only has a home page. The Offerings page and route don't exist yet. Leaflet isn't installed yet. Only the languages API (`LanguageService`) is wired up. The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
+Current status: every public page is an empty stub. The dashboard has the languages settings (its home page) and the events pages (`/dashboard/events`: list, create, edit, delete, every translation), wired to the API through `LanguageService`, `CountryService` and `EventAdminService`. The Offerings page and route don't exist yet. Leaflet isn't installed yet. The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
 
 ### Audience and design direction
 
@@ -115,6 +115,7 @@ Services use `httpResource` for reads and `HttpClient` for writes, then call `.r
   - **Status:** `danger` / `success` for errors and confirmations; `danger-soft` / `success-soft` are their alert backgrounds. Don't use raw Tailwind palette colors (`red-500`, `green-700`…) for status.
 - **Icons**: use `<span appIcon="name" [size]="16"></span>` ([icon.directive.ts](src/app/shared/directives/icon.directive.ts)). Library icons must be registered in [ng-icon-list.ts](src/app/shared/models/ng-icon-list.ts) (Phosphor, Lucide, Tabler, Simple Icons). Custom SVGs go in `shared/icons/`, imported as text in [custom-icon-list.ts](src/app/shared/models/custom-icon-list.ts) (esbuild `.svg` loader plus [svg.d.ts](src/svg.d.ts)). SVGs should use `currentColor`.
 - **Overlays**: `[appOverlay]="templateRef"` ([overlay.directive.ts](src/app/shared/directives/overlay.directive.ts)) wraps CDK Overlay for menus, selects and popovers. It supports click or hover, positioning, Escape/outside-click close, focus return and enter/leave transitions.
+- **Forms**: Signal Forms with `[formField]` on native inputs and on `app-select` / `app-checkbox`. Native fields use the `.field`, `.field-label`, `.field-input` and `.field-error` classes ([components.css](src/styles/components.css)); set `aria-invalid` and `aria-describedby` yourself, Signal Forms doesn't. Wrap an `app-select` in a `<label>` to name its button. [event-edit-page](src/app/dashboard/pages/event-edit-page/event-edit-page.ts) is the reference.
 
 ### Animation and carousels
 
