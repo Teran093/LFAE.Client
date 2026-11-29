@@ -80,7 +80,7 @@ Render mode goes in `app.routes.server.ts` (the `new-page` skill does it).
 | Churches + detail | `/churches`, `/churches/:id` | Server    | `ChurchesTemplate`, `ChurchDetailTemplate`, `content/churches/*` (9 churches)                     | Done             | `ChurchService` with his 9 churches. Country filter, overview map, street maps, directions, what to expect, the church's events and other churches. Unknown ids answer 404                                                                                                             |
 | Events + detail   | `/events`, `/events/:id`     | Server    | `EventsTemplate`, `EventDetailTemplate`, `content/events/*`                                       | Done             | Built with `app-page-header`, `app-event-card` and `app-empty-state`. Unknown or past events answer 404. An event with a `churchId` links to its church                                                                                                                                |
 | CEAPE             | `/ceape`                     | Prerender | `ProgramDetailTemplate`, `programs/ceape.yaml`, `docs/audit/pages/ceape`                          | Done             | The old site's English text, same headings and order. COE is written CODE (colleague's decision). Contacts as published. No video and no old CEAPE photos yet: ask Isaac                                                                                                               |
-| Programs          | `/programs`                  | Prerender | `ProgramsTemplate`                                                                                | In progress      | Temporary page (CEAPE and Immersion, with the home's approved texts) linked from the navbar. Content and design: the colleague's instructions to follow. Immersion stays an external link                                                                                              |
+| Programs          | `/programs`                  | Prerender | the IVPT site (`institutovidaparatodos.org.br/en`)                                                | Done             | `ProgramService`: IVPT's English texts word for word, as a list that opens in place, with IVPT's logos. See [Programs (IVPT)](#programs-ivpt)                                                                                                                                          |
 | Resources         | `/resources`                 | Server    | `ResourcesTemplate`, `content/resources/*` (14 Drive folders)                                     | Done             | `ResourceService` with the 14 folders, titles as published (one corrected, see [Resources](#resources)). Grouped under four headings, no filter. Drive links open in a new tab. Before launch Isaac reviews the Drive sharing permissions                                              |
 | Offerings (Give)  | `/offerings`                 | Prerender | `GiveTemplate`, `pages/give.yaml`, `content/giving/*`                                             | Done             | Stripe, MB WAY and SEPA transfer as the colleague's project, with copy buttons, "Why make an offering?", who receives the offerings and the FAQ. Named **Offerings**, see [Offerings, not Give](#offerings-not-give)                                                                   |
 | Contact           | `/contact`                   | Prerender | `ContactTemplate`, `pages/contact.yaml`, `worker/contact.ts`                                      | Done             | Form (Signal Forms, Turnstile) + `/forms/contact` endpoint in the Worker, see [Contact form](#contact-form). Not in the menus yet (last step)                                                                                                                                          |
@@ -226,16 +226,16 @@ lets **real photos of people** carry the emotion.
 
 There is **no churches list** on the home: Isaac rejected it.
 
-| Section          | Text                                                                                                                                                                                                                                                                                                  |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero             | Heading: _The place to find the words that make you feel the presence of God_ · Intro: _Follow the path of God_ · Buttons: _Find a church_ (`/churches`), _Upcoming events_ (`/events`)                                                                                                               |
-| Mission          | _Our mission is to fulfil what Jesus laid down in His Word:_ · Quote: _"And this gospel of the kingdom shall be preached in all the world for a witness unto all nations; and then shall the end come."_ · Citation: _Matthew 24:14_                                                                  |
-| Vision           | _Our vision is to disseminate the pure Word of God to every corner of the earth._ · _Our values are love, enthusiasm, excellence, inclusion and commitment in the service of God._                                                                                                                    |
-| Events           | Heading: _Upcoming events_ · Link: _See all events_ (`/events`)                                                                                                                                                                                                                                       |
-| Join us          | Heading: _Join us in sharing God's love and transforming lives across Europe._ · _Curious to know more about who we are and what we stand for? Learn about our story, our values, and the vision God has placed in our hearts._ · Button: _About us_ (`/about`)                                       |
-| Programs         | Heading: _Training and tools_ · Immersion: _Daily devotionals_, a row of the seven weekdays with today highlighted, and the link _Read the devotionals_ (external, new tab) · CEAPE: _Since 1998_ (large) and _Missionary training in Torres Vedras, Portugal._ + link _Learn about CEAPE_ (`/ceape`) |
-| Resources        | `/resources`                                                                                                                                                                                                                                                                                          | Server    | `ResourcesTemplate`, `content/resources/*` (14 Drive folders) | Done | `ResourceService` with the 14 folders, titles as published (one corrected, see [Resources](#resources)). Grouped under four headings, no filter. Drive links open in a new tab. Before launch Isaac reviews the Drive sharing permissions |
-| Offerings (Give) | `/offerings`                                                                                                                                                                                                                                                                                          | Prerender | `GiveTemplate`, `pages/give.yaml`, `content/giving/*`         | Done | Stripe, MB WAY and SEPA transfer as the colleague's project, with copy buttons, "Why make an offering?", who receives the offerings and the FAQ. Named **Offerings**, see [Offerings, not Give](#offerings-not-give)                      |
+| Section   | Text                                                                                                                                                                                                                                                                                                  |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hero      | Heading: _The place to find the words that make you feel the presence of God_ · Intro: _Follow the path of God_ · Buttons: _Find a church_ (`/churches`), _Upcoming events_ (`/events`)                                                                                                               |
+| Mission   | _Our mission is to fulfil what Jesus laid down in His Word:_ · Quote: _"And this gospel of the kingdom shall be preached in all the world for a witness unto all nations; and then shall the end come."_ · Citation: _Matthew 24:14_                                                                  |
+| Vision    | _Our vision is to disseminate the pure Word of God to every corner of the earth._ · _Our values are love, enthusiasm, excellence, inclusion and commitment in the service of God._                                                                                                                    |
+| Events    | Heading: _Upcoming events_ · Link: _See all events_ (`/events`)                                                                                                                                                                                                                                       |
+| Join us   | Heading: _Join us in sharing God's love and transforming lives across Europe._ · _Curious to know more about who we are and what we stand for? Learn about our story, our values, and the vision God has placed in our hearts._ · Button: _About us_ (`/about`)                                       |
+| Programs  | Heading: _Training and tools_ · Immersion: _Daily devotionals_, a row of the seven weekdays with today highlighted, and the link _Read the devotionals_ (external, new tab) · CEAPE: _Since 1998_ (large) and _Missionary training in Torres Vedras, Portugal._ + link _Learn about CEAPE_ (`/ceape`) |
+| Resources | Heading: _Resources for churches_ · _Hymns and lyrics, visual identity and conference materials, ready to use._ · Button: _See resources_ (`/resources`)                                                                                                                                              |
+| Give      | Heading: _Support this work_ · _Your offering helps us preach the gospel and care for the churches across Europe._ · Button: _Give_ (`/offerings`) · _Questions about giving? Write to staff@lifeforall-europe.org_                                                                                   |
 
 Immersion URL: https://oquetemosvistoeouvido.com.br/category/imersao/imersao-ingles/
 
@@ -337,6 +337,24 @@ Decided by the colleague (29 Nov 2026), replacing the navbar described in
 - The label stays **Programs** (Isaac's answer). The Programs page now exists, which was one of
   Isaac's pending decisions, so **Isaac should confirm it**.
 - Footer: the "The ministry" column adds _Statement of faith_ and _Contact_.
+
+### Programs (IVPT)
+
+Decided by the colleague (29 Nov 2026), from his instructions:
+
+- The page's content comes from the **Instituto Vida Para Todos** site, **English version**
+  (https://www.institutovidaparatodos.org.br/en, written by IVPT itself), **word for word**, in the
+  site's order. The texts were compared with the live site program by program when they were
+  built. Never rewrite them.
+- **IVPT** item: the text of IVPT's _Our Mission_ section. Then Missions Abroad, **GPC (Gospel
+  Perfecting Center)** (IVPT's title for CEAPE; it links to `/ceape`), Colporting, ACO, BookExpo,
+  TCS (Troops, Captains, Senior Stewards), PO Kids, Care Networks and Shepherding Team, Arvore da
+  Vida Publishing House, Arvore da Vida Retreat Center (EAV). **Immersion** isn't on the IVPT
+  site, so it stays last with the home's texts.
+- GPC's _Where GPC Is Present_ is the list of the labels of IVPT's map, as published (uppercase).
+- **Logos** from IVPT (in `public/images/programs/`, WebP, metadata stripped), on navy tiles
+  because several are white. Colporting and TCS have no logo on the IVPT site.
+- Layout: each program is a native `<details>` with its `<h2>` in the summary.
 
 ### Legal pages
 
@@ -504,6 +522,12 @@ here; a person checks the list before launch.
       _Statement of faith_.
 - [ ] 404: _It may have moved, or the address may contain a mistake._ (from the colleague's
       project), _Main sections_.
+- [ ] Programs (Isaac): IVPT's texts name **Pedro Dong** (Captains, Senior Stewards, Publishing
+      House) and Dong Yu Lan; they were kept as published by the colleague's decision, against
+      the rule of not showing Pedro Dong's name. The Programs page says **GPC** where the menu,
+      the home and `/ceape` say CEAPE. The IVPT logos and texts are used with the colleague's OK.
+- [ ] Programs (colleague): _Kingdom Investors_ is named in IVPT's mission text but has no section
+      on the IVPT site, so it has no item. _Immersion_ isn't on the IVPT site: keep it or remove it?
 - [ ] Give (treasurer): the IBAN, the MB WAY number and the Stripe link, copied from the
       colleague's project.
 

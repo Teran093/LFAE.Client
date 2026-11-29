@@ -1,50 +1,105 @@
-<!-- Temporary page: texts from the home (approved by Isaac). TODO: the colleague's instructions -->
-<!-- TODO: i18n (every text on this page) -->
+<!-- TODO: i18n (heading) -->
 <app-page-header heading="Programs"></app-page-header>
 
-<div class="mx-auto w-full max-w-6xl px-6 py-16 md:px-12 md:py-20">
-  <ul class="grid gap-8 md:grid-cols-2">
-    <li class="flex flex-col gap-5">
-      <div class="relative aspect-4/3 overflow-hidden rounded-xl">
-        <img
-          ngSrc="/images/home/program-ceape.webp"
-          fill
-          priority
-          sizes="(min-width: 768px) 45vw, 100vw"
-          alt="Students in a training session at CEAPE"
-          class="object-cover"
-        />
-      </div>
-      <h2>CEAPE</h2>
-      <p>Missionary training in Torres Vedras, Portugal.</p>
-      <a
-        routerLink="/ceape"
-        class="inline-flex min-h-11 w-fit items-center text-lg font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2"
-      >
-        Learn about CEAPE
-      </a>
-    </li>
-    <li class="flex flex-col gap-5">
-      <div class="relative aspect-4/3 overflow-hidden rounded-xl">
-        <img
-          ngSrc="/images/home/program-immersion.webp"
-          fill
-          sizes="(min-width: 768px) 45vw, 100vw"
-          alt="A hand holding a printed daily devotional"
-          class="object-cover"
-        />
-      </div>
-      <h2>Immersion</h2>
-      <p>Daily devotionals</p>
-      <a
-        [href]="immersionUrl"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex min-h-11 w-fit items-center text-lg font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2"
-      >
-        Read the devotionals
-        <span class="sr-only">(opens in a new tab)</span>
-      </a>
-    </li>
+<div class="mx-auto w-full max-w-4xl px-6 py-16 md:px-12 md:py-20">
+  <!-- Program texts come from the IVPT site word for word (ProgramService): never rewrite them -->
+  <ul class="flex flex-col gap-4">
+    @for (program of programs(); track program.id) {
+      <li>
+        <details class="group rounded-2xl border-2 border-primary/15 open:border-primary/40">
+          <!-- list-none and the marker rule hide the browser's own triangle: the caret replaces it -->
+          <summary
+            class="flex min-h-20 cursor-pointer list-none items-center gap-4 rounded-2xl p-4 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:gap-5 md:p-5 [&::-webkit-details-marker]:hidden"
+          >
+            @if (program.logo; as logo) {
+              <!-- A navy tile, because several logos are white -->
+              <span
+                class="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-primary p-2 md:size-20"
+              >
+                <img
+                  [ngSrc]="logo.src"
+                  [width]="logo.width"
+                  [height]="logo.height"
+                  alt=""
+                  class="max-h-full w-auto max-w-full object-contain"
+                />
+              </span>
+            }
+            <h2 class="min-w-0 grow text-xl sm:text-2xl">{{ program.title }}</h2>
+            <span
+              appIcon="phosphorCaretDown"
+              [size]="24"
+              class="shrink-0 text-primary transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
+            ></span>
+          </summary>
+
+          <div class="flex flex-col gap-8 px-4 pb-8 md:px-6">
+            <div class="prose">
+              @for (paragraph of program.paragraphs; track $index) {
+                <p>{{ paragraph }}</p>
+              }
+              @for (section of program.sections; track section.title) {
+                <h3>{{ section.title }}</h3>
+                @for (paragraph of section.paragraphs; track $index) {
+                  <p>{{ paragraph }}</p>
+                }
+              }
+            </div>
+
+            @if (program.list; as list) {
+              <div class="flex flex-col gap-3">
+                <h3 class="text-xl">{{ list.title }}</h3>
+                <ul class="grid gap-x-6 gap-y-1 sm:grid-cols-2 md:grid-cols-3">
+                  @for (item of list.items; track item) {
+                    <li class="flex items-center gap-2">
+                      <span
+                        appIcon="phosphorMapPin"
+                        [size]="18"
+                        class="shrink-0 text-tertiary"
+                      ></span>
+                      {{ item }}
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+
+            @if (program.photo; as photo) {
+              <div class="relative aspect-16/9 overflow-hidden rounded-xl">
+                <img
+                  [ngSrc]="photo.src"
+                  fill
+                  sizes="(min-width: 896px) 50vw, 100vw"
+                  [alt]="photo.alt"
+                  class="object-cover"
+                />
+              </div>
+            }
+
+            @if (program.link; as link) {
+              @if (isExternal(link.url)) {
+                <a
+                  [href]="link.url"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex min-h-11 w-fit items-center text-lg font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {{ link.label }}
+                  <!-- TODO: i18n -->
+                  <span class="sr-only">(opens in a new tab)</span>
+                </a>
+              } @else {
+                <a
+                  [routerLink]="link.url"
+                  class="inline-flex min-h-11 w-fit items-center text-lg font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  {{ link.label }}
+                </a>
+              }
+            }
+          </div>
+        </details>
+      </li>
+    }
   </ul>
 </div>

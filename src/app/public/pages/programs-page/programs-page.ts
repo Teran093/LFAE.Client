@@ -1,19 +1,21 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { ProgramService } from '../../../core/services/program.service';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
-import { IMMERSION_URL } from '../../layout/site-links';
+import { IconDirective } from '../../../shared/directives/icon.directive';
 
-/**
- * The ministry's programs: CEAPE and Immersion, with the texts already approved for the home.
- * TODO: content and design to follow (the colleague's instructions, MIGRATION.md)
- */
+/** The ministry's programs as a list that opens in place, with IVPT's texts and logos. */
 @Component({
-  imports: [NgOptimizedImage, RouterLink, PageHeader],
+  imports: [NgOptimizedImage, RouterLink, PageHeader, IconDirective],
   selector: 'app-programs-page',
   styleUrl: './programs-page.css',
   templateUrl: './programs-page.html',
 })
 export class ProgramsPage {
-  protected readonly immersionUrl = IMMERSION_URL;
+  protected readonly programs = inject(ProgramService).all;
+
+  protected isExternal(url: string): boolean {
+    return /^https?:\/\//.test(url);
+  }
 }
