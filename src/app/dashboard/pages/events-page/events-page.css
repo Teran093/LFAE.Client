@@ -1,0 +1,5 @@
+@reference "#styles.css";
+
+:host {
+  @apply flex size-full flex-col bg-surface;
+}

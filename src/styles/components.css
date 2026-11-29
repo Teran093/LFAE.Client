@@ -1,0 +1,29 @@
+/*
+ * Shared form fields: native inputs, textareas and their labels, hints and errors.
+ * Inputs are 44px tall at least (WCAG target size) and use 16px text, so iOS doesn't zoom in.
+ */
+@layer components {
+  .field {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .field-label {
+    @apply text-base font-semibold;
+  }
+
+  .field-input {
+    @apply min-h-11 w-full rounded-md border border-zinc-400 bg-white px-3 py-2 text-base text-ink;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+    &[aria-invalid="true"] {
+      border-color: var(--color-danger);
+    }
+  }
+
+  .field-error {
+    @apply text-sm font-semibold text-danger;
+  }
+}

@@ -1,0 +1,230 @@
+<!-- TODO: i18n (every UI string in this template) -->
+<div class="flex min-h-0 w-full grow flex-col gap-6 overflow-y-auto p-4 sm:p-6">
+  <header class="flex flex-col gap-2">
+    <a routerLink="/dashboard/events" class="inline-flex min-h-11 items-center self-start underline"
+      >Back to events</a
+    >
+    <h1 class="text-3xl sm:text-4xl">{{ isNew() ? "New event" : "Edit event" }}</h1>
+  </header>
+
+  @if (!isNew() && event.isLoading()) {
+    <p>Loading the event…</p>
+  } @else if (!isNew() && event.error()) {
+    <div class="flex flex-col items-start gap-3 border-l-4 border-danger bg-danger-soft p-3">
+      <p>The event couldn't be loaded. It may have been deleted.</p>
+      <app-button [outline]="true" (clicked)="event.reload()">Retry</app-button>
+    </div>
+  } @else {
+    <form [formRoot]="eventForm" novalidate class="flex max-w-3xl flex-col gap-8">
+      @if (showInvalidSummary() && eventForm().invalid()) {
+        <p role="alert" class="border-l-4 border-danger bg-danger-soft p-3 text-base">
+          Some fields need your attention. They are marked below.
+        </p>
+      }
+      @if (saveError(); as message) {
+        <p role="alert" class="border-l-4 border-danger bg-danger-soft p-3 text-base">
+          The event couldn't be saved: {{ message }}
+        </p>
+      }
+
+      <!-- Texts in each language -->
+      <fieldset class="flex flex-col gap-6">
+        <legend class="mb-2 font-display text-xl font-bold">Name and description</legend>
+        <p class="text-base">
+          The default language is required. Fill in the other languages when the texts are ready:
+          visitors who choose a language without them see the default one.
+        </p>
+
+        @for (language of languages(); track language.code; let i = $index) {
+          @let translation = eventForm.translations[i];
+          <fieldset class="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-4">
+            <legend class="px-1 font-semibold">
+              {{ language.name }}
+              @if (language.isDefault) {
+                <span class="font-normal">(default language, required)</span>
+              } @else if (!language.active) {
+                <span class="font-normal">(not active on the site yet)</span>
+              }
+            </legend>
+
+            <div class="field">
+              <label class="field-label" [for]="'name-' + language.code">Name</label>
+              <input
+                class="field-input"
+                type="text"
+                [id]="'name-' + language.code"
+                [attr.lang]="language.code"
+                [formField]="translation.name"
+                [attr.aria-invalid]="!!errorOf(translation.name)"
+                [attr.aria-describedby]="
+                  errorOf(translation.name) ? 'name-error-' + language.code : null
+                "
+              />
+              @if (errorOf(translation.name); as error) {
+                <p class="field-error" [id]="'name-error-' + language.code">{{ error }}</p>
+              }
+            </div>
+
+            <div class="field">
+              <label class="field-label" [for]="'description-' + language.code">
+                Description <span class="font-normal">(optional)</span>
+              </label>
+              <textarea
+                class="field-input"
+                rows="4"
+                [id]="'description-' + language.code"
+                [attr.lang]="language.code"
+                [formField]="translation.description"
+                [attr.aria-invalid]="!!errorOf(translation.description)"
+                [attr.aria-describedby]="
+                  errorOf(translation.description) ? 'description-error-' + language.code : null
+                "
+              ></textarea>
+              @if (errorOf(translation.description); as error) {
+                <p class="field-error" [id]="'description-error-' + language.code">{{ error }}</p>
+              }
+            </div>
+          </fieldset>
+        }
+      </fieldset>
+
+      <!-- Date and time -->
+      <fieldset class="flex flex-col gap-4">
+        <legend class="mb-2 font-display text-xl font-bold">Date and time</legend>
+        <p class="text-base">Write the local time of the place where the event happens.</p>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="field">
+            <label class="field-label" for="start-date">Starts</label>
+            <input
+              class="field-input"
+              type="datetime-local"
+              id="start-date"
+              [formField]="eventForm.startDate"
+              [attr.aria-invalid]="!!errorOf(eventForm.startDate)"
+              [attr.aria-describedby]="errorOf(eventForm.startDate) ? 'start-date-error' : null"
+            />
+            @if (errorOf(eventForm.startDate); as error) {
+              <p class="field-error" id="start-date-error">{{ error }}</p>
+            }
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="end-date">
+              Ends <span class="font-normal">(optional)</span>
+            </label>
+            <input
+              class="field-input"
+              type="datetime-local"
+              id="end-date"
+              [formField]="eventForm.endDate"
+              [attr.aria-invalid]="!!errorOf(eventForm.endDate)"
+              [attr.aria-describedby]="errorOf(eventForm.endDate) ? 'end-date-error' : null"
+            />
+            @if (errorOf(eventForm.endDate); as error) {
+              <p class="field-error" id="end-date-error">{{ error }}</p>
+            }
+          </div>
+        </div>
+
+        <div class="field sm:max-w-sm">
+          <!-- The <label> names the Select's inner button -->
+          <label class="field">
+            <span class="field-label">Time zone</span>
+            <app-select
+              [formField]="eventForm.timeZone"
+              [outline]="true"
+              rounded="medium"
+              placeholder="Choose a time zone"
+            >
+              @for (zone of timeZones(); track zone.id) {
+                <app-select-option [value]="zone.id" [label]="zone.label"></app-select-option>
+              }
+            </app-select>
+          </label>
+          @if (errorOf(eventForm.timeZone); as error) {
+            <p class="field-error">{{ error }}</p>
+          }
+        </div>
+      </fieldset>
+
+      <!-- Place -->
+      <fieldset class="flex flex-col gap-4">
+        <legend class="mb-2 font-display text-xl font-bold">
+          Place <span class="text-base font-normal">(optional)</span>
+        </legend>
+
+        <label class="field sm:max-w-sm">
+          <span class="field-label">Country</span>
+          <app-select
+            [formField]="eventForm.countryCode"
+            [outline]="true"
+            rounded="medium"
+            placeholder="Choose a country"
+          >
+            <app-select-option value="" label="No country"></app-select-option>
+            @for (country of countries.value(); track country.code) {
+              <app-select-option [value]="country.code" [label]="country.name"></app-select-option>
+            }
+          </app-select>
+        </label>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="field">
+            <label class="field-label" for="city">City</label>
+            <input
+              class="field-input"
+              type="text"
+              id="city"
+              autocomplete="address-level2"
+              [formField]="eventForm.city"
+              [attr.aria-invalid]="!!errorOf(eventForm.city)"
+            />
+            @if (errorOf(eventForm.city); as error) {
+              <p class="field-error">{{ error }}</p>
+            }
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="address">Address</label>
+            <input
+              class="field-input"
+              type="text"
+              id="address"
+              autocomplete="street-address"
+              [formField]="eventForm.address"
+              [attr.aria-invalid]="!!errorOf(eventForm.address)"
+            />
+            @if (errorOf(eventForm.address); as error) {
+              <p class="field-error">{{ error }}</p>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- Publishing -->
+      <div class="flex flex-col gap-1">
+        <label class="flex min-h-11 items-center gap-3">
+          <app-checkbox [formField]="eventForm.active"></app-checkbox>
+          <span class="font-semibold">Published</span>
+        </label>
+        <p class="text-base">
+          Published events appear on the public site until they end. Unpublished ones are drafts.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <div>
+          <app-button [disabled]="eventForm().submitting()">
+            {{ eventForm().submitting() ? "Saving…" : isNew() ? "Create event" : "Save changes" }}
+          </app-button>
+        </div>
+        <a
+          routerLink="/dashboard/events"
+          class="ctrl-base ctrl-size-medium role-primary ctrl-outline w-auto min-h-11 rounded"
+          >Cancel</a
+        >
+      </div>
+    </form>
+  }
+</div>

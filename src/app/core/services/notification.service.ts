@@ -6,11 +6,14 @@ import { ERROR_I18N_KEYS } from '../errors/app-error';
 export class NotificationService {
   /** Shows the translated message for an error code, or `fallbackMessage` if it has none. */
   public showErrorByCode(errorCode: string, fallbackMessage?: string): void {
+    this.displayToast(this.messageForCode(errorCode, fallbackMessage));
+  }
+
+  /** The translated message for an error code, for pages that show errors inline. */
+  public messageForCode(errorCode: string, fallbackMessage?: string): string {
     const i18nKey = ERROR_I18N_KEYS[errorCode] || 'ERRORS.UNKNOWN';
     // TODO: Integrate with a real i18n library (Transloco, ngx-translate, etc.) to fetch the translated message.
-    const translatedMessage = this.translateKey(i18nKey, fallbackMessage);
-
-    this.displayToast(translatedMessage);
+    return this.translateKey(i18nKey, fallbackMessage);
   }
 
   public showError(message: string): void {

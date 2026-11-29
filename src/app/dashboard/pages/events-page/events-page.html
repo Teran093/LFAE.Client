@@ -1,0 +1,111 @@
+<!-- TODO: i18n (every UI string in this template) -->
+<div class="flex min-h-0 w-full grow flex-col gap-6 overflow-y-auto p-4 sm:p-6">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-3xl sm:text-4xl">Events</h1>
+    <a routerLink="new" class="ctrl-base ctrl-size-medium role-primary w-auto min-h-11 rounded-md"
+      >New event</a
+    >
+  </header>
+
+  @if (events.isLoading() && rows().length === 0) {
+    <p>Loading events…</p>
+  } @else if (events.error()) {
+    <div class="flex flex-col items-start gap-3 border-l-4 border-danger bg-danger-soft p-3">
+      <p>The events couldn't be loaded.</p>
+      <app-button [outline]="true" (clicked)="events.reload()">Retry</app-button>
+    </div>
+  } @else if (rows().length === 0) {
+    <div class="flex flex-col items-start gap-2">
+      <p>There are no events yet.</p>
+      <p class="text-base">Create the first one with the “New event” button.</p>
+    </div>
+  } @else {
+    @if (deleteError(); as message) {
+      <p role="alert" class="border-l-4 border-danger bg-danger-soft p-3 text-base">
+        The event couldn't be deleted: {{ message }}
+      </p>
+    }
+
+    <div class="overflow-x-auto rounded-xl border border-zinc-200 bg-white shadow-sm">
+      <!-- Below sm each row stacks into a card, so phones never scroll sideways -->
+      <table class="w-full text-left text-base max-sm:block sm:min-w-2xl">
+        <caption class="sr-only">
+          All events, newest first
+        </caption>
+        <thead class="border-b border-zinc-200 text-sm max-sm:sr-only">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-semibold">Name</th>
+            <th scope="col" class="px-4 py-3 font-semibold">Starts</th>
+            <th scope="col" class="px-4 py-3 font-semibold">Status</th>
+            <th scope="col" class="px-4 py-3 font-semibold">Translations</th>
+            <th scope="col" class="px-4 py-3 font-semibold">
+              <span class="sr-only">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody class="max-sm:block">
+          @for (event of rows(); track event.id) {
+            <tr class="border-b border-zinc-200 last:border-b-0 max-sm:block max-sm:py-2">
+              <th scope="row" class="px-4 py-3 font-semibold max-sm:block max-sm:py-1">
+                {{ event.name ?? "Untitled event" }}
+              </th>
+              <td class="px-4 py-3 whitespace-nowrap max-sm:block max-sm:py-1">
+                {{ event.date }}
+                <span class="block text-sm">{{ event.timeZone }}</span>
+              </td>
+              <td class="px-4 py-3 max-sm:block max-sm:py-1">
+                <span class="flex flex-wrap gap-2 text-sm">
+                  <span class="rounded-full border border-current px-2">
+                    {{ event.active ? "Published" : "Draft" }}
+                  </span>
+                  @if (event.past) {
+                    <span class="rounded-full border border-current px-2">Past</span>
+                  }
+                </span>
+              </td>
+              <td class="px-4 py-3 text-sm max-sm:block max-sm:py-1">
+                <span class="uppercase">{{ event.languages.join(", ") }}</span>
+                @if (event.missingLanguages.length > 0) {
+                  <span class="block text-tertiary">
+                    Missing: <span class="uppercase">{{ event.missingLanguages.join(", ") }}</span>
+                  </span>
+                }
+              </td>
+              <td class="px-4 py-3 max-sm:block max-sm:py-1">
+                @if (confirmingId() === event.id) {
+                  <div
+                    class="flex flex-wrap items-center justify-end gap-2 max-sm:justify-start"
+                    role="group"
+                    [attr.aria-label]="'Delete ' + (event.name ?? 'this event')"
+                  >
+                    <span class="text-sm">Delete this event?</span>
+                    <app-button [disabled]="deletingId() === event.id" (clicked)="delete(event.id)"
+                      >Delete</app-button
+                    >
+                    <app-button
+                      [outline]="true"
+                      [disabled]="deletingId() === event.id"
+                      (clicked)="confirmingId.set(undefined)"
+                      >Cancel</app-button
+                    >
+                  </div>
+                } @else {
+                  <div class="flex items-center justify-end gap-2 max-sm:justify-start">
+                    <a
+                      [routerLink]="event.id"
+                      class="ctrl-base ctrl-size-medium role-primary ctrl-outline w-auto rounded"
+                      >Edit<span class="sr-only"> {{ event.name }}</span></a
+                    >
+                    <app-button [outline]="true" (clicked)="askDelete(event.id)"
+                      >Delete<span class="sr-only"> {{ event.name }}</span></app-button
+                    >
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
