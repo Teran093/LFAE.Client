@@ -1,1 +1,84 @@
-<p>churches-page works!</p>
+<!-- TODO: i18n (heading, intro) -->
+<app-page-header
+  heading="Churches"
+  intro="Addresses and meeting times of our churches. Come and visit us on a Sunday!"
+  [image]="headerImage"
+></app-page-header>
+
+<div
+  class="mx-auto grid w-full max-w-6xl gap-12 px-6 py-16 md:px-12 md:py-20 lg:grid-cols-[minmax(0,1fr)_28rem]"
+>
+  <div class="flex flex-col gap-8">
+    <!-- Buttons rather than a select: every option is visible and easy to tap -->
+    <div class="flex flex-col gap-3">
+      <!-- TODO: i18n -->
+      <p id="country-filter-label" class="font-display text-lg font-bold">Filter by country</p>
+      <div role="group" aria-labelledby="country-filter-label" class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          class="filter-chip"
+          [attr.aria-pressed]="country() === null"
+          (click)="country.set(null)"
+        >
+          <!-- TODO: i18n -->
+          All countries
+        </button>
+        @for (name of countries(); track name) {
+          <button
+            type="button"
+            class="filter-chip"
+            [attr.aria-pressed]="country() === name"
+            (click)="country.set(name)"
+          >
+            {{ name }}
+          </button>
+        }
+      </div>
+      <p class="sr-only" aria-live="polite">{{ resultText() }}</p>
+    </div>
+
+    <ul class="flex flex-col border-b border-primary/20">
+      @for (church of shown(); track church.id) {
+        <li
+          class="flex flex-col gap-3 border-t border-primary/20 py-6 sm:flex-row sm:items-start sm:justify-between sm:gap-8"
+        >
+          <div class="flex flex-col gap-2">
+            <h2 class="text-2xl">
+              <a
+                [routerLink]="['/churches', church.id]"
+                class="inline-flex min-h-11 items-center underline decoration-tertiary decoration-2 underline-offset-6 hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              >
+                {{ church.name }}
+              </a>
+            </h2>
+            <p class="flex items-start gap-2">
+              <span appIcon="phosphorMapPin" [size]="22" class="mt-1 shrink-0 text-tertiary"></span>
+              {{ church.address }}
+            </p>
+            <a
+              [href]="googleMapsUrl(church)"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 w-fit items-center gap-2 font-semibold text-primary underline underline-offset-4 hover:decoration-2"
+            >
+              <span appIcon="phosphorNavigationArrow" [size]="20" class="text-tertiary"></span>
+              <!-- TODO: i18n -->
+              Directions
+              <span class="sr-only">to {{ church.name }} in Google Maps (opens in a new tab)</span>
+            </a>
+          </div>
+          @for (service of church.services; track $index) {
+            <p class="flex shrink-0 items-center gap-2 font-display text-xl font-bold sm:pt-2">
+              <span appIcon="phosphorClock" [size]="24" class="text-tertiary"></span>
+              {{ formatService(service) }}
+            </p>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="lg:sticky lg:top-8 lg:self-start">
+    <app-churches-map [churches]="churches()" [country]="country()"></app-churches-map>
+  </div>
+</div>

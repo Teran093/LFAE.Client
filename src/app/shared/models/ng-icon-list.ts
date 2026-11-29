@@ -3,6 +3,7 @@ import {
   phosphorArrowUpRight,
   phosphorCalendarBlank,
   phosphorCaretDown,
+  phosphorClock,
   phosphorEmpty,
   phosphorEnvelope,
   phosphorGlobe,
@@ -10,11 +11,12 @@ import {
   phosphorList,
   phosphorMapPin,
   phosphorMusicNotes,
+  phosphorNavigationArrow,
   phosphorPalette,
   phosphorPresentationChart,
   phosphorX,
 } from '@ng-icons/phosphor-icons/regular';
-import { phosphorCaretDownFill } from '@ng-icons/phosphor-icons/fill';
+import { phosphorCaretDownFill, phosphorMapPinFill } from '@ng-icons/phosphor-icons/fill';
 import {
   phosphorCaretLeftBold,
   phosphorCaretRightBold,
@@ -37,13 +39,16 @@ export const NG_ICON_LIST = {
   phosphorArrowUpRight,
   phosphorCalendarBlank,
   phosphorCaretDown,
+  phosphorClock,
   phosphorList,
   phosphorMapPin,
   phosphorMusicNotes,
+  phosphorNavigationArrow,
   phosphorPalette,
   phosphorPresentationChart,
   phosphorX,
   phosphorCaretDownFill,
+  phosphorMapPinFill,
   phosphorCaretLeftBold,
   phosphorCaretRightBold,
   phosphorCheckBold,

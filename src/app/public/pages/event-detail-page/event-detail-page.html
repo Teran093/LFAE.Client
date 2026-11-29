@@ -35,6 +35,15 @@
             {{ event.venue }}<br />
           }
           {{ event.location }}
+          @if (church(); as church) {
+            <br />
+            <a
+              [routerLink]="['/churches', church.id]"
+              class="inline-flex min-h-11 items-center text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2"
+            >
+              {{ church.name }}
+            </a>
+          }
         </dd>
       </div>
       <div class="flex flex-col gap-2 border-t-4 border-tertiary pt-4">

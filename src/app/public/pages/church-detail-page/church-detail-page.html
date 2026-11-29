@@ -1,0 +1,146 @@
+@if (church(); as church) {
+  <app-page-header
+    [heading]="church.name"
+    [intro]="church.city + ', ' + church.country"
+    [crumbs]="crumbs"
+    [image]="headerImage()"
+  ></app-page-header>
+
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-16 px-6 py-16 md:px-12 md:py-20">
+    <section aria-labelledby="practical-title" class="grid gap-10 lg:grid-cols-2 lg:items-start">
+      <div class="flex flex-col gap-8">
+        <!-- TODO: i18n -->
+        <h2 id="practical-title">Practical information</h2>
+        <!-- TODO: i18n (labels) -->
+        <dl class="flex flex-col gap-6">
+          <div class="flex flex-col gap-1 border-t-4 border-tertiary pt-4">
+            <dt class="flex items-center gap-2 font-display text-lg font-bold text-tertiary">
+              <span appIcon="phosphorClock" [size]="24"></span>
+              Services
+            </dt>
+            @for (service of church.services; track $index) {
+              <dd class="text-2xl font-bold">{{ formatService(service) }}</dd>
+            }
+          </div>
+          <div class="flex flex-col gap-1 border-t-4 border-tertiary pt-4">
+            <dt class="flex items-center gap-2 font-display text-lg font-bold text-tertiary">
+              <span appIcon="phosphorMapPin" [size]="24"></span>
+              Address
+            </dt>
+            <dd class="text-xl font-semibold">{{ church.address }}</dd>
+          </div>
+        </dl>
+        <div class="flex flex-col gap-3">
+          <!-- TODO: i18n -->
+          <h3>Directions</h3>
+          <div class="flex flex-wrap gap-3">
+            <app-button-link [link]="googleMapsUrl(church)" size="large" rounded="medium">
+              Google Maps
+            </app-button-link>
+            <app-button-link
+              [link]="appleMapsUrl(church)"
+              size="large"
+              rounded="medium"
+              [outline]="true"
+            >
+              Apple Maps
+            </app-button-link>
+          </div>
+        </div>
+      </div>
+
+      @if (church.streetMap) {
+        <figure class="flex flex-col gap-2">
+          <div class="relative overflow-hidden rounded-2xl ring-1 ring-primary/15">
+            <!-- TODO: i18n (alt) -->
+            <img
+              [ngSrc]="church.streetMap"
+              width="640"
+              height="480"
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              [alt]="'Street map around ' + church.address + '. The pin marks the church.'"
+              class="block h-auto w-full"
+            />
+            <!-- The church is at the centre of every street map: the pin's tip sits on it -->
+            <span
+              appIcon="phosphorMapPinFill"
+              [size]="48"
+              class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full text-primary drop-shadow-[0_2px_2px_rgb(255_255_255_/_0.9)]"
+            ></span>
+          </div>
+          <figcaption class="text-base">
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 items-center underline underline-offset-4"
+            >
+              <!-- TODO: i18n -->
+              © OpenStreetMap contributors
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          </figcaption>
+        </figure>
+      }
+    </section>
+
+    <section aria-labelledby="expect-title" class="prose">
+      <!-- TODO: i18n -->
+      <h2 id="expect-title">What to expect</h2>
+      <p>
+        Everyone is welcome: there is no need to sign up. If this is your first visit and you have
+        any questions, write to us before you come.
+      </p>
+      @for (paragraph of church.description; track $index) {
+        <p>{{ paragraph }}</p>
+      }
+      <p>
+        For more information, write to <a [href]="'mailto:' + email">{{ email }}</a
+        >.
+      </p>
+    </section>
+
+    @if (churchEvents().length) {
+      <section aria-labelledby="church-events-title" class="flex flex-col gap-8">
+        <!-- TODO: i18n -->
+        <h2 id="church-events-title">Upcoming events at this church</h2>
+        <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          @for (event of churchEvents(); track event.id) {
+            <li><app-event-card [event]="event"></app-event-card></li>
+          }
+        </ul>
+      </section>
+    }
+
+    <nav aria-labelledby="others-title" class="flex flex-col gap-6">
+      <!-- TODO: i18n -->
+      <h2 id="others-title">Other churches</h2>
+      <ul class="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+        @for (other of others(); track other.id) {
+          <li class="border-t border-primary/20">
+            <a
+              [routerLink]="['/churches', other.id]"
+              class="flex min-h-14 flex-col justify-center py-3 hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <span
+                class="font-display text-lg font-bold underline decoration-tertiary underline-offset-4"
+              >
+                {{ other.name }}
+              </span>
+              <span class="text-base">{{ other.country }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+      <a
+        routerLink="/churches"
+        class="inline-flex min-h-11 w-fit items-center text-lg font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2"
+      >
+        <!-- TODO: i18n -->
+        See all churches
+      </a>
+    </nav>
+  </div>
+} @else {
+  <app-not-found-page></app-not-found-page>
+}

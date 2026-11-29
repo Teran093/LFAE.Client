@@ -34,6 +34,15 @@ export const PUBLIC_ROUTES: Routes = [
         title: 'Churches | Life for All Europe',
       },
       {
+        path: 'churches/:id',
+        loadComponent: () =>
+          import('../public/pages/church-detail-page/church-detail-page').then(
+            (m) => m.ChurchDetailPage,
+          ),
+        // Replaced by the church's name once it loads
+        title: 'Church | Life for All Europe',
+      },
+      {
         path: 'ceape',
         loadComponent: () =>
           import('../public/pages/ceape-page/ceape-page').then((m) => m.CeapePage),

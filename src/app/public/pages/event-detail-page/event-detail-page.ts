@@ -4,6 +4,7 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { RegistrationStatus } from '../../../core/models/ministry-event';
+import { ChurchService } from '../../../core/services/church.service';
 import { EventService } from '../../../core/services/event.service';
 import { ButtonLink } from '../../../shared/components/button-link/button-link';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
@@ -27,12 +28,17 @@ const STATUS_LABELS: Record<RegistrationStatus, string> = {
 })
 export class EventDetailPage {
   private readonly events = inject(EventService);
+  private readonly churches = inject(ChurchService);
   private readonly id = toSignal(
     inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')),
     { initialValue: '' },
   );
 
   protected readonly event = computed(() => this.events.find(this.id()));
+  protected readonly church = computed(() => {
+    const churchId = this.event()?.churchId;
+    return churchId ? this.churches.find(churchId) : undefined;
+  });
   protected readonly dates = computed(() => {
     const event = this.event();
     return event ? formatDateRange(event.startDate, event.endDate) : '';

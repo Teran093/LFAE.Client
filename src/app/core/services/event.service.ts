@@ -19,6 +19,7 @@ const EVENTS: MinistryEvent[] = [
     title: 'Sample event in Porto',
     startDate: '2027-02-13',
     location: 'Porto, Portugal',
+    churchId: 'porto',
     status: 'open',
     registrationUrl: 'https://example.org/sample-registration',
     image: '/images/events/porto.webp',
@@ -54,6 +55,11 @@ const EVENTS: MinistryEvent[] = [
 export class EventService {
   /** Upcoming events, soonest first. Ended events, and samples in production, are left out. */
   public readonly upcoming = signal(upcomingEvents(EVENTS, todayIso())).asReadonly();
+
+  /** Upcoming events hosted by one church, soonest first. */
+  public atChurch(churchId: string): MinistryEvent[] {
+    return this.upcoming().filter((event) => event.churchId === churchId);
+  }
 
   /** An upcoming event by its id. Past and unknown events give `undefined` (a 404). */
   public find(id: string): MinistryEvent | undefined {
