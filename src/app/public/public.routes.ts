@@ -52,7 +52,13 @@ export const PUBLIC_ROUTES: Routes = [
         path: 'about',
         loadComponent: () =>
           import('../public/pages/about-us-page/about-us-page').then((m) => m.AboutUsPage),
-        title: 'About Us | Life for All Europe',
+        title: 'About us | Life for All Europe',
+      },
+      {
+        path: 'about/beliefs',
+        loadComponent: () =>
+          import('../public/pages/beliefs-page/beliefs-page').then((m) => m.BeliefsPage),
+        title: 'Statement of faith | Life for All Europe',
       },
       {
         path: 'photos',

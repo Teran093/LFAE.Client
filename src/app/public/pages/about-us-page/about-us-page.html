@@ -1,1 +1,140 @@
-<p>about-us-page works!</p>
+<!-- TODO: i18n (heading, intro) -->
+<app-page-header heading="About us" intro="We want to meet you!" [image]="headerImage">
+</app-page-header>
+
+<!--
+  Ministry copy: every text below the header is copied word for word from the old site
+  (docs/audit/pages/about-us). Never rewrite it; send changes to Isaac (MIGRATION.md).
+-->
+
+<section
+  aria-labelledby="welcome-title"
+  class="mx-auto grid w-full max-w-6xl items-center gap-10 px-6 py-16 md:grid-cols-2 md:gap-16 md:px-12 md:py-20"
+>
+  <div class="prose">
+    <!-- TODO: i18n -->
+    <h2 id="welcome-title">We welcome to Life For All Europe</h2>
+    <p>
+      We are a communication channel aimed at spreading the work of the gospel of the
+      <strong>kingdom of God</strong> throughout the earth. Our mission is to make the message of
+      <strong>Christ</strong> known with clarity and purpose.
+    </p>
+    <p>
+      <strong
+        >We’d love to meet you come visit us at one of our events or church gatherings!</strong
+      >
+    </p>
+  </div>
+  <div class="relative aspect-6/5 overflow-hidden rounded-xl">
+    <!-- TODO: i18n (alt) -->
+    <img
+      ngSrc="/images/home/vision-youth-reading.webp"
+      fill
+      sizes="(min-width: 768px) 50vw, 100vw"
+      alt="Young people reading the Bible together"
+      class="object-cover"
+    />
+  </div>
+</section>
+
+<section aria-label="Mission, vision and values" class="bg-primary text-surface">
+  <!-- TODO: i18n -->
+  <div
+    class="mx-auto grid w-full max-w-6xl gap-12 px-6 py-16 md:grid-cols-3 md:gap-10 md:px-12 md:py-20"
+  >
+    <div class="flex flex-col gap-4 border-t-4 border-tertiary-light pt-6">
+      <h2 class="text-surface">Our mission</h2>
+      <p>Is to fulfill what the Lord Jesus established in His Word:</p>
+      <p class="font-display text-xl font-bold text-tertiary-light">
+        <em
+          >“Preach the gospel of the kingdom throughout the world as a testimony to all nations”
+          (Matthew 24:14).</em
+        >
+      </p>
+    </div>
+    <div class="flex flex-col gap-4 border-t-4 border-tertiary-light pt-6">
+      <h2 class="text-surface">Our vision</h2>
+      <p>
+        Is to be an effective communication channel, spreading the pure
+        <strong class="text-tertiary-light">Word of God</strong> through social media.
+      </p>
+    </div>
+    <div class="values flex flex-col gap-4 border-t-4 border-tertiary-light pt-6">
+      <h2 class="text-surface">Our values</h2>
+      <!-- inline-block: GSAP transforms are ignored on inline elements -->
+      <p class="text-xl leading-loose">
+        Are <strong class="value inline-block text-tertiary-light">love</strong>,
+        <strong class="value inline-block text-tertiary-light">enthusiasm</strong>,
+        <strong class="value inline-block text-tertiary-light">excellence</strong>,
+        <strong class="value inline-block text-tertiary-light">inclusion</strong>, and
+        <strong class="value inline-block text-tertiary-light">commitment</strong>.
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-16 px-6 py-16 md:px-12 md:py-20">
+  <section aria-labelledby="faith-title" class="flex flex-col items-start gap-5">
+    <!-- TODO: i18n -->
+    <h2 id="faith-title">Our statement of faith</h2>
+    <app-button-link link="/about/beliefs" size="large" rounded="medium">
+      <!-- TODO: i18n -->
+      Read our statement of faith
+    </app-button-link>
+  </section>
+
+  <section aria-labelledby="connect-title" class="flex flex-col items-start gap-5">
+    <!-- TODO: i18n -->
+    <h2 id="connect-title">Get connected</h2>
+    <p class="max-w-[68ch]">
+      If you are interested in getting to know us better, send us a message and we will connect you
+      with the brothers in your city.
+    </p>
+    <div class="flex flex-wrap gap-3">
+      <app-button-link link="/churches" size="large" rounded="medium">
+        <!-- TODO: i18n -->
+        Find a church
+      </app-button-link>
+      <!-- TODO: link to /contact once the Contact page exists (MIGRATION.md) -->
+      <a
+        [href]="'mailto:' + email"
+        class="ctrl-base role-primary ctrl-outline ctrl-size-large rounded-md justify-center w-auto"
+      >
+        <!-- TODO: i18n -->
+        Write to us
+      </a>
+    </div>
+  </section>
+
+  <section aria-labelledby="contact-title" class="flex flex-col items-start gap-5">
+    <!-- TODO: i18n -->
+    <h2 id="contact-title">Contact us</h2>
+    <p class="max-w-[68ch]">
+      We hope you’ve enjoyed getting to know us.<br />
+      Subscribe to our digital channels and receive divinely inspired content daily
+    </p>
+    <ul class="flex flex-wrap gap-3">
+      @for (channel of channels; track channel.link) {
+        <li>
+          <app-button-link [link]="channel.link" size="large" rounded="medium" [outline]="true">
+            <span class="flex items-center gap-2">
+              <span [appIcon]="channel.icon" [size]="20"></span>
+              {{ channel.label }}
+            </span>
+          </app-button-link>
+        </li>
+      }
+    </ul>
+    <p class="max-w-[68ch]">
+      If you have any questions or comments, contact us at
+      <a
+        [href]="'mailto:' + email"
+        class="font-bold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2"
+        >{{ email }}</a
+      >
+    </p>
+    <p class="font-display text-2xl font-bold text-balance">
+      May God bless you and supply you with His LIFE!
+    </p>
+  </section>
+</div>
