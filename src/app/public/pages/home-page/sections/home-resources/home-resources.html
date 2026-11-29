@@ -1,7 +1,7 @@
-<section class="mx-auto max-w-6xl px-6 py-20 md:px-12" aria-labelledby="resources-title">
+<section class="page-container py-20" aria-labelledby="resources-title">
   <!-- A panel of its own, so the section stands out between the programs and the give band -->
   <div
-    class="grid items-center gap-10 rounded-3xl bg-primary/5 p-8 ring-1 ring-primary/10 md:p-12 lg:grid-cols-[1fr_auto]"
+    class="panel grid items-center gap-10 lg:grid-cols-[1fr_auto]"
   >
     <div class="flex flex-col items-start gap-5">
       <h2 id="resources-title">
@@ -23,7 +23,7 @@
       @for (kind of kinds; track kind.icon) {
         <li class="flex flex-col items-center gap-3 text-center">
           <span
-            class="flex size-16 items-center justify-center rounded-2xl bg-white text-tertiary shadow-md ring-1 ring-primary/10 sm:size-20"
+            class="icon-tile size-16 sm:size-20"
           >
             <span [appIcon]="kind.icon" [size]="36"></span>
           </span>

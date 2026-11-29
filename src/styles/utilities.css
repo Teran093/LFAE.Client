@@ -5,3 +5,20 @@
 .active-effect {
   @apply active:bg-linear-to-b active:from-black/15 active:to-black/15;
 }
+
+/*
+ * The home hero's slow zoom-out, for any main photo at the top of a page. CSS, not GSAP: GSAP
+ * loads after the first paint, so the photo would jump. Only transform moves, so the photo (the
+ * LCP) still paints right away.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .anim-photo-zoom {
+    animation: photo-zoom 8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes photo-zoom {
+  from {
+    transform: scale(1.08);
+  }
+}

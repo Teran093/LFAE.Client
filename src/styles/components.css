@@ -3,6 +3,49 @@
  * style budget.
  */
 @layer components {
+  /*
+   * Layout of the Home page, shared by every page (DESIGN_SYSTEM.md): one container width and
+   * one section padding, so all pages keep the same rhythm.
+   */
+  .page-container {
+    @apply mx-auto w-full max-w-6xl px-6 md:px-12;
+  }
+  .page-section {
+    @apply py-20 md:py-28;
+  }
+
+  /* Card on a light band: white, hairline ring, rounded (the home's CEAPE card) */
+  .card {
+    @apply overflow-hidden rounded-xl bg-white ring-1 ring-primary/10;
+  }
+
+  /* Soft navy panel that stands out on a white band (the home's resources panel) */
+  .panel {
+    @apply rounded-3xl bg-primary/5 p-8 ring-1 ring-primary/10 md:p-12;
+  }
+
+  /* White tile holding a gold icon (the home's resources icons) */
+  .icon-tile {
+    @apply flex shrink-0 items-center justify-center rounded-2xl bg-white text-tertiary shadow-md ring-1 ring-primary/10;
+  }
+
+  /* White frame with a thicker bottom edge, like an instant photo (the home's photo album) */
+  .polaroid {
+    @apply m-0 rounded-md bg-white p-2.5 pb-8 shadow-xl ring-1 ring-primary/5;
+    /* Scripts move an outer wrapper, so this tilt and its hover are never overwritten */
+    transition:
+      rotate 0.4s ease,
+      translate 0.4s ease;
+  }
+
+  /* Text links: gold underline on light bands, gold text on navy (as the home's links) */
+  .text-link {
+    @apply font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+  }
+  .text-link-on-dark {
+    @apply font-semibold text-tertiary-light underline underline-offset-4 hover:text-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tertiary-light;
+  }
+
   /* Text input, select or textarea of a form: large text, clear border, visible focus */
   .form-input {
     @apply min-h-12 w-full rounded-md border-2 border-primary/70 bg-white px-4 py-2 text-lg text-ink transition-colors duration-150 hover:border-primary focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none;
@@ -73,5 +116,15 @@
     & :where(blockquote) {
       @apply border-l-4 border-tertiary pl-5 font-display text-xl font-semibold;
     }
+  }
+}
+
+/*
+ * Outside the layer on purpose: the polaroid's tilt is a utility class (e.g. -rotate-4), and
+ * utilities beat every layered rule, so a layered hover could never straighten it.
+ */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .polaroid:hover {
+    @apply rotate-0 -translate-y-2;
   }
 }
