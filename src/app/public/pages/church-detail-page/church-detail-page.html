@@ -59,6 +59,7 @@
               width="640"
               height="480"
               sizes="(min-width: 1024px) 40vw, 100vw"
+              [priority]="!headerImage()"
               [alt]="'Street map around ' + church.address + '. The pin marks the church.'"
               class="block h-auto w-full"
             />
