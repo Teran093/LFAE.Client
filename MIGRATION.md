@@ -408,7 +408,9 @@ Decided by the colleague (29 Nov 2026), replacing "out of scope":
 - A card **opens the Drive folder in a new tab**, like Resources. No photos on the page itself:
   the old site's in-page viewer needed a Drive API key.
 - Route `/photo-gallery`, as the old site; in the navbar as **Gallery**, between _Programs_ and
-  _The ministry_ (also in the mobile menu).
+  _The ministry_ (also in the mobile menu), and in the footer's _Explore_ column.
+- Each card's link is the one the colleague gave (29 Nov 2026); some point to a subfolder or
+  another folder than the one listed in the Drive folder above. Use his links.
 - The old _Conduzidos_ banner is **Captains & Troops 2024**. European Conference 2024 has no
   banner, so its card shows the crown on navy.
 

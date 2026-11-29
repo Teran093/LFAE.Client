@@ -10,44 +10,44 @@ const ALBUMS: PhotoAlbum[] = [
   {
     id: 'captains-troops-2026',
     title: 'Captains & Troops 2026',
-    url: `${DRIVE}/1DbzGZiBn_KmsH87JIwarZ9uS1sW9sMW8`,
+    url: `${DRIVE}/1DbzGZiBn_KmsH87JIwarZ9uS1sW9sMW8?usp=sharing`,
     image: '/images/photos/captains-troops-2026.webp',
   },
   {
     id: 'european-conference-2026',
     title: 'European Conference 2026',
-    url: `${DRIVE}/1lfFwf285p7pXh-raBYDkIJiSIPIWF7LQ`,
+    url: `${DRIVE}/1lfFwf285p7pXh-raBYDkIJiSIPIWF7LQ?usp=sharing`,
     image: '/images/photos/european-conference-2026.webp',
   },
   {
     id: 'captains-troops-2025',
     title: 'Captains & Troops 2025',
-    url: `${DRIVE}/1YqIGAdRjF2OqyKGAQgqCebrWNLrpY0Lh`,
+    url: `${DRIVE}/1RTqFVO8_b49ptYZd-lQTU36Wfzfn3-6g?usp=sharing`,
     image: '/images/photos/captains-troops-2025.webp',
   },
   {
     id: 'connected-women-2025',
     title: 'Connected Women 2025',
-    url: `${DRIVE}/1128gke3fVEniqcmJc7qDFsl5N9p_REKG`,
+    url: `${DRIVE}/1VVJEIVRU0zJeWg8UeSFwQARx-iPJHPHD?usp=sharing`,
     image: '/images/photos/connected-women-2025.webp',
   },
   {
     id: 'captains-troops-2024',
     title: 'Captains & Troops 2024',
-    url: `${DRIVE}/1vdoQIR0JJDxD3RmmkxXPp7C8sQ35Dpe2`,
+    url: `${DRIVE}/1wCko6efZmP1MTEgwI12RsZq43g_8O6bI?usp=sharing`,
     image: '/images/photos/captains-troops-2024.webp',
   },
   {
     id: 'connected-women-2024',
     title: 'Connected Women 2024',
-    url: `${DRIVE}/1oLzY1fYn2y9mqB2u72VSlAqSGBbexXrf`,
+    url: `${DRIVE}/1jcJzuBtvF-T0Mg0QC_vQiNEkO07i8mSu?usp=sharing`,
     image: '/images/photos/connected-women-2024.webp',
   },
   {
     // The old site had no banner for it
     id: 'european-conference-2024',
     title: 'European Conference 2024',
-    url: `${DRIVE}/1cOTcli5cFsQ-L5BrFHMQtpzrIf5yfVaD`,
+    url: `${DRIVE}/1cOTcli5cFsQ-L5BrFHMQtpzrIf5yfVaD?usp=sharing`,
   },
 ];
 
