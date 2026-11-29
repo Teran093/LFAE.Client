@@ -86,7 +86,7 @@ Render mode goes in `app.routes.server.ts` (the `new-page` skill does it).
 | Contact           | `/contact`                   | Prerender | `ContactTemplate`, `pages/contact.yaml`, `worker/contact.ts`                                      | Done             | Form (Signal Forms, Turnstile) + `/forms/contact` endpoint in the Worker, see [Contact form](#contact-form). Not in the menus yet (last step)                                                                                                                                          |
 | Privacy, Terms    | `/privacy`, `/terms`         | Prerender | `pages/privacy.yaml`, `pages/terms.yaml`, `docs/audit/pages/privacy-policy`, `…/terms-of-service` | Done             | The old site's English text word for word (`app-legal-layout`, "On this page" list). Privacy sections 8 and 13 adapted, see [Legal pages](#legal-pages)                                                                                                                                |
 | 404               | `**` (last route)            | Server    | `NotFoundTemplate`                                                                                | Done             | `main`'s page rebuilt with `app-page-header`, a home button and links to the main sections. Still answers HTTP 404; also shown for unknown events and churches                                                                                                                         |
-| Photo gallery     | `/photos`                    | —         | not in Astro                                                                                      | Out of scope     | Not now                                                                                                                                                                                                                                                                                |
+| Photo gallery     | `/photos`                    | Prerender | the old site's `/photo-gallery/` and the ministry's Drive                                         | Done             | `PhotoAlbumService`: one card per Drive conference folder, titled with the folder's name and shown with the old site's banner. Cards open the folder in a new tab. See [Photo gallery](#photo-gallery). Not in the menus yet                                                           |
 | Frota CODE        | —                            | —         | —                                                                                                 | Out of scope     | Removed from the site (Astro decision): don't migrate it                                                                                                                                                                                                                               |
 
 ## Rules for every page
@@ -277,7 +277,7 @@ Built by Isaac and Claude from Isaac's navbar and the Astro header, mobile menu 
 ### Taken from the Astro decisions (still apply)
 
 - Past events are never shown (`EventService` filters them).
-- Frota CODE is removed; the photo albums are out of scope.
+- Frota CODE is removed. (The photo albums were out of scope; now built, see [Photo gallery](#photo-gallery).)
 - Immersion is only an external link. CEAPE uses the old site's original text.
 - Resources keep their titles as published; Drive permissions are reviewed before launch.
 - Legal details (ACIP) only as already published. No per-church contact persons for now.
@@ -396,6 +396,19 @@ Decided by the colleague (29 Nov 2026):
   menu label stays _Programs_, see [Isaac's answers](#isaacs-answers)).
 - The first of the two folders published as _European Conference 2025 – Genesis_ is really
   **European Conference 2026 – Exodo**.
+
+### Photo gallery
+
+Decided by the colleague (29 Nov 2026), replacing "out of scope":
+
+- One card per folder in the ministry's Drive folder of conference photos
+  (`1RIS5g0hhGltnrNJctki_S4_jTKeOar91`), newest first, titled with the **folder's name**, with the
+  old site's banner for that conference (in `public/images/photos/`). The banner is decorative
+  (`alt=""`): the title is HTML text.
+- A card **opens the Drive folder in a new tab**, like Resources. No photos on the page itself:
+  the old site's in-page viewer needed a Drive API key.
+- The old _Conduzidos_ banner is **Captains & Troops 2024**. European Conference 2024 has no
+  banner, so its card shows the crown on navy.
 
 ### Isaac's answers
 
@@ -528,8 +541,9 @@ here; a person checks the list before launch.
       the home and `/ceape` say CEAPE. The IVPT logos and texts are used with the colleague's OK.
 - [ ] Programs (colleague): _Kingdom Investors_ is named in IVPT's mission text but has no section
       on the IVPT site, so it has no item. _Immersion_ isn't on the IVPT site: the colleague decided to keep it.
-- [ ] Photo gallery (placeholder, design unification): _Photo gallery_ (heading) and _Photo albums
-      are coming soon_ (empty state), replacing the generator's stub.
+- [ ] Photo gallery: _Photo gallery_ (heading), _Photo albums are coming soon_ (empty state),
+      _(Google Drive, opens in a new tab)_. Album titles are the Drive folders' names in English
+      (_Captains & Troops_, _Connected Women_), while the banners say _CTC_, _Mulheres conectadas_.
 - [ ] Give (treasurer): the IBAN, the MB WAY number and the Stripe link, copied from the
       colleague's project.
 

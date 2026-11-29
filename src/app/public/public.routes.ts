@@ -66,7 +66,7 @@ export const PUBLIC_ROUTES: Routes = [
           import('../public/pages/photo-gallery-page/photo-gallery-page').then(
             (m) => m.PhotoGalleryPage,
           ),
-        title: 'Photo Gallery | Life for All Europe',
+        title: 'Photo gallery | Life for All Europe',
       },
       {
         path: 'contact',

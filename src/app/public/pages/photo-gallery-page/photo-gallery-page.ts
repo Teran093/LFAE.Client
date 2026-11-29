@@ -1,12 +1,17 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
+import { PhotoAlbumService } from '../../../core/services/photo-album.service';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
+import { IconDirective } from '../../../shared/directives/icon.directive';
 
-/** Photo albums from the ministry's Google Drive. TODO: build it (out of scope for now) */
+/** The conferences' photo albums; each card opens its Google Drive folder. */
 @Component({
-  imports: [PageHeader, EmptyState],
+  imports: [PageHeader, EmptyState, NgOptimizedImage, IconDirective],
   selector: 'app-photo-gallery-page',
   styleUrl: './photo-gallery-page.css',
   templateUrl: './photo-gallery-page.html',
 })
-export class PhotoGalleryPage {}
+export class PhotoGalleryPage {
+  protected readonly albums = inject(PhotoAlbumService).albums;
+}
