@@ -41,6 +41,11 @@ export class NotificationService {
       'ERRORS.DEFAULT_LANGUAGE_MUST_BE_ACTIVE': 'The default language must be active.',
       'ERRORS.DEFAULT_LANGUAGE_REQUIRED':
         'There must always be a default language. Mark another one as default instead.',
+      'ERRORS.EVENT_INVALID_TIME_ZONE': 'Choose a valid time zone for the event.',
+      'ERRORS.EVENT_DEFAULT_TRANSLATION_REQUIRED':
+        'Add the event name in the default language before saving.',
+      'ERRORS.UNKNOWN_LANGUAGE': 'One of the languages is not available.',
+      'ERRORS.UNKNOWN_COUNTRY': 'Choose a country from the list.',
     };
     return mockTranslations[key] || fallback || 'Unknown error';
   }
