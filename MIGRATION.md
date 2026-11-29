@@ -85,7 +85,7 @@ Render mode goes in `app.routes.server.ts` (the `new-page` skill does it).
 | Give              | `/offerings`             | Prerender | `GiveTemplate`, `pages/give.yaml`, `content/giving/*`                                             | To do             | Payment methods and texts as the colleague's project. Legal details only as already published. The action is always **Give**. See [Pages that follow the colleague's project](#pages-that-follow-the-colleagues-project) |
 | Contact           | `/contact`               | Prerender | `ContactTemplate`, `pages/contact.yaml`, `worker/contact.ts`                                      | To do             | As the colleague's project, including how the form is sent. See [Pages that follow the colleague's project](#pages-that-follow-the-colleagues-project)                                                                   |
 | Privacy, Terms    | `/privacy`, `/terms`     | Prerender | `pages/privacy.yaml`, `pages/terms.yaml`, `docs/audit/pages/privacy-policy`, `…/terms-of-service` | To do             | Legal text: copy the old site's English text, never rewrite it. The Astro version describes Astro's own services (Cloudflare, Turnstile): don't copy those parts. The footer already links to these routes               |
-| 404               | `**` (last route)        | Server    | `NotFoundTemplate`                                                                                | To do             | Must answer with HTTP status 404 (Angular `RESPONSE_INIT`), plus links to the main sections                                                                                                                              |
+| 404               | `**` (last route)        | Server    | `NotFoundTemplate`                                                                                | To do             | A basic page already exists (from `main`) and answers with HTTP status 404. Restyle it with the inner-page header and add links to the main sections                                                                     |
 | Photo gallery     | `/photos`                | —         | not in Astro                                                                                      | Out of scope      | Not now                                                                                                                                                                                                                  |
 | Frota CODE        | —                        | —         | —                                                                                                 | Out of scope      | Removed from the site (Astro decision): don't migrate it                                                                                                                                                                 |
 
@@ -187,6 +187,8 @@ fade-and-slide-up on every section. Everything must work and be readable with re
 - Photos of people from ministry events can be published: consent is collected through a form at
   each event. Ask Isaac before using photos from any other source.
 - More ministry photos, logos and icons: ask Isaac (he keeps the photo library).
+- Until Isaac sends more photos, inner pages may reuse the photos in `public/images/home/` and
+  `public/images/events/` where they fit (see [Inner pages](#inner-pages)).
 
 ### Routing and scrolling
 
@@ -273,6 +275,25 @@ Built by Isaac and Claude from Isaac's navbar and the Astro header, mobile menu 
 - Immersion is only an external link. CEAPE uses the old site's original text.
 - Resources keep their titles as published; Drive permissions are reviewed before launch.
 - Legal details (ACIP) only as already published. No per-church contact persons for now.
+
+### Inner pages
+
+Agreed with the colleague (29 Nov 2026), following the home:
+
+- **`main` merged into this branch** (29 Nov 2026): the Workers deploy, the `API_BASE_URL`
+  token, the vector flags and the basic 404 page are now here too.
+- **Page header:** every inner page starts with one shared header: a compact navy band in the
+  family of the home hero, with breadcrumbs, the `<h1>`, an optional intro and an optional photo.
+  It is a shared component, built once and used by every page.
+- **Photos:** reuse the home and events photos where they fit until Isaac sends more. Never the
+  same photo twice on one page.
+- **Order:** shared pieces first (page header, prose, FAQ, copy button, empty state, data
+  services), then Events, Churches, About + Beliefs, CEAPE, Resources, Give, Contact, Privacy +
+  Terms, 404, and last the menus (Beliefs and Contact in `site-links.ts`) and a review of the whole
+  site, home included.
+- **Events:** no "Add to calendar" (`.ics`): it is the colleague's infrastructure.
+- **Process:** a short plan and the colleague's OK before each page; screenshots, commit and push
+  after it.
 
 ### Isaac's answers
 
