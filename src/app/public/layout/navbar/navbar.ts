@@ -11,7 +11,7 @@ import { MobileMenu } from '../mobile-menu/mobile-menu';
 import { isExternal, MAIN_NAV, SiteLink } from '../site-links';
 
 /**
- * Top bar of the public site. Large screens: logo, links (Programs opens a panel), language and
+ * Top bar of the public site. Large screens: logo, links ("The ministry" opens a panel), language and
  * Offerings. Smaller screens: logo, Offerings (tablets) and a Menu button that opens the mobile menu.
  */
 @Component({

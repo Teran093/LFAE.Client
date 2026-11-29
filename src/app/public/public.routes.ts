@@ -93,6 +93,12 @@ export const PUBLIC_ROUTES: Routes = [
         title: 'Terms of service | Life for All Europe',
       },
       {
+        path: 'programs',
+        loadComponent: () =>
+          import('../public/pages/programs-page/programs-page').then((m) => m.ProgramsPage),
+        title: 'Programs | Life for All Europe',
+      },
+      {
         path: 'resources',
         loadComponent: () =>
           import('../public/pages/resources-page/resources-page').then((m) => m.ResourcesPage),

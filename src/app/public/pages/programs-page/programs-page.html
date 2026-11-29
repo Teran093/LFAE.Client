@@ -1,0 +1,49 @@
+<!-- Temporary page: texts from the home (approved by Isaac). TODO: the colleague's instructions -->
+<!-- TODO: i18n (every text on this page) -->
+<app-page-header heading="Programs"></app-page-header>
+
+<div class="mx-auto w-full max-w-6xl px-6 py-16 md:px-12 md:py-20">
+  <ul class="grid gap-8 md:grid-cols-2">
+    <li class="flex flex-col gap-5">
+      <div class="relative aspect-4/3 overflow-hidden rounded-xl">
+        <img
+          ngSrc="/images/home/program-ceape.webp"
+          fill
+          sizes="(min-width: 768px) 45vw, 100vw"
+          alt="Students in a training session at CEAPE"
+          class="object-cover"
+        />
+      </div>
+      <h2>CEAPE</h2>
+      <p>Missionary training in Torres Vedras, Portugal.</p>
+      <a
+        routerLink="/ceape"
+        class="inline-flex min-h-11 w-fit items-center text-lg font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2"
+      >
+        Learn about CEAPE
+      </a>
+    </li>
+    <li class="flex flex-col gap-5">
+      <div class="relative aspect-4/3 overflow-hidden rounded-xl">
+        <img
+          ngSrc="/images/home/program-immersion.webp"
+          fill
+          sizes="(min-width: 768px) 45vw, 100vw"
+          alt="A hand holding a printed daily devotional"
+          class="object-cover"
+        />
+      </div>
+      <h2>Immersion</h2>
+      <p>Daily devotionals</p>
+      <a
+        [href]="immersionUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-11 w-fit items-center text-lg font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2"
+      >
+        Read the devotionals
+        <span class="sr-only">(opens in a new tab)</span>
+      </a>
+    </li>
+  </ul>
+</div>

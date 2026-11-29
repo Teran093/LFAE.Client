@@ -9,6 +9,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'privacy', renderMode: RenderMode.Prerender },
   { path: 'terms', renderMode: RenderMode.Prerender },
   { path: 'ceape', renderMode: RenderMode.Prerender },
+  { path: 'programs', renderMode: RenderMode.Prerender },
 
   // Public pages whose content comes from the API and changes frequently
   // Home shows the upcoming events, which a prerendered page would freeze at build time

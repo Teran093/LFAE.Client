@@ -29,17 +29,26 @@ const PROGRAMS: SiteLink[] = [
   { label: 'Immersion', link: IMMERSION_URL, description: 'Daily devotionals' },
 ];
 
-/** Main navigation, few items on purpose (older visitors). Churches first: the main goal. */
-// TODO: add Beliefs and Contact under "About us" once Isaac decides those pages (MIGRATION.md)
+// TODO: i18n (labels)
+const MINISTRY: SiteLink[] = [
+  { label: 'About us', link: '/about' },
+  { label: 'Statement of faith', link: '/about/beliefs' },
+  { label: 'Contact', link: '/contact' },
+  { label: 'Resources', link: '/resources' },
+];
+
+/**
+ * Main navigation, few items on purpose (older visitors). Churches first: the main goal.
+ * Programs is a page of its own; the ministry's pages share one panel (MIGRATION.md).
+ */
 export const MAIN_NAV: NavItem[] = [
   { label: 'Churches', link: '/churches' },
   { label: 'Events', link: '/events' },
-  { label: 'Programs', children: PROGRAMS },
-  { label: 'Resources', link: '/resources' },
-  { label: 'About us', link: '/about' },
+  { label: 'Programs', link: '/programs' },
+  { label: 'The ministry', children: MINISTRY },
 ];
 
-/** Footer link columns. Privacy and Terms pages are still to be migrated. */
+/** Footer link columns. */
 // TODO: i18n (headings and labels)
 export const FOOTER_COLUMNS: { heading: string; links: SiteLink[] }[] = [
   {
@@ -56,6 +65,8 @@ export const FOOTER_COLUMNS: { heading: string; links: SiteLink[] }[] = [
     heading: 'The ministry',
     links: [
       { label: 'About us', link: '/about' },
+      { label: 'Statement of faith', link: '/about/beliefs' },
+      { label: 'Contact', link: '/contact' },
       { label: 'Privacy policy', link: '/privacy' },
       { label: 'Terms of service', link: '/terms' },
     ],
