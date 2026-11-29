@@ -1,1 +1,34 @@
-<p>events-page works!</p>
+<!-- TODO: i18n (heading, intro) -->
+<app-page-header
+  heading="Events"
+  intro="Conferences, gatherings and other activities."
+></app-page-header>
+
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-8 px-6 py-16 md:px-12 md:py-20">
+  @if (events().length) {
+    <h2>
+      <!-- TODO: i18n -->
+      Upcoming events
+    </h2>
+    <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      @for (event of events(); track event.id) {
+        <li><app-event-card [event]="event"></app-event-card></li>
+      }
+    </ul>
+  } @else {
+    <!-- TODO: i18n (heading, text) -->
+    <app-empty-state
+      heading="There are no events scheduled right now"
+      text="Follow us on Instagram and YouTube to hear as soon as we announce the next one."
+    >
+      @for (channel of channels; track channel.link) {
+        <app-button-link [link]="channel.link" size="large" rounded="medium">
+          <span class="flex items-center gap-2">
+            <span [appIcon]="channel.icon" [size]="20"></span>
+            {{ channel.label }}
+          </span>
+        </app-button-link>
+      }
+    </app-empty-state>
+  }
+</div>

@@ -9,6 +9,7 @@ export const serverRoutes: ServerRoute[] = [
   // Home shows the upcoming events, which a prerendered page would freeze at build time
   { path: '', renderMode: RenderMode.Server },
   { path: 'events', renderMode: RenderMode.Server },
+  { path: 'events/:id', renderMode: RenderMode.Server },
   { path: 'churches', renderMode: RenderMode.Server },
   { path: 'resources', renderMode: RenderMode.Server },
   { path: 'photos', renderMode: RenderMode.Server },

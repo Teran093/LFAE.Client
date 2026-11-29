@@ -1,0 +1,67 @@
+@if (event(); as event) {
+  <app-page-header
+    [heading]="event.title"
+    [intro]="event.summary"
+    [crumbs]="crumbs"
+    [image]="{ src: event.image, alt: event.imageAlt }"
+  >
+    @if (registrationUrl(); as url) {
+      <div class="flex flex-wrap gap-3 pt-2">
+        <app-button-link [link]="url" variant="surface" size="large" rounded="medium">
+          <!-- TODO: i18n -->
+          Register
+        </app-button-link>
+      </div>
+    }
+  </app-page-header>
+
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-16 md:px-12 md:py-20">
+    <!-- TODO: i18n (labels) -->
+    <dl class="grid gap-6 sm:grid-cols-3">
+      <div class="flex flex-col gap-2 border-t-4 border-tertiary pt-4">
+        <dt class="flex items-center gap-2 font-display text-lg font-bold text-tertiary">
+          <span appIcon="phosphorCalendarBlank" [size]="24"></span>
+          When
+        </dt>
+        <dd class="text-xl font-semibold">{{ dates() }}</dd>
+      </div>
+      <div class="flex flex-col gap-2 border-t-4 border-tertiary pt-4">
+        <dt class="flex items-center gap-2 font-display text-lg font-bold text-tertiary">
+          <span appIcon="phosphorMapPin" [size]="24"></span>
+          Where
+        </dt>
+        <dd class="text-xl font-semibold">
+          @if (event.venue) {
+            {{ event.venue }}<br />
+          }
+          {{ event.location }}
+        </dd>
+      </div>
+      <div class="flex flex-col gap-2 border-t-4 border-tertiary pt-4">
+        <dt class="flex items-center gap-2 font-display text-lg font-bold text-tertiary">
+          <span appIcon="phosphorCheckBold" [size]="24"></span>
+          Registration
+        </dt>
+        <dd class="text-xl font-semibold">{{ status() }}</dd>
+      </div>
+    </dl>
+
+    @if (event.description?.length) {
+      <div class="prose">
+        @for (paragraph of event.description; track $index) {
+          <p>{{ paragraph }}</p>
+        }
+      </div>
+    }
+
+    <a
+      routerLink="/events"
+      class="inline-flex min-h-11 w-fit items-center text-lg font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2"
+    >
+      <!-- TODO: i18n -->
+      See all events
+    </a>
+  </div>
+} @else {
+  <app-not-found-page></app-not-found-page>
+}

@@ -8,6 +8,8 @@ export interface MinistryEvent {
   title: string;
   /** One or two sentences for event lists. */
   summary?: string;
+  /** Longer text for the event's page, one string per paragraph. */
+  description?: string[];
   /** First day, as an ISO date (YYYY-MM-DD). */
   startDate: string;
   /** Last day, as an ISO date. Empty for one-day events. */

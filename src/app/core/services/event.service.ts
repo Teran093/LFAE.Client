@@ -54,6 +54,11 @@ const EVENTS: MinistryEvent[] = [
 export class EventService {
   /** Upcoming events, soonest first. Ended events, and samples in production, are left out. */
   public readonly upcoming = signal(upcomingEvents(EVENTS, todayIso())).asReadonly();
+
+  /** An upcoming event by its id. Past and unknown events give `undefined` (a 404). */
+  public find(id: string): MinistryEvent | undefined {
+    return this.upcoming().find((event) => event.id === id);
+  }
 }
 
 /** An event stays upcoming until the end of its last day. */
