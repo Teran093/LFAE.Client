@@ -7,6 +7,7 @@ import {
   phosphorClock,
   phosphorEmpty,
   phosphorEnvelope,
+  phosphorFolderOpen,
   phosphorGlobe,
   phosphorHandHeart,
   phosphorList,
@@ -16,6 +17,7 @@ import {
   phosphorPalette,
   phosphorPhone,
   phosphorPresentationChart,
+  phosphorToolbox,
   phosphorX,
 } from '@ng-icons/phosphor-icons/regular';
 import { phosphorCaretDownFill, phosphorMapPinFill } from '@ng-icons/phosphor-icons/fill';
@@ -36,6 +38,7 @@ export const NG_ICON_LIST = {
   // Phosphor icons
   phosphorEmpty,
   phosphorEnvelope,
+  phosphorFolderOpen,
   phosphorGlobe,
   phosphorHandHeart,
   phosphorArrowUpRight,
@@ -50,6 +53,7 @@ export const NG_ICON_LIST = {
   phosphorPalette,
   phosphorPhone,
   phosphorPresentationChart,
+  phosphorToolbox,
   phosphorX,
   phosphorCaretDownFill,
   phosphorMapPinFill,

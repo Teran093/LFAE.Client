@@ -1,1 +1,50 @@
-<p>resources-page works!</p>
+<!-- TODO: i18n (heading, intro) -->
+<app-page-header
+  heading="Resources"
+  intro="Hymns and lyrics, visual identity and conference materials, ready to use."
+></app-page-header>
+
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-16 px-6 py-16 md:px-12 md:py-20">
+  @for (group of groups(); track group.category) {
+    <section [attr.aria-labelledby]="'group-' + group.category" class="flex flex-col gap-4">
+      <h2 [id]="'group-' + group.category" class="flex items-center gap-3">
+        <span
+          class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-tertiary-light"
+        >
+          <span [appIcon]="group.icon" [size]="26"></span>
+        </span>
+        {{ group.label }}
+      </h2>
+      <ul class="grid border-b border-primary/20 md:grid-cols-2 md:gap-x-10">
+        @for (resource of group.items; track resource.id) {
+          <li class="border-t border-primary/20">
+            <a
+              [href]="resource.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group flex min-h-16 items-start gap-4 py-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <span
+                appIcon="phosphorFolderOpen"
+                [size]="28"
+                class="mt-0.5 shrink-0 text-tertiary"
+              ></span>
+              <span class="flex flex-col gap-1">
+                <span
+                  class="font-display text-xl font-bold underline decoration-tertiary decoration-2 underline-offset-4 group-hover:text-secondary"
+                >
+                  {{ resource.title }}
+                </span>
+                @if (resource.description) {
+                  <span>{{ resource.description }}</span>
+                }
+                <!-- TODO: i18n -->
+                <span class="sr-only">(Google Drive, opens in a new tab)</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

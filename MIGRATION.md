@@ -81,7 +81,7 @@ Render mode goes in `app.routes.server.ts` (the `new-page` skill does it).
 | Events + detail   | `/events`, `/events/:id`     | Server    | `EventsTemplate`, `EventDetailTemplate`, `content/events/*`                                       | Done              | Built with `app-page-header`, `app-event-card` and `app-empty-state`. Unknown or past events answer 404. An event with a `churchId` links to its church                                                                                                                                |
 | CEAPE             | `/ceape`                     | Prerender | `ProgramDetailTemplate`, `programs/ceape.yaml`, `docs/audit/pages/ceape`                          | Done              | The old site's English text, same headings and order. COE is written CODE (colleague's decision). Contacts as published. No video and no old CEAPE photos yet: ask Isaac                                                                                                               |
 | Programs index    | not created yet              | —         | `ProgramsTemplate`                                                                                | Decisions pending | Whether this page exists at all. Immersion is only an external link, never a page                                                                                                                                                                                                      |
-| Resources         | `/resources`                 | Server    | `ResourcesTemplate`, `content/resources/*` (14 Drive folders)                                     | To do             | Titles as published. Drive links open in a new tab. Before launch Isaac reviews the Drive sharing permissions                                                                                                                                                                          |
+| Resources         | `/resources`                 | Server    | `ResourcesTemplate`, `content/resources/*` (14 Drive folders)                                     | Done              | `ResourceService` with the 14 folders, titles as published (one corrected, see [Resources](#resources)). Grouped under four headings, no filter. Drive links open in a new tab. Before launch Isaac reviews the Drive sharing permissions                                              |
 | Give              | `/offerings`                 | Prerender | `GiveTemplate`, `pages/give.yaml`, `content/giving/*`                                             | To do             | Payment methods and texts as the colleague's project. Legal details only as already published. The action is always **Give**. See [Pages that follow the colleague's project](#pages-that-follow-the-colleagues-project)                                                               |
 | Contact           | `/contact`                   | Prerender | `ContactTemplate`, `pages/contact.yaml`, `worker/contact.ts`                                      | To do             | As the colleague's project, including how the form is sent. See [Pages that follow the colleague's project](#pages-that-follow-the-colleagues-project)                                                                                                                                 |
 | Privacy, Terms    | `/privacy`, `/terms`         | Prerender | `pages/privacy.yaml`, `pages/terms.yaml`, `docs/audit/pages/privacy-policy`, `…/terms-of-service` | To do             | Legal text: copy the old site's English text, never rewrite it. The Astro version describes Astro's own services (Cloudflare, Turnstile): don't copy those parts. The footer already links to these routes                                                                             |
@@ -232,7 +232,7 @@ There is **no churches list** on the home: Isaac rejected it.
 | Events    | Heading: _Upcoming events_ · Link: _See all events_ (`/events`)                                                                                                                                                                                                                                       |
 | Join us   | Heading: _Join us in sharing God's love and transforming lives across Europe._ · _Curious to know more about who we are and what we stand for? Learn about our story, our values, and the vision God has placed in our hearts._ · Button: _About us_ (`/about`)                                       |
 | Programs  | Heading: _Training and tools_ · Immersion: _Daily devotionals_, a row of the seven weekdays with today highlighted, and the link _Read the devotionals_ (external, new tab) · CEAPE: _Since 1998_ (large) and _Missionary training in Torres Vedras, Portugal._ + link _Learn about CEAPE_ (`/ceape`) |
-| Resources | Heading: _Resources for churches_ · _Hymns and lyrics, visual identity and conference materials, ready to use._ · Button: _See resources_ (`/resources`)                                                                                                                                              |
+| Resources | `/resources`                                                                                                                                                                                                                                                                                          | Server | `ResourcesTemplate`, `content/resources/*` (14 Drive folders) | Done | `ResourceService` with the 14 folders, titles as published (one corrected, see [Resources](#resources)). Grouped under four headings, no filter. Drive links open in a new tab. Before launch Isaac reviews the Drive sharing permissions |
 | Give      | Heading: _Support this work_ · _Your offering helps us preach the gospel and care for the churches across Europe._ · Button: _Give_ (`/offerings`) · _Questions about giving? Write to staff@lifeforall-europe.org_                                                                                   |
 
 Immersion URL: https://oquetemosvistoeouvido.com.br/category/imersao/imersao-ingles/
@@ -304,6 +304,16 @@ The colleague decided (29 Nov 2026) that the centre in Torres Vedras is always c
 (Centro da Obra de Deus na Europa), never COE, also where the old site's text says COE (e.g. the
 CEAPE page). It matches the Churches page (_CODE – Torres Vedras_).
 
+### Resources
+
+Decided by the colleague (29 Nov 2026):
+
+- Four groups, from his project: **Utilities**, **Music and hymns**, **Tools** and
+  **Conferences**. His "Programs" group is called **Tools** here (only on the Resources page: the
+  menu label stays _Programs_, see [Isaac's answers](#isaacs-answers)).
+- The first of the two folders published as _European Conference 2025 – Genesis_ is really
+  **European Conference 2026 – Exodo**.
+
 ### Isaac's answers
 
 - The menu label stays **Programs** (not "Tools", even though the Astro owner renamed it).
@@ -372,6 +382,8 @@ here; a person checks the list before launch.
       glance_ (aria), the photo alt texts.
 - [ ] CEAPE (Isaac): the presentation video (a YouTube link, or the old MP4 files) and photos of
       the facilities. The old CEAPE photos aren't available locally, and some show minors.
+- [ ] Resources: the intro (from the home), the group names, _(Google Drive, opens in a new tab)_,
+      and the folder descriptions translated from the colleague's project.
 - [ ] Give (treasurer): the IBAN, the MB WAY number and the Stripe link, copied from the
       colleague's project.
 
