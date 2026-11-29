@@ -1,15 +1,15 @@
 <!-- TODO: i18n (heading) -->
 <app-page-header heading="Programs"></app-page-header>
 
-<div class="mx-auto w-full max-w-4xl px-6 py-16 md:px-12 md:py-20">
+<div class="page-container page-section">
   <!-- Program texts come from the IVPT site word for word (ProgramService): never rewrite them -->
-  <ul class="flex flex-col gap-4">
+  <ul class="flex max-w-4xl flex-col gap-4">
     @for (program of programs(); track program.id) {
       <li>
-        <details class="group rounded-2xl border-2 border-primary/15 open:border-primary/40">
+        <details class="card group open:ring-primary/30">
           <!-- list-none and the marker rule hide the browser's own triangle: the caret replaces it -->
           <summary
-            class="flex min-h-20 cursor-pointer list-none items-center gap-4 rounded-2xl p-4 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:gap-5 md:p-5 [&::-webkit-details-marker]:hidden"
+            class="flex min-h-20 cursor-pointer list-none items-center gap-4 rounded-xl p-4 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:gap-5 md:p-5 [&::-webkit-details-marker]:hidden"
           >
             @if (program.logo; as logo) {
               <!-- A navy tile, because several logos are white -->
@@ -82,7 +82,7 @@
                   [href]="link.url"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex min-h-11 w-fit items-center text-lg font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  class="text-link inline-flex min-h-11 w-fit items-center text-lg"
                 >
                   {{ link.label }}
                   <!-- TODO: i18n -->
@@ -91,7 +91,7 @@
               } @else {
                 <a
                   [routerLink]="link.url"
-                  class="inline-flex min-h-11 w-fit items-center text-lg font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  class="text-link inline-flex min-h-11 w-fit items-center text-lg"
                 >
                   {{ link.label }}
                 </a>
