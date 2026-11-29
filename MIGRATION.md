@@ -477,8 +477,8 @@ here; a person checks the list before launch.
       (intro, from the Spanish), _Filter by country_, _All countries_, _Showing N churches_,
       _Directions_, _Practical information_, _Services_, _Address_, _Sunday at 10:00_ (format),
       _What to expect_ and its text (from the Spanish), _For more information, write to…_,
-      _Upcoming events at this church_, _Other churches_, _See all churches_, the map's label and
-      the street map's alt text. Church names in English (_Church in Lisbon_…) and the CODE
+      _Upcoming events at this church_, _Other churches_, _See all churches_, the map's label,
+      the street map's alt text and the header map's alt text. Church names in English (_Church in Lisbon_…) and the CODE
       description, translated from his Portuguese.
 - [ ] About, Beliefs: _Read our statement of faith_, _Find a church_, _Write to us_, _About us_
       (breadcrumb and link), _Our statement of faith_ (page heading, from the old site's

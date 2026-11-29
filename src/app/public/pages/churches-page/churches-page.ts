@@ -36,8 +36,11 @@ export class ChurchesPage {
 
   // TODO: i18n (alt)
   protected readonly headerImage: PageHeaderImage = {
-    src: '/images/home/join-laughing.webp',
-    alt: 'Church members laughing together at a conference',
+    src: '/images/churches/header-map.webp',
+    // TODO: i18n
+    alt: 'Map of Europe with Portugal, Spain and Germany highlighted and a dot on each church',
+    // The map sits in the image's right half: keep Iberia and Germany in view on narrow screens
+    position: '72% center',
   };
   protected readonly formatService = formatService;
   protected readonly googleMapsUrl = googleMapsUrl;
