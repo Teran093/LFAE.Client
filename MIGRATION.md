@@ -528,6 +528,8 @@ here; a person checks the list before launch.
       the home and `/ceape` say CEAPE. The IVPT logos and texts are used with the colleague's OK.
 - [ ] Programs (colleague): _Kingdom Investors_ is named in IVPT's mission text but has no section
       on the IVPT site, so it has no item. _Immersion_ isn't on the IVPT site: the colleague decided to keep it.
+- [ ] Photo gallery (placeholder, design unification): _Photo gallery_ (heading) and _Photo albums
+      are coming soon_ (empty state), replacing the generator's stub.
 - [ ] Give (treasurer): the IBAN, the MB WAY number and the Stripe link, copied from the
       colleague's project.
 
