@@ -350,7 +350,7 @@ Decided by the colleague (29 Nov 2026), from his instructions:
   Perfecting Center)** (IVPT's title for CEAPE; it links to `/ceape`), Colporting, ACO, BookExpo,
   TCS (Troops, Captains, Senior Stewards), PO Kids, Care Networks and Shepherding Team, Arvore da
   Vida Publishing House, Arvore da Vida Retreat Center (EAV). **Immersion** isn't on the IVPT
-  site, so it stays last with the home's texts.
+  site; the colleague decided to keep it, last, with the home's texts.
 - GPC's _Where GPC Is Present_ is the list of the labels of IVPT's map, as published (uppercase).
 - **Logos** from IVPT (in `public/images/programs/`, WebP, metadata stripped), on navy tiles
   because several are white. Colporting and TCS have no logo on the IVPT site.
@@ -527,7 +527,7 @@ here; a person checks the list before launch.
       the rule of not showing Pedro Dong's name. The Programs page says **GPC** where the menu,
       the home and `/ceape` say CEAPE. The IVPT logos and texts are used with the colleague's OK.
 - [ ] Programs (colleague): _Kingdom Investors_ is named in IVPT's mission text but has no section
-      on the IVPT site, so it has no item. _Immersion_ isn't on the IVPT site: keep it or remove it?
+      on the IVPT site, so it has no item. _Immersion_ isn't on the IVPT site: the colleague decided to keep it.
 - [ ] Give (treasurer): the IBAN, the MB WAY number and the Stripe link, copied from the
       colleague's project.
 
