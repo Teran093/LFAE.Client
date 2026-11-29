@@ -70,6 +70,7 @@
       id="contact-email"
       type="email"
       autocomplete="email"
+      spellcheck="false"
       class="form-input"
       [formField]="contactForm.email"
       [attr.aria-invalid]="contactForm.email().touched() && contactForm.email().invalid()"
@@ -128,7 +129,8 @@
   </div>
 
   <div class="flex flex-col gap-2">
-    <div class="flex items-start gap-3">
+    <!-- The label wraps the checkbox, so the gap between them is clickable too -->
+    <label class="flex cursor-pointer items-start gap-3">
       <input
         id="contact-consent"
         type="checkbox"
@@ -141,7 +143,7 @@
             : null
         "
       />
-      <label for="contact-consent">
+      <span>
         I have read and accept the
         <a
           routerLink="/privacy"
@@ -149,8 +151,8 @@
           >privacy policy</a
         >.
         <span aria-hidden="true">*</span>
-      </label>
-    </div>
+      </span>
+    </label>
     @if (contactForm.consent().touched() && contactForm.consent().errors().length) {
       <p id="contact-consent-error" class="font-semibold text-danger">
         {{ contactForm.consent().errors()[0].message }}

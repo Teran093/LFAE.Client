@@ -82,7 +82,6 @@ export class ContactForm {
   protected readonly languages = inject(SiteLanguageService).languages;
   protected readonly churches = inject(ChurchService).all;
   protected readonly email = CONTACT_EMAIL;
-  protected readonly limits = CONTACT_LIMITS;
   protected readonly model = signal<ContactModel>({ ...EMPTY });
   protected readonly status = signal<SendStatus>('idle');
   /** True after a submit with errors: shows the summary at the top. */
@@ -92,13 +91,17 @@ export class ContactForm {
   // TODO: i18n (messages)
   protected readonly contactForm = form(this.model, (path) => {
     required(path.name, { message: 'Enter your name.' });
-    maxLength(path.name, CONTACT_LIMITS.name, { message: 'This text is too long.' });
+    maxLength(path.name, CONTACT_LIMITS.name, {
+      message: `Use at most ${CONTACT_LIMITS.name} characters.`,
+    });
     required(path.email, { message: 'Enter your email address.' });
     email(path.email, {
       message: 'Enter a valid email address, for example name@example.com.',
     });
     required(path.message, { message: 'Write your message.' });
-    maxLength(path.message, CONTACT_LIMITS.message, { message: 'This text is too long.' });
+    maxLength(path.message, CONTACT_LIMITS.message, {
+      message: `Use at most ${CONTACT_LIMITS.message} characters.`,
+    });
     validate(path.consent, ({ value }) =>
       value() ? undefined : { kind: 'consent', message: 'To send, accept the privacy policy.' },
     );

@@ -1,4 +1,5 @@
-import { Component, DOCUMENT, inject, input } from '@angular/core';
+import { afterNextRender, Component, DOCUMENT, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
 import { PageHeader } from '../page-header/page-header';
 
 /** A numbered section of a legal text, for the table of contents. */
@@ -24,12 +25,25 @@ export class LegalLayout {
   public intro = input<string>();
   public sections = input.required<LegalSection[]>();
 
+  /** This page's path, so each link (and Ctrl+click) points to this page, not the home page. */
+  protected readonly path = inject(Router).url.split('#')[0];
   private readonly document = inject(DOCUMENT);
 
+  constructor() {
+    // A link with a section (e.g. /privacy#section-8) must land on it: the browser can't, because
+    // the page scrolls inside the layout and Angular renders after the browser's own jump
+    afterNextRender(() => {
+      const id = this.document.location.hash.slice(1);
+      if (id) {
+        this.document.getElementById(id)?.scrollIntoView({ block: 'start' });
+      }
+    });
+  }
+
   /**
-   * A plain "#id" link would go to the home page (the base href is "/"), and the router's anchor
-   * scrolling only scrolls the window, while this app scrolls inside the layout. So scroll here,
-   * and move focus too, so keyboard and screen reader users land on the section.
+   * The router's anchor scrolling only scrolls the window, while this app scrolls inside the
+   * layout. So scroll here, and move focus too, so keyboard and screen reader users land on the
+   * section.
    */
   protected goTo(event: Event, id: string): void {
     const target = this.document.getElementById(id);
@@ -39,5 +53,7 @@ export class LegalLayout {
     event.preventDefault();
     target.scrollIntoView({ block: 'start' });
     target.focus({ preventScroll: true });
+    // Keep the section in the address bar, so it can be shared and bookmarked
+    this.document.defaultView?.history.replaceState(history.state, '', `${this.path}#${id}`);
   }
 }

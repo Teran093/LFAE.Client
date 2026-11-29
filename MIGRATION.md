@@ -253,7 +253,8 @@ Images: `public/images/home/` (`hero-worship`, `vision-youth-reading`, `join-sis
 `public/images/events/` (`madrid`, `porto`, `portugal`, `vaihingen`), already optimized.
 
 Final review: done at 360, 768 and 1280 px, keyboard, reduced motion and AXE (0 violations).
-Left: a `web-design-guidelines` pass over the whole home.
+The `web-design-guidelines` pass over the whole site was done on 29 Nov 2026: see
+[Final review](#final-review).
 
 ### Layout: navbar, mobile menu and footer
 
@@ -321,6 +322,8 @@ Decided with the colleague (29 Nov 2026), who manages the Cloudflare and Resend 
 - `ng serve` doesn't run the Worker, so in development the form always shows its error message.
   To test the endpoint: put test values in `.dev.vars` (ignored by git), `pnpm build`, then
   `npx wrangler dev`. Turnstile's test secret is `1x0000000000000000000000000000000AA`.
+- Signal Forms sets each field's `name` itself: adding `name="…"` to a `[formField]` is a
+  build error (NG8022).
 - No `<noscript>` inside components: Angular can't hydrate it, and the whole page breaks.
 
 ### Menus
@@ -408,6 +411,35 @@ conflicts with the rules above, this section wins for these four pages only.
 - **Contact:** the page and the form as his project, and the form is sent the way his project
   does it (an endpoint with Cloudflare Turnstile and Resend). Settled in
   [Contact form](#contact-form).
+
+### Final review
+
+Done on 29 Nov 2026, after every page was built:
+
+- **AXE** on all 15 public routes at 1280 and 360 px (home, events and an event, churches and a
+  church, about, beliefs, CEAPE, programs, resources, offerings, contact, privacy, terms, 404):
+  **0 violations**, no sideways scroll, exactly one `<h1>` each. Also with the mobile menu and
+  _The ministry_ panel open.
+- **`web-design-guidelines`** over every public template and shared component. Fixed in the
+  migrated pages: focus ring on links in `.prose`; contact form (email without spellcheck, limits
+  in the "too long" messages, the whole consent line clickable); About's _Write to us_ now goes to
+  `/contact`; Resources empty state; CEAPE contacts no longer break mid-number; `priority` on the
+  Programs page's first photo; the events list no longer hides its posters while the page wakes up
+  (its reveal was removed); legal pages' section links can be shared (`/privacy#section-8`).
+- **For Isaac** (his layout, home and shared components, not changed here):
+  - `.nav-link`, `.panel-link` (navbar), `.menu-link` and the language buttons (mobile menu),
+    `.footer-link` and the footer's logo and email links, and _See all events_ on the home have
+    no `focus-visible` style of their own (they rely on the browser's default outline, weak on
+    navy).
+  - Mobile menu: the scrolling `<dialog>` has no `overscroll-behavior: contain`; the language
+    buttons use `aria-pressed` there but `aria-current` in the navbar.
+  - Home: the events row animates `flex-grow` and `clip-path` (not compositor-only); the weekday
+    chips in Programs are `text-sm` (14px, under the 16px minimum).
+  - `app-event-card`: the date badge's month is `text-sm`; its focus ring uses `focus-within`
+    (also shows on mouse clicks). `app-carousel`: _Previous_ / _Next_ could name what they move.
+  - `/photos` (out of scope) is still `main`'s stub ("photo-gallery-page works!", no `<h1>`):
+    remove the route or add a placeholder.
+  - Nice to have: the churches country filter in the URL; `touch-action: manipulation` globally.
 
 ## Texts to review
 

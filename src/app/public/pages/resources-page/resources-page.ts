@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { ResourceCategory } from '../../../core/models/resource';
 import { ResourceService } from '../../../core/services/resource.service';
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
 import { AppIconName, IconDirective } from '../../../shared/directives/icon.directive';
 
@@ -15,7 +16,7 @@ const GROUPS: { category: ResourceCategory; label: string; icon: AppIconName }[]
 
 /** Downloadable material in Google Drive folders, grouped by category. */
 @Component({
-  imports: [PageHeader, IconDirective],
+  imports: [PageHeader, IconDirective, EmptyState],
   selector: 'app-resources-page',
   styleUrl: './resources-page.css',
   templateUrl: './resources-page.html',

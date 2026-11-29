@@ -45,13 +45,13 @@ const TEAM = [
 
 const CONTACTS: CeapeContact[] = [
   {
-    label: 'Tarik: +34 664 82 65 95',
+    label: 'Tarik: +34 664 82 65 95',
     action: 'Call Tarik',
     href: 'tel:+34664826595',
     icon: 'phosphorPhone',
   },
   {
-    label: 'Josman: +351 916 945 048',
+    label: 'Josman: +351 916 945 048',
     action: 'Call Josman',
     href: 'tel:+351916945048',
     icon: 'phosphorPhone',

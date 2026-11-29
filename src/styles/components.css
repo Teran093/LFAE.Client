@@ -7,7 +7,7 @@
   .form-input {
     @apply min-h-12 w-full rounded-md border-2 border-primary/70 bg-white px-4 py-2 text-lg text-ink transition-colors duration-150 hover:border-primary focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none;
 
-    &[aria-invalid='true'] {
+    &[aria-invalid="true"] {
       @apply border-danger;
     }
   }
@@ -65,7 +65,7 @@
     /* Long URLs and emails must wrap on phones instead of making the page scroll sideways */
     & :where(a) {
       overflow-wrap: anywhere;
-      @apply font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2;
+      @apply font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
     }
     & :where(strong) {
       @apply font-bold;

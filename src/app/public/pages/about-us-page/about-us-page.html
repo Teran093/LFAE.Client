@@ -95,14 +95,10 @@
         <!-- TODO: i18n -->
         Find a church
       </app-button-link>
-      <!-- TODO: link to /contact once the Contact page exists (MIGRATION.md) -->
-      <a
-        [href]="'mailto:' + email"
-        class="ctrl-base role-primary ctrl-outline ctrl-size-large rounded-md justify-center w-auto"
-      >
+      <app-button-link link="/contact" size="large" rounded="medium" [outline]="true">
         <!-- TODO: i18n -->
         Write to us
-      </a>
+      </app-button-link>
     </div>
   </section>
 
