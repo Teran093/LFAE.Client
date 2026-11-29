@@ -79,7 +79,7 @@ Render mode goes in `app.routes.server.ts` (the `new-page` skill does it).
 | Beliefs           | `/about/beliefs`             | Prerender | `ContentPageTemplate`, `pages/beliefs.yaml`, `docs/audit/pages/about-us`                          | Done              | The ten-point statement of faith, word for word from the old site, bold words included. Not in the menus yet (last step)                                                                                                                                                               |
 | Churches + detail | `/churches`, `/churches/:id` | Server    | `ChurchesTemplate`, `ChurchDetailTemplate`, `content/churches/*` (9 churches)                     | Done              | `ChurchService` with his 9 churches. Country filter, overview map, street maps, directions, what to expect, the church's events and other churches. Unknown ids answer 404                                                                                                             |
 | Events + detail   | `/events`, `/events/:id`     | Server    | `EventsTemplate`, `EventDetailTemplate`, `content/events/*`                                       | Done              | Built with `app-page-header`, `app-event-card` and `app-empty-state`. Unknown or past events answer 404. An event with a `churchId` links to its church                                                                                                                                |
-| CEAPE             | `/ceape`                     | Prerender | `ProgramDetailTemplate`, `programs/ceape.yaml`, `docs/audit/pages/ceape`                          | To do             | Use the old site's original English text, same headings and order                                                                                                                                                                                                                      |
+| CEAPE             | `/ceape`                     | Prerender | `ProgramDetailTemplate`, `programs/ceape.yaml`, `docs/audit/pages/ceape`                          | Done              | The old site's English text, same headings and order. COE is written CODE (colleague's decision). Contacts as published. No video and no old CEAPE photos yet: ask Isaac                                                                                                               |
 | Programs index    | not created yet              | —         | `ProgramsTemplate`                                                                                | Decisions pending | Whether this page exists at all. Immersion is only an external link, never a page                                                                                                                                                                                                      |
 | Resources         | `/resources`                 | Server    | `ResourcesTemplate`, `content/resources/*` (14 Drive folders)                                     | To do             | Titles as published. Drive links open in a new tab. Before launch Isaac reviews the Drive sharing permissions                                                                                                                                                                          |
 | Give              | `/offerings`                 | Prerender | `GiveTemplate`, `pages/give.yaml`, `content/giving/*`                                             | To do             | Payment methods and texts as the colleague's project. Legal details only as already published. The action is always **Give**. See [Pages that follow the colleague's project](#pages-that-follow-the-colleagues-project)                                                               |
@@ -298,6 +298,12 @@ Agreed with the colleague (29 Nov 2026), following the home:
 - **Process:** a short plan and the colleague's OK before each page; screenshots, commit and push
   after it.
 
+### CODE, not COE
+
+The colleague decided (29 Nov 2026) that the centre in Torres Vedras is always called **CODE**
+(Centro da Obra de Deus na Europa), never COE, also where the old site's text says COE (e.g. the
+CEAPE page). It matches the Churches page (_CODE – Torres Vedras_).
+
 ### Isaac's answers
 
 - The menu label stays **Programs** (not "Tools", even though the Astro owner renamed it).
@@ -362,6 +368,10 @@ here; a person checks the list before launch.
       in two wordings (King James on the home, a shorter one on About). Pick one of each.
 - [ ] About (Isaac): include the colleague's "Our network" section (ACIP, the cities, the
       partners)? It isn't on the old site, so it was left out.
+- [ ] CEAPE: _Since 1998_, _Location_, _Call Tarik_, _Call Josman_, _Email CEAPE_, _CEAPE at a
+      glance_ (aria), the photo alt texts.
+- [ ] CEAPE (Isaac): the presentation video (a YouTube link, or the old MP4 files) and photos of
+      the facilities. The old CEAPE photos aren't available locally, and some show minors.
 - [ ] Give (treasurer): the IBAN, the MB WAY number and the Stripe link, copied from the
       colleague's project.
 
