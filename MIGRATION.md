@@ -290,7 +290,9 @@ Agreed with the colleague (29 Nov 2026), following the home:
   token, the vector flags and the basic 404 page are now here too.
 - **Page header:** every inner page starts with one shared header: a compact navy band in the
   family of the home hero, with breadcrumbs, the `<h1>`, an optional intro and an optional photo.
-  It is a shared component, built once and used by every page.
+  It is a shared component, built once and used by every page. _Changed by the colleague
+  (29 Nov 2026):_ it is now **as tall as the home hero** (the screen minus the navbar) on every
+  page, breadcrumbs at the top and the heading at the bottom, so all pages open the same way.
 - **Photos:** reuse the home and events photos where they fit until Isaac sends more. Never the
   same photo twice on one page.
 - **Order:** shared pieces first (page header, prose, FAQ, copy button, empty state, data
