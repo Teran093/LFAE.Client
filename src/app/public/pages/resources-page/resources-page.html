@@ -4,12 +4,12 @@
   intro="Hymns and lyrics, visual identity and conference materials, ready to use."
 ></app-page-header>
 
-<div class="mx-auto flex w-full max-w-6xl flex-col gap-16 px-6 py-16 md:px-12 md:py-20">
+<div class="page-container page-section flex flex-col gap-16">
   @for (group of groups(); track group.category) {
     <section [attr.aria-labelledby]="'group-' + group.category" class="flex flex-col gap-4">
       <h2 [id]="'group-' + group.category" class="flex items-center gap-3">
         <span
-          class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-tertiary-light"
+          class="icon-tile size-12"
         >
           <span [appIcon]="group.icon" [size]="26"></span>
         </span>
