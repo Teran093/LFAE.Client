@@ -45,6 +45,7 @@ export const MAIN_NAV: NavItem[] = [
   { label: 'Churches', link: '/churches' },
   { label: 'Events', link: '/events' },
   { label: 'Programs', link: '/programs' },
+  { label: 'Gallery', link: '/photo-gallery' },
   { label: 'The ministry', children: MINISTRY },
 ];
 

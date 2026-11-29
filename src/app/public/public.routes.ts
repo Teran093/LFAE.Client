@@ -61,7 +61,7 @@ export const PUBLIC_ROUTES: Routes = [
         title: 'Statement of faith | Life for All Europe',
       },
       {
-        path: 'photos',
+        path: 'photo-gallery',
         loadComponent: () =>
           import('../public/pages/photo-gallery-page/photo-gallery-page').then(
             (m) => m.PhotoGalleryPage,

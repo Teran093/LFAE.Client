@@ -19,7 +19,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'churches', renderMode: RenderMode.Server },
   { path: 'churches/:id', renderMode: RenderMode.Server },
   { path: 'resources', renderMode: RenderMode.Server },
-  { path: 'photos', renderMode: RenderMode.Prerender },
+  { path: 'photo-gallery', renderMode: RenderMode.Prerender },
 
   // Private pages that require authentication and are mostly dynamic
   { path: 'dashboard/**', renderMode: RenderMode.Client },

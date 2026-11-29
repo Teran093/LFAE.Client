@@ -86,7 +86,7 @@ Render mode goes in `app.routes.server.ts` (the `new-page` skill does it).
 | Contact           | `/contact`                   | Prerender | `ContactTemplate`, `pages/contact.yaml`, `worker/contact.ts`                                      | Done             | Form (Signal Forms, Turnstile) + `/forms/contact` endpoint in the Worker, see [Contact form](#contact-form). Not in the menus yet (last step)                                                                                                                                          |
 | Privacy, Terms    | `/privacy`, `/terms`         | Prerender | `pages/privacy.yaml`, `pages/terms.yaml`, `docs/audit/pages/privacy-policy`, `…/terms-of-service` | Done             | The old site's English text word for word (`app-legal-layout`, "On this page" list). Privacy sections 8 and 13 adapted, see [Legal pages](#legal-pages)                                                                                                                                |
 | 404               | `**` (last route)            | Server    | `NotFoundTemplate`                                                                                | Done             | `main`'s page rebuilt with `app-page-header`, a home button and links to the main sections. Still answers HTTP 404; also shown for unknown events and churches                                                                                                                         |
-| Photo gallery     | `/photos`                    | Prerender | the old site's `/photo-gallery/` and the ministry's Drive                                         | Done             | `PhotoAlbumService`: one card per Drive conference folder, titled with the folder's name and shown with the old site's banner. Cards open the folder in a new tab. See [Photo gallery](#photo-gallery). Not in the menus yet                                                           |
+| Photo gallery     | `/photo-gallery`             | Prerender | the old site's `/photo-gallery/` and the ministry's Drive                                         | Done             | `PhotoAlbumService`: one card per Drive conference folder, titled with the folder's name and shown with the old site's banner. Cards open the folder in a new tab. See [Photo gallery](#photo-gallery). In the navbar as _Gallery_                                                     |
 | Frota CODE        | —                            | —         | —                                                                                                 | Out of scope     | Removed from the site (Astro decision): don't migrate it                                                                                                                                                                                                                               |
 
 ## Rules for every page
@@ -407,6 +407,8 @@ Decided by the colleague (29 Nov 2026), replacing "out of scope":
   (`alt=""`): the title is HTML text.
 - A card **opens the Drive folder in a new tab**, like Resources. No photos on the page itself:
   the old site's in-page viewer needed a Drive API key.
+- Route `/photo-gallery`, as the old site; in the navbar as **Gallery**, between _Programs_ and
+  _The ministry_ (also in the mobile menu).
 - The old _Conduzidos_ banner is **Captains & Troops 2024**. European Conference 2024 has no
   banner, so its card shows the crown on navy.
 
@@ -542,7 +544,7 @@ here; a person checks the list before launch.
 - [ ] Programs (colleague): _Kingdom Investors_ is named in IVPT's mission text but has no section
       on the IVPT site, so it has no item. _Immersion_ isn't on the IVPT site: the colleague decided to keep it.
 - [ ] Photo gallery: _Photo gallery_ (heading), _Photo albums are coming soon_ (empty state),
-      _(Google Drive, opens in a new tab)_. Album titles are the Drive folders' names in English
+      _(Google Drive, opens in a new tab)_, _Gallery_ (navbar). Album titles are the Drive folders' names in English
       (_Captains & Troops_, _Connected Women_), while the banners say _CTC_, _Mulheres conectadas_.
 - [ ] Give (treasurer): the IBAN, the MB WAY number and the Stripe link, copied from the
       colleague's project.
