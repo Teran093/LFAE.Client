@@ -37,6 +37,13 @@
     & :where(h3) {
       margin-top: 1.75em;
     }
+    /* Legal pages wrap each numbered part in a <section> */
+    & > section > :where(* + *) {
+      margin-top: 1.25em;
+    }
+    & > section > :where(h2 + *, h3 + *) {
+      margin-top: 0.75em;
+    }
     & > :where(:first-child) {
       margin-top: 0;
     }
@@ -55,7 +62,9 @@
     & :where(li)::marker {
       color: var(--color-tertiary);
     }
+    /* Long URLs and emails must wrap on phones instead of making the page scroll sideways */
     & :where(a) {
+      overflow-wrap: anywhere;
       @apply font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2;
     }
     & :where(strong) {

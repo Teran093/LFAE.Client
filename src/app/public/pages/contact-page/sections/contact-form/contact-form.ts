@@ -77,6 +77,7 @@ export class ContactForm {
   private readonly summary = viewChild<ElementRef<HTMLElement>>('summary');
   private turnstile?: TurnstileApi;
   private widgetId?: string;
+  private turnstileStarted = false;
 
   protected readonly languages = inject(SiteLanguageService).languages;
   protected readonly churches = inject(ChurchService).all;
@@ -117,16 +118,24 @@ export class ContactForm {
   });
 
   constructor() {
-    // Turnstile only exists in the browser, and only once the form is on screen
-    afterNextRender(() => {
-      void this.startTurnstile();
-    });
     // Leaving the page must not leave the widget (and its timers) behind
     inject(DestroyRef).onDestroy(() => {
       if (this.turnstile && this.widgetId) {
         this.turnstile.remove(this.widgetId);
       }
     });
+  }
+
+  /**
+   * Turnstile loads only when the visitor first moves into the form, so just opening the page
+   * sends nothing to Cloudflare (the privacy policy says so). Focus events only happen in the
+   * browser, so this never runs during SSR.
+   */
+  protected startTurnstileOnce(): void {
+    if (!this.turnstileStarted) {
+      this.turnstileStarted = true;
+      void this.startTurnstile();
+    }
   }
 
   protected async onSubmit(event: Event): Promise<void> {

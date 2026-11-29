@@ -3,6 +3,7 @@
   novalidate
   class="flex flex-col gap-6"
   aria-labelledby="contact-form-title"
+  (focusin)="startTurnstileOnce()"
   (submit)="onSubmit($event)"
 >
   <div class="flex flex-col gap-2">
@@ -169,7 +170,7 @@
     />
   </div>
 
-  <!-- Cloudflare Turnstile draws its check here (browser only) -->
+  <!-- Cloudflare Turnstile draws its check here once the visitor moves into the form -->
   <div #turnstile class="min-h-[65px]"></div>
 
   <div class="flex flex-col items-start gap-4">

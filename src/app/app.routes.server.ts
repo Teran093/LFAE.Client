@@ -6,6 +6,8 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'about/beliefs', renderMode: RenderMode.Prerender },
   { path: 'offerings', renderMode: RenderMode.Prerender },
   { path: 'contact', renderMode: RenderMode.Prerender },
+  { path: 'privacy', renderMode: RenderMode.Prerender },
+  { path: 'terms', renderMode: RenderMode.Prerender },
   { path: 'ceape', renderMode: RenderMode.Prerender },
 
   // Public pages whose content comes from the API and changes frequently

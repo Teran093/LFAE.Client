@@ -81,6 +81,18 @@ export const PUBLIC_ROUTES: Routes = [
         title: 'Offerings | Life for All Europe',
       },
       {
+        path: 'privacy',
+        loadComponent: () =>
+          import('../public/pages/privacy-page/privacy-page').then((m) => m.PrivacyPage),
+        title: 'Privacy policy | Life for All Europe',
+      },
+      {
+        path: 'terms',
+        loadComponent: () =>
+          import('../public/pages/terms-page/terms-page').then((m) => m.TermsPage),
+        title: 'Terms of service | Life for All Europe',
+      },
+      {
         path: 'resources',
         loadComponent: () =>
           import('../public/pages/resources-page/resources-page').then((m) => m.ResourcesPage),
