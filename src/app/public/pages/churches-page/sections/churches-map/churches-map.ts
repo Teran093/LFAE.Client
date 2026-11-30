@@ -11,7 +11,7 @@ import { injectGsap } from '../../../../../shared/utils/gsap';
 const MAP_WIDTH = 600;
 const MAP_HEIGHT = 450;
 const SCALE = 1191.1372743621432;
-const OFFSET_X = 279.2107327191496;
+const OFFSET_X = 263.6187822585117;
 const OFFSET_Y = 1253.1546545896388;
 
 /** Mercator projection: longitude and latitude in degrees to map units. */
@@ -22,7 +22,7 @@ function project(lat: number, lng: number): { x: number; y: number } {
   return { x: Math.round(x), y: Math.round(y) };
 }
 
-/** Overview map of Portugal, Spain and Germany with one dot per church. */
+/** Overview map of Portugal, Spain, Germany and Italy with one dot per church. */
 @Component({
   imports: [NgOptimizedImage],
   selector: 'app-churches-map',

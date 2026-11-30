@@ -11,7 +11,7 @@ const SECTIONS: { label: string; link: string; icon: AppIconName }[] = [
   { label: 'CEAPE', link: '/ceape', icon: 'phosphorCheckCircle' },
   { label: 'Resources', link: '/resources', icon: 'phosphorFolderOpen' },
   { label: 'About us', link: '/about', icon: 'phosphorGlobe' },
-  { label: 'Contact', link: '/contact', icon: 'phosphorEnvelope' },
+  { label: 'Contact us', link: '/contact-us', icon: 'phosphorEnvelope' },
   { label: 'Offerings', link: '/offerings', icon: 'phosphorHandHeart' },
 ];
 

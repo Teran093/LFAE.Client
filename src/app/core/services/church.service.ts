@@ -3,7 +3,8 @@ import { Church } from '../models/church';
 
 const MAPS = '/images/churches/maps';
 
-// Copied from the colleague's project (MIGRATION.md), in his order: Spain, Portugal, Germany.
+// Copied from the colleague's project (MIGRATION.md), in his order: Spain, Portugal, Germany;
+// Italy and three Spanish churches added later by him.
 // TODO: replace with the API (httpResource)
 // TODO: i18n (names, cities, countries, descriptions, alt texts)
 const CHURCHES: Church[] = [
@@ -36,6 +37,32 @@ const CHURCHES: Church[] = [
     services: [{ day: 'sunday', time: '11:00' }],
     coordinates: { lat: 39.4645956, lng: -0.4362604 },
     streetMap: `${MAPS}/valencia.webp`,
+  },
+  // Added by the colleague (30 Nov 2026) without an address: visitors ask for it through
+  // Contact us. The coordinates are the city centres, only for the overview map's dot.
+  {
+    id: 'gijon',
+    name: 'Church in Gijón',
+    city: 'Gijón',
+    country: 'Spain',
+    services: [{ day: 'sunday', time: '10:00' }],
+    coordinates: { lat: 43.5322, lng: -5.6611 },
+  },
+  {
+    id: 'solares',
+    name: 'Church in Solares',
+    city: 'Solares',
+    country: 'Spain',
+    services: [{ day: 'sunday', time: '10:00' }],
+    coordinates: { lat: 43.3857, lng: -3.7375 },
+  },
+  {
+    id: 'castro-urdiales',
+    name: 'Church in Castro Urdiales',
+    city: 'Castro Urdiales',
+    country: 'Spain',
+    services: [{ day: 'sunday', time: '10:00' }],
+    coordinates: { lat: 43.3846, lng: -3.2153 },
   },
   {
     id: 'lisbon',
@@ -101,6 +128,31 @@ const CHURCHES: Church[] = [
     services: [{ day: 'sunday', time: '10:15' }],
     coordinates: { lat: 48.953545, lng: 8.983454 },
     streetMap: `${MAPS}/kleinglattbach.webp`,
+  },
+  // Added by the colleague (30 Nov 2026), like the three above
+  {
+    id: 'modena',
+    name: 'Church in Modena',
+    city: 'Modena',
+    country: 'Italy',
+    services: [{ day: 'sunday', time: '10:00' }],
+    coordinates: { lat: 44.6471, lng: 10.9252 },
+  },
+  {
+    id: 'milan',
+    name: 'Church in Milan',
+    city: 'Milan',
+    country: 'Italy',
+    services: [{ day: 'sunday', time: '10:00' }],
+    coordinates: { lat: 45.4642, lng: 9.19 },
+  },
+  {
+    id: 'rome',
+    name: 'Church in Rome',
+    city: 'Rome',
+    country: 'Italy',
+    services: [{ day: 'sunday', time: '10:00' }],
+    coordinates: { lat: 41.9028, lng: 12.4964 },
   },
 ];
 

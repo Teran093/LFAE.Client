@@ -19,7 +19,7 @@ import {
   submit,
   validate,
 } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../../../../core/errors/app-error';
 import { ChurchService } from '../../../../../core/services/church.service';
@@ -121,6 +121,12 @@ export class ContactForm {
   });
 
   constructor() {
+    // Coming from a church (/contact-us?church=gijon), the form opens with that church chosen.
+    // Set after the first render: on a fresh page load the <select> must have its options first.
+    const churchId = inject(ActivatedRoute).snapshot.queryParamMap.get('church');
+    if (churchId && this.churches().some((church) => church.id === churchId)) {
+      afterNextRender(() => this.model.update((model) => ({ ...model, church: churchId })));
+    }
     // Leaving the page must not leave the widget (and its timers) behind
     inject(DestroyRef).onDestroy(() => {
       if (this.turnstile && this.widgetId) {

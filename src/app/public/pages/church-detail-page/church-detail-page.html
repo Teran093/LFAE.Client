@@ -28,26 +28,42 @@
               <span appIcon="phosphorMapPin" [size]="24"></span>
               Address
             </dt>
-            <dd class="text-xl font-semibold">{{ church.address }}</dd>
+            @if (church.address) {
+              <dd class="text-xl font-semibold">{{ church.address }}</dd>
+            } @else {
+              <dd>
+                <a
+                  routerLink="/contact-us"
+                  [queryParams]="{ church: church.id }"
+                  class="inline-flex min-h-11 w-fit items-center gap-2 font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <span appIcon="phosphorEnvelope" [size]="20" class="text-tertiary"></span>
+                  <!-- TODO: i18n -->
+                  Contact us for the address
+                </a>
+              </dd>
+            }
           </div>
         </dl>
-        <div class="flex flex-col gap-3">
-          <!-- TODO: i18n -->
-          <h3>Directions</h3>
-          <div class="flex flex-wrap gap-3">
-            <app-button-link [link]="googleMapsUrl(church)" size="large" rounded="medium">
-              Google Maps
-            </app-button-link>
-            <app-button-link
-              [link]="appleMapsUrl(church)"
-              size="large"
-              rounded="medium"
-              [outline]="true"
-            >
-              Apple Maps
-            </app-button-link>
+        @if (church.address) {
+          <div class="flex flex-col gap-3">
+            <!-- TODO: i18n -->
+            <h3>Directions</h3>
+            <div class="flex flex-wrap gap-3">
+              <app-button-link [link]="googleMapsUrl(church)" size="large" rounded="medium">
+                Google Maps
+              </app-button-link>
+              <app-button-link
+                [link]="appleMapsUrl(church)"
+                size="large"
+                rounded="medium"
+                [outline]="true"
+              >
+                Apple Maps
+              </app-button-link>
+            </div>
           </div>
-        </div>
+        }
       </div>
 
       @if (church.streetMap) {

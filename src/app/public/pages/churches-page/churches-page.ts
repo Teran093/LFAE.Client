@@ -38,7 +38,7 @@ export class ChurchesPage {
   protected readonly headerImage: PageHeaderImage = {
     src: '/images/churches/header-map.webp',
     // TODO: i18n
-    alt: 'Map of Europe with Portugal, Spain and Germany highlighted and a dot on each church',
+    alt: 'Map of Europe with Portugal, Spain, Germany and Italy highlighted and a dot on each church',
     // The map sits in the image's right half: keep Iberia and Germany in view on narrow screens
     position: '72% center',
   };

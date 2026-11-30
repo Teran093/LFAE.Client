@@ -77,13 +77,13 @@ Render mode goes in `app.routes.server.ts` (the `new-page` skill does it).
 | Home              | `/`                          | Server    | `HomeTemplate`, `pages/home.yaml`                                                                 | Done (reference) | Built by Isaac and Claude. Don't rebuild it; follow it. See [Home](#home-the-reference-page)                                                                                                                                                                                           |
 | About             | `/about`                     | Prerender | `ContentPageTemplate`, `pages/about.yaml`, `docs/audit/pages/about-us`                            | Done             | Welcome, mission, vision, values, statement of faith link, get connected, channels: the old site's English text word for word. His new "Our network" section is left out (ministry copy he wrote, not on the old site): ask Isaac. _Write to us_ is an email link until Contact exists |
 | Beliefs           | `/about/beliefs`             | Prerender | `ContentPageTemplate`, `pages/beliefs.yaml`, `docs/audit/pages/about-us`                          | Done             | The ten-point statement of faith, word for word from the old site, bold words included. Not in the menus yet (last step)                                                                                                                                                               |
-| Churches + detail | `/churches`, `/churches/:id` | Server    | `ChurchesTemplate`, `ChurchDetailTemplate`, `content/churches/*` (9 churches)                     | Done             | `ChurchService` with his 9 churches. Country filter, overview map, street maps, directions, what to expect, the church's events and other churches. Unknown ids answer 404                                                                                                             |
+| Churches + detail | `/churches`, `/churches/:id` | Server    | `ChurchesTemplate`, `ChurchDetailTemplate`, `content/churches/*` (9 churches)                     | Done             | `ChurchService` with his 15 churches (6 without an address, see [Churches without an address](#churches-without-an-address)). Country filter, overview map, street maps, directions, what to expect, the church's events and other churches. Unknown ids answer 404                                                                                                             |
 | Events + detail   | `/events`, `/events/:id`     | Server    | `EventsTemplate`, `EventDetailTemplate`, `content/events/*`                                       | Done             | Built with `app-page-header`, `app-event-card` and `app-empty-state`. Unknown or past events answer 404. An event with a `churchId` links to its church                                                                                                                                |
 | CEAPE             | `/ceape`                     | Prerender | `ProgramDetailTemplate`, `programs/ceape.yaml`, `docs/audit/pages/ceape`                          | Done             | The old site's English text, same headings and order. COE is written CODE (colleague's decision). Contacts as published. No video and no old CEAPE photos yet: ask Isaac                                                                                                               |
 | Programs          | `/programs`                  | Prerender | the IVPT site (`institutovidaparatodos.org.br/en`)                                                | Done             | `ProgramService`: IVPT's English texts word for word, as a list that opens in place, with IVPT's logos. See [Programs (IVPT)](#programs-ivpt)                                                                                                                                          |
 | Resources         | `/resources`                 | Server    | `ResourcesTemplate`, `content/resources/*` (14 Drive folders)                                     | Done             | `ResourceService` with the 14 folders, titles as published (one corrected, see [Resources](#resources)). Grouped under four headings, no filter. Drive links open in a new tab. Before launch Isaac reviews the Drive sharing permissions                                              |
 | Offerings (Give)  | `/offerings`                 | Prerender | `GiveTemplate`, `pages/give.yaml`, `content/giving/*`                                             | Done             | Stripe, MB WAY and SEPA transfer as the colleague's project, with copy buttons, "Why make an offering?", who receives the offerings and the FAQ. Named **Offerings**, see [Offerings, not Give](#offerings-not-give)                                                                   |
-| Contact           | `/contact`                   | Prerender | `ContactTemplate`, `pages/contact.yaml`, `worker/contact.ts`                                      | Done             | Form (Signal Forms, Turnstile) + `/forms/contact` endpoint in the Worker, see [Contact form](#contact-form). Not in the menus yet (last step)                                                                                                                                          |
+| Contact us        | `/contact-us`                | Prerender | `ContactTemplate`, `pages/contact.yaml`, `worker/contact.ts`                                      | Done             | Form (Signal Forms, Turnstile) + `/forms/contact` endpoint in the Worker, see [Contact form](#contact-form). Renamed _Contact us_, see [Contact us](#contact-us)                                                                                                                                          |
 | Privacy, Terms    | `/privacy`, `/terms`         | Prerender | `pages/privacy.yaml`, `pages/terms.yaml`, `docs/audit/pages/privacy-policy`, `…/terms-of-service` | Done             | The old site's English text word for word (`app-legal-layout`, "On this page" list). Privacy sections 8 and 13 adapted, see [Legal pages](#legal-pages)                                                                                                                                |
 | 404               | `**` (last route)            | Server    | `NotFoundTemplate`                                                                                | Done             | `main`'s page rebuilt with `app-page-header`, a home button and links to the main sections. Still answers HTTP 404; also shown for unknown events and churches                                                                                                                         |
 | Photo gallery     | `/photo-gallery`             | Prerender | the old site's `/photo-gallery/` and the ministry's Drive                                         | Done             | `PhotoAlbumService`: one card per Drive conference folder, titled with the folder's name and shown with the old site's banner. Cards open the folder in a new tab. See [Photo gallery](#photo-gallery). In the navbar as _Gallery_                                                     |
@@ -267,8 +267,9 @@ Built by Isaac and Claude from Isaac's navbar and the Astro header, mobile menu 
   _Give_ (from `sm`) and a _Menu_ button with a visible label.
 - **Mobile menu**: a native modal `<dialog>` (focus stays inside, Esc closes, focus returns to
   _Menu_). Full screen on phones, a side sheet on tablets.
-- **Footer**: the ministry line (_Churches and a Christian community in Portugal, Spain and
-  Germany, proclaiming the gospel of the kingdom._, confirmed by Isaac), the email, the three
+- **Footer**: the ministry line (_Churches and a Christian community across Europe proclaiming
+  the gospel of the kingdom._, changed by the colleague on 30 Nov 2026, see
+  [Contact us](#contact-us)), the email, the three
   channels, link columns, the legal line and the partners, on the darker `primary-active` navy.
 - The Astro "Visit us on a Sunday" band is **left out on purpose**.
 - **Languages**: the six languages are listed, but choosing one changes nothing until there is an
@@ -416,6 +417,30 @@ Decided by the colleague (29 Nov 2026), replacing "out of scope":
 - The old _Conduzidos_ banner is **Captains & Troops 2024**. European Conference 2024 has no
   banner, so its card shows the crown on navy.
 
+### Contact us
+
+Decided by the colleague (30 Nov 2026):
+
+- The Contact page is **Contact us** at **`/contact-us`** (heading, title, menus and footer). The
+  old `/contact` answers 404: no redirects (see [Isaac's answers](#isaacs-answers)).
+- Its intro: _If you are interested in getting to know us better, send us a message and we will
+  contact you._ The ACIP line (_Life for All Europe is the public name of ACIP…_) is removed.
+- Footer: the ministry line is now _Churches and a Christian community across Europe proclaiming
+  the gospel of the kingdom._ (Isaac had confirmed the old one, so **Isaac should confirm it**).
+  _Offerings_ (always in the navbar) and _A ministry of ACIP_ are removed from the footer.
+
+### Churches without an address
+
+Added by the colleague (30 Nov 2026): **Gijón, Solares, Castro Urdiales** (Spain) and **Modena,
+Milan, Rome** (Italy), all on Sunday at 10:00.
+
+- They have **no address and no street map**: instead of _Directions_, the list and the detail
+  page show _Contact us for the address_, a link to `/contact-us?church=<id>`. The form opens with
+  that church chosen in _Nearest church_.
+- Their coordinates are the city centres, only to place the dot on the overview map.
+- The maps follow the colleague's files (`make_map.py`, `churches-europe-map.webp`): the header
+  image is his, and `overview-map.svg` was redrawn with Italy highlighted (see `churches-map.ts`).
+
 ### Isaac's answers
 
 - The menu label stays **Programs** (not "Tools", even though the Astro owner renamed it).
@@ -485,7 +510,6 @@ here; a person checks the list before launch.
 
 - [ ] Menus: _Explore_, _The ministry_, _In partnership with_, _Follow us_ (aria),
       _Skip to content_, _Menu_, _Close_, _Language_.
-- [ ] Footer: _A ministry of ACIP_ (from the Astro legal line).
 - [ ] Home, Offerings: _Questions about offerings? Write to staff@lifeforall-europe.org_.
 - [ ] Page header: _Breadcrumb_ (aria), _Home_ (first crumb).
 - [ ] Events: _Conferences, gatherings and other activities._ (intro, from the Spanish), _There
@@ -529,7 +553,9 @@ here; a person checks the list before launch.
       project), _Copy number_, _Copy IBAN_, _Copied_, _Couldn't copy: select the text instead._
 - [ ] Contact: the form labels, the error messages and summary, _Send a message_, _Sending…_, the
       success and failure messages, _Leave this field empty_ (hidden), _General email_, _Follow
-      us_, the side text and the ACIP line (translated from the colleague's project).
+      us_ and the side text (translated from the colleague's project).
+- [ ] Contact us: _Contact us_ (heading and links), _Contact us for the address_ (churches),
+      the new intro and the new footer line (the colleague's wording, 30 Nov 2026).
 - [ ] Contact (colleague): verify lifeforall-europe.org in Resend, then send one real test message
       on the deployed site.
 - [ ] Privacy (Isaac, legal review): sections 8 and 13 ([Legal pages](#legal-pages)). Also: the

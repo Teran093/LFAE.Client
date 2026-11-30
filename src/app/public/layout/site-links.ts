@@ -33,7 +33,7 @@ const PROGRAMS: SiteLink[] = [
 const MINISTRY: SiteLink[] = [
   { label: 'About us', link: '/about' },
   { label: 'Statement of faith', link: '/about/beliefs' },
-  { label: 'Contact', link: '/contact' },
+  { label: 'Contact us', link: '/contact-us' },
   { label: 'Resources', link: '/resources' },
 ];
 
@@ -59,7 +59,6 @@ export const FOOTER_COLUMNS: { heading: string; links: SiteLink[] }[] = [
       { label: 'Events', link: '/events' },
       { label: 'Resources', link: '/resources' },
       { label: 'Gallery', link: '/photo-gallery' },
-      { label: 'Offerings', link: '/offerings' },
     ],
   },
   { heading: 'Programs', links: PROGRAMS },
@@ -68,7 +67,7 @@ export const FOOTER_COLUMNS: { heading: string; links: SiteLink[] }[] = [
     links: [
       { label: 'About us', link: '/about' },
       { label: 'Statement of faith', link: '/about/beliefs' },
-      { label: 'Contact', link: '/contact' },
+      { label: 'Contact us', link: '/contact-us' },
       { label: 'Privacy policy', link: '/privacy' },
       { label: 'Terms of service', link: '/terms' },
     ],
