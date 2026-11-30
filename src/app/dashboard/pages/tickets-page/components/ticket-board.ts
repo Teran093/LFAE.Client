@@ -1,4 +1,5 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
+import { TicketI18nService } from '../../../../core/services/ticket-i18n.service';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import {
   Ticket,
@@ -20,7 +21,7 @@ import { TicketBadge } from './ticket-badge';
             [id]="'col-' + $index"
             class="mb-3 flex items-center justify-between px-1 text-lg font-display font-bold"
           >
-            {{ column.status }}
+            {{ t().statuses[column.status] }}
             <span class="tk-muted text-base font-sans font-medium">{{
               column.tickets.length
             }}</span>
@@ -45,12 +46,9 @@ import { TicketBadge } from './ticket-badge';
                     <app-ticket-badge kind="priority" [value]="ticket.priority" />
                   </span>
                   <span class="tk-muted mt-2 flex justify-between gap-2 text-sm">
-                    <span>{{ ticket.assignee || 'Unassigned' }}</span>
+                    <span>{{ ticket.assignee || t().unassigned }}</span>
                     @if (ticket.comments.length) {
-                      <span
-                        >{{ ticket.comments.length }}
-                        {{ ticket.comments.length === 1 ? 'comment' : 'comments' }}</span
-                      >
+                      <span>{{ t().commentCount(ticket.comments.length) }}</span>
                     }
                   </span>
                 </button>
@@ -59,19 +57,19 @@ import { TicketBadge } from './ticket-badge';
               <li
                 class="tk-muted rounded-xl border border-dashed border-(--tk-border) p-4 text-center text-sm"
               >
-                No tickets
+                {{ t().noTickets }}
               </li>
             }
           </ul>
         </section>
       }
     </div>
-    <p class="tk-muted mt-3 text-sm">
-      Drag a card to another column to change its status, or open it to edit every field.
-    </p>
+    <p class="tk-muted mt-3 text-sm">{{ t().boardHint }}</p>
   `,
 })
 export class TicketBoard {
+  protected readonly t = inject(TicketI18nService).t;
+
   public tickets = input.required<Ticket[]>();
 
   public opened = output<Ticket>();

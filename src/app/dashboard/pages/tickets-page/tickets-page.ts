@@ -7,6 +7,8 @@ import {
   TicketStatus,
 } from '../../../core/models/ticket';
 import { TicketService } from '../../../core/services/ticket.service';
+import { TicketI18nService } from '../../../core/services/ticket-i18n.service';
+import { TICKET_LANG_NAMES, TICKET_LANGS } from './ticket-strings';
 import { TicketBoard } from './components/ticket-board';
 import { TicketList } from './components/ticket-list';
 import { TicketDialog } from './components/ticket-dialog';
@@ -40,6 +42,8 @@ function writePref(key: string, value: string): void {
   templateUrl: './tickets-page.html',
   host: {
     class: 'tk block h-full overflow-y-auto',
+    // Screen readers pronounce the interface in the chosen language
+    '[attr.lang]': 'i18n.lang()',
     '[class.tk-dark]': "theme() === 'dark'",
     '[class.tk-light]': "theme() === 'light'",
     '(document:keydown)': 'onKey($event)',
@@ -48,6 +52,10 @@ function writePref(key: string, value: string): void {
 export class TicketsPage {
   private readonly service = inject(TicketService);
 
+  protected readonly i18n = inject(TicketI18nService);
+  protected readonly t = this.i18n.t;
+  protected readonly langs = TICKET_LANGS;
+  protected readonly langNames = TICKET_LANG_NAMES;
   protected readonly types = TICKET_TYPES;
   protected readonly priorities = TICKET_PRIORITIES;
   protected readonly statuses = TICKET_STATUSES;
@@ -128,6 +136,7 @@ export class TicketsPage {
     const destroyRef = inject(DestroyRef);
     // Browser only: the dashboard renders on the client, but storage and timers stay guarded
     afterNextRender(() => {
+      this.i18n.restore();
       this.me.set(readPref('tickets.me'));
       this.view.set(readPref('tickets.view') === 'list' ? 'list' : 'board');
       const theme = readPref('tickets.theme');
@@ -201,18 +210,19 @@ export class TicketsPage {
   }
 
   protected exportCsv(): void {
+    const s = this.t();
     const header = [
-      'Number',
-      'Title',
-      'Description',
-      'Type',
-      'Priority',
-      'Status',
-      'Assignee',
-      'Reporter',
-      'Created',
-      'Updated',
-      'Comments',
+      s.csv.number,
+      s.csv.title,
+      s.description,
+      s.type,
+      s.priority,
+      s.status,
+      s.assignee,
+      s.reporter,
+      s.csv.created,
+      s.updated,
+      s.csv.comments,
     ];
     const cell = (value: string | number): string => `"${String(value).replace(/"/g, '""')}"`;
     const rows = this.tickets().map((t) =>
@@ -220,9 +230,9 @@ export class TicketsPage {
         t.number,
         t.title,
         t.description,
-        t.type,
-        t.priority,
-        t.status,
+        s.types[t.type],
+        s.priorities[t.priority],
+        s.statuses[t.status],
         t.assignee,
         t.reporter,
         t.createdAt,

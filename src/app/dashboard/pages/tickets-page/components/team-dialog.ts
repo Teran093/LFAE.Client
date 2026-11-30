@@ -8,6 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TicketService } from '../../../../core/services/ticket.service';
+import { TicketI18nService } from '../../../../core/services/ticket-i18n.service';
 import { TICKET_LIMITS } from '../../../../shared/utils/tickets';
 
 interface Row {
@@ -30,18 +31,17 @@ interface Row {
         <header
           class="flex items-center justify-between gap-3 border-b border-(--tk-border) px-5 py-3"
         >
-          <h2 id="team-dialog-title" class="font-display text-xl font-bold">Team members</h2>
-          <button type="button" class="tk-btn" (click)="close()">Close</button>
+          <h2 id="team-dialog-title" class="font-display text-xl font-bold">{{ t().teamTitle }}</h2>
+          <button type="button" class="tk-btn" (click)="close()">{{ t().close }}</button>
         </header>
         <div class="grow px-5 py-4">
-          <p class="tk-muted mb-4">
-            Renaming someone also updates their tickets and comments. Removing someone keeps their
-            name on old tickets.
-          </p>
+          <p class="tk-muted mb-4">{{ t().teamHelp }}</p>
           <ul class="flex list-none flex-col gap-2 p-0">
             @for (row of rows(); track $index) {
               <li class="flex gap-2">
-                <label class="sr-only" [for]="'tk-member-' + $index">Name {{ $index + 1 }}</label>
+                <label class="sr-only" [for]="'tk-member-' + $index">{{
+                  t().memberName($index + 1)
+                }}</label>
                 <input
                   [id]="'tk-member-' + $index"
                   class="tk-field"
@@ -50,23 +50,23 @@ interface Row {
                   (input)="rename($index, $event)"
                 />
                 <button type="button" class="tk-btn" (click)="remove($index)">
-                  Remove<span class="sr-only"> {{ row.name }}</span>
+                  {{ t().remove }}<span class="sr-only"> {{ row.name }}</span>
                 </button>
               </li>
             }
           </ul>
-          <button type="button" class="tk-btn mt-3" (click)="add()">Add a member</button>
+          <button type="button" class="tk-btn mt-3" (click)="add()">{{ t().addMember }}</button>
         </div>
         <footer class="flex flex-wrap gap-2 border-t border-(--tk-border) px-5 py-3">
-          @if (error()) {
+          @if (error() === 'save') {
             <p role="alert" class="w-full rounded-md bg-danger-soft p-2 text-danger">
-              {{ error() }}
+              {{ t().errorSave }}
             </p>
           }
           <button type="submit" class="tk-btn tk-btn-primary" [disabled]="saving()">
-            Save team
+            {{ t().saveTeam }}
           </button>
-          <button type="button" class="tk-btn" (click)="close()">Cancel</button>
+          <button type="button" class="tk-btn" (click)="close()">{{ t().cancel }}</button>
         </footer>
       </form>
     </dialog>
@@ -78,6 +78,7 @@ export class TeamDialog {
 
   public closed = output<void>();
 
+  protected readonly t = inject(TicketI18nService).t;
   protected readonly maxName = TICKET_LIMITS.name;
   protected readonly saving = this.service.saving;
   protected readonly error = this.service.error;

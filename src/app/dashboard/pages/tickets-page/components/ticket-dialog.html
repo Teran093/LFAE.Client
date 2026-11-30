@@ -9,18 +9,18 @@
       class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-(--tk-border) bg-(--tk-panel) px-5 py-3"
     >
       <h2 id="ticket-dialog-title" class="font-display text-xl font-bold">
-        @if (ticket(); as t) {
-          Ticket #{{ t.number }}
+        @if (ticket(); as t2) {
+          {{ t().ticketNumber(t2.number) }}
         } @else {
-          New ticket
+          {{ t().newTicket }}
         }
       </h2>
-      <button type="button" class="tk-btn" (click)="close()">Close</button>
+      <button type="button" class="tk-btn" (click)="close()">{{ t().close }}</button>
     </header>
 
     <div class="flex grow flex-col gap-4 px-5 py-4">
       <div>
-        <label class="tk-label" for="tk-title">Title (required)</label>
+        <label class="tk-label" for="tk-title">{{ t().titleRequired }}</label>
         <input
           id="tk-title"
           class="tk-field"
@@ -35,13 +35,13 @@
             id="tk-title-error"
             class="mt-1 rounded-md bg-danger-soft px-2 py-1 font-medium text-danger"
           >
-            Write a short title.
+            {{ t().titleMissing }}
           </p>
         }
       </div>
 
       <div>
-        <label class="tk-label" for="tk-description">Description</label>
+        <label class="tk-label" for="tk-description">{{ t().description }}</label>
         <textarea
           id="tk-description"
           class="tk-field min-h-32"
@@ -53,28 +53,32 @@
 
       <div class="grid gap-4 sm:grid-cols-3">
         <div>
-          <label class="tk-label" for="tk-type">Type</label>
+          <label class="tk-label" for="tk-type">{{ t().type }}</label>
           <select id="tk-type" class="tk-field" (change)="pick('type', $event)">
             @for (option of types; track option) {
-              <option [value]="option" [selected]="option === draft().type">{{ option }}</option>
-            }
-          </select>
-        </div>
-        <div>
-          <label class="tk-label" for="tk-priority">Priority</label>
-          <select id="tk-priority" class="tk-field" (change)="pick('priority', $event)">
-            @for (option of priorities; track option) {
-              <option [value]="option" [selected]="option === draft().priority">
-                {{ option }}
+              <option [value]="option" [selected]="option === draft().type">
+                {{ t().types[option] }}
               </option>
             }
           </select>
         </div>
         <div>
-          <label class="tk-label" for="tk-status">Status</label>
+          <label class="tk-label" for="tk-priority">{{ t().priority }}</label>
+          <select id="tk-priority" class="tk-field" (change)="pick('priority', $event)">
+            @for (option of priorities; track option) {
+              <option [value]="option" [selected]="option === draft().priority">
+                {{ t().priorities[option] }}
+              </option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="tk-label" for="tk-status">{{ t().status }}</label>
           <select id="tk-status" class="tk-field" (change)="pick('status', $event)">
             @for (option of statuses; track option) {
-              <option [value]="option" [selected]="option === draft().status">{{ option }}</option>
+              <option [value]="option" [selected]="option === draft().status">
+                {{ t().statuses[option] }}
+              </option>
             }
           </select>
         </div>
@@ -82,18 +86,18 @@
 
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label class="tk-label" for="tk-assignee">Assignee</label>
+          <label class="tk-label" for="tk-assignee">{{ t().assignee }}</label>
           <select id="tk-assignee" class="tk-field" (change)="pick('assignee', $event)">
-            <option value="" [selected]="!draft().assignee">Unassigned</option>
+            <option value="" [selected]="!draft().assignee">{{ t().unassigned }}</option>
             @for (name of people(); track name) {
               <option [value]="name" [selected]="name === draft().assignee">{{ name }}</option>
             }
           </select>
         </div>
         <div>
-          <label class="tk-label" for="tk-reporter">Reporter</label>
+          <label class="tk-label" for="tk-reporter">{{ t().reporter }}</label>
           <select id="tk-reporter" class="tk-field" (change)="pick('reporter', $event)">
-            <option value="" [selected]="!draft().reporter">Not set</option>
+            <option value="" [selected]="!draft().reporter">{{ t().notSet }}</option>
             @for (name of people(); track name) {
               <option [value]="name" [selected]="name === draft().reporter">{{ name }}</option>
             }
@@ -101,30 +105,29 @@
         </div>
       </div>
 
-      @if (live(); as t) {
+      @if (live(); as current) {
         <p class="tk-muted text-sm">
-          Created {{ t.createdAt | date: "d MMM y, HH:mm" }} · Updated
-          {{ t.updatedAt | date: "d MMM y, HH:mm" }}
+          {{ t().createdUpdated(i18n.date(current.createdAt), i18n.date(current.updatedAt)) }}
         </p>
 
         <section aria-labelledby="tk-comments-title" class="border-t border-(--tk-border) pt-4">
           <h3 id="tk-comments-title" class="mb-3 font-display text-lg font-bold">
-            Comments ({{ t.comments.length }})
+            {{ t().comments(current.comments.length) }}
           </h3>
           <ul class="flex list-none flex-col gap-3 p-0">
-            @for (c of t.comments; track c.id) {
+            @for (c of current.comments; track c.id) {
               <li class="rounded-lg bg-(--tk-col) p-3">
                 <p class="text-sm">
-                  <strong>{{ c.author || "Someone" }}</strong>
-                  <span class="tk-muted"> · {{ c.createdAt | date: "d MMM y, HH:mm" }}</span>
+                  <strong>{{ c.author || t().someone }}</strong>
+                  <span class="tk-muted"> · {{ i18n.date(c.createdAt) }}</span>
                 </p>
                 <p class="mt-1 whitespace-pre-line">{{ c.text }}</p>
               </li>
             } @empty {
-              <li class="tk-muted">No comments yet.</li>
+              <li class="tk-muted">{{ t().noComments }}</li>
             }
           </ul>
-          <label class="tk-label mt-4" for="tk-comment">Add a comment</label>
+          <label class="tk-label mt-4" for="tk-comment">{{ t().addCommentLabel }}</label>
           <textarea
             id="tk-comment"
             class="tk-field min-h-20"
@@ -133,7 +136,7 @@
             (input)="comment.set(typed($event))"
           ></textarea>
           @if (!me()) {
-            <p class="tk-muted mt-1 text-sm">Choose your name at the top of the page to comment.</p>
+            <p class="tk-muted mt-1 text-sm">{{ t().nameToComment }}</p>
           }
           <button
             type="button"
@@ -141,7 +144,7 @@
             [disabled]="!me() || !comment().trim() || saving()"
             (click)="addComment()"
           >
-            Add comment
+            {{ t().addComment }}
           </button>
         </section>
       }
@@ -150,23 +153,27 @@
     <footer
       class="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-(--tk-border) bg-(--tk-panel) px-5 py-3"
     >
-      @if (error()) {
-        <p role="alert" class="w-full rounded-md bg-danger-soft p-2 text-danger">{{ error() }}</p>
+      @if (error() === "save") {
+        <p role="alert" class="w-full rounded-md bg-danger-soft p-2 text-danger">
+          {{ t().errorSave }}
+        </p>
       }
       <button type="submit" class="tk-btn tk-btn-primary" [disabled]="saving()">
-        {{ ticket() ? "Save changes" : "Create ticket" }}
+        {{ ticket() ? t().saveChanges : t().createTicket }}
       </button>
-      <button type="button" class="tk-btn" (click)="close()">Cancel</button>
+      <button type="button" class="tk-btn" (click)="close()">{{ t().cancel }}</button>
       @if (ticket()) {
         <span class="grow"></span>
         @if (confirmDelete()) {
           <button type="button" class="tk-btn tk-btn-danger" (click)="remove()">
-            Yes, delete it
+            {{ t().confirmDelete }}
           </button>
-          <button type="button" class="tk-btn" (click)="confirmDelete.set(false)">Keep it</button>
+          <button type="button" class="tk-btn" (click)="confirmDelete.set(false)">
+            {{ t().keepIt }}
+          </button>
         } @else {
           <button type="button" class="tk-btn tk-btn-danger" (click)="confirmDelete.set(true)">
-            Delete
+            {{ t().delete }}
           </button>
         }
       }

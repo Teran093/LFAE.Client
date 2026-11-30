@@ -22,8 +22,8 @@ export class TicketService {
 
   /** The latest board, or null before the first load. */
   public readonly board = signal<TicketBoard | null>(null);
-  /** Message of the last failed load or save, shown on the page. */
-  public readonly error = signal<string | null>(null);
+  /** What last failed, shown on the page in the current language. */
+  public readonly error = signal<'load' | 'save' | null>(null);
   public readonly saving = signal(false);
   /**
    * Dev only: `ng serve` doesn't run the Worker, so the board is kept in this browser instead.
@@ -50,7 +50,7 @@ export class TicketService {
         this.startLocalMode();
         return;
       }
-      this.error.set('Could not load the tickets. Check your connection and try again.');
+      this.error.set('load');
     }
   }
 
@@ -67,8 +67,7 @@ export class TicketService {
       return true;
     } catch (err) {
       this.handled(err);
-      const detail = err instanceof AppError && err.code === 'VALIDATION_ERROR' ? err.message : '';
-      this.error.set(detail || 'Your change was not saved. Please try again.');
+      this.error.set('save');
       return false;
     } finally {
       this.saving.set(false);
@@ -103,7 +102,7 @@ export class TicketService {
     }
     const result = applyTicketOp(current, op, new Date().toISOString(), () => crypto.randomUUID());
     if ('error' in result) {
-      this.error.set(result.error);
+      this.error.set('save');
       return false;
     }
     this.board.set(result.board);

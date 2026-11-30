@@ -1,20 +1,30 @@
 <div class="mx-auto flex w-full max-w-[90rem] flex-col gap-5 px-4 py-6 sm:px-6">
   <header class="flex flex-wrap items-end justify-between gap-4">
     <div>
-      <h1 class="font-display text-3xl font-bold">Tickets</h1>
-      <p class="tk-muted mt-1">Feature requests, bugs and fixes for the team, in one place.</p>
+      <h1 class="font-display text-3xl font-bold">{{ t().title }}</h1>
+      <p class="tk-muted mt-1">{{ t().intro }}</p>
     </div>
     <div class="flex flex-wrap items-end gap-2">
       <div>
-        <label class="tk-label" for="tk-me">You are</label>
+        <label class="tk-label" for="tk-me">{{ t().youAre }}</label>
         <select id="tk-me" class="tk-field" (change)="setMe(value($event))">
-          <option value="" [selected]="!me()">Choose your name</option>
+          <option value="" [selected]="!me()">{{ t().chooseName }}</option>
           @for (name of team(); track name) {
             <option [value]="name" [selected]="name === me()">{{ name }}</option>
           }
         </select>
       </div>
-      <button type="button" class="tk-btn" (click)="teamOpen.set(true)">Team</button>
+      <div>
+        <label class="tk-label" for="tk-lang">{{ t().language }}</label>
+        <select id="tk-lang" class="tk-field" (change)="i18n.setLang(value($event))">
+          @for (code of langs; track code) {
+            <option [value]="code" [attr.lang]="code" [selected]="code === i18n.lang()">
+              {{ langNames[code] }}
+            </option>
+          }
+        </select>
+      </div>
+      <button type="button" class="tk-btn" (click)="teamOpen.set(true)">{{ t().team }}</button>
       <button
         type="button"
         class="tk-btn tk-btn-primary"
@@ -22,103 +32,106 @@
         aria-keyshortcuts="N"
         (click)="editing.set(null)"
       >
-        New ticket <kbd class="rounded border border-current px-1 text-xs opacity-80">N</kbd>
+        {{ t().newTicket }}
+        <kbd class="rounded border border-current px-1 text-xs opacity-80">N</kbd>
       </button>
     </div>
   </header>
 
   @if (localMode()) {
-    <p class="rounded-lg border border-(--tk-border) bg-(--tk-col) p-3">
-      Development mode: the Worker isn't running, so tickets are saved in this browser only.
-    </p>
+    <p class="rounded-lg border border-(--tk-border) bg-(--tk-col) p-3">{{ t().devMode }}</p>
   }
   @if (error() && editing() === undefined && !teamOpen()) {
     <div
       role="alert"
       class="flex flex-wrap items-center gap-3 rounded-lg bg-danger-soft p-3 text-danger"
     >
-      <p>{{ error() }}</p>
+      <p>{{ error() === "load" ? t().errorLoad : t().errorSave }}</p>
       @if (!board()) {
-        <button type="button" class="tk-btn" (click)="retry()">Try again</button>
+        <button type="button" class="tk-btn" (click)="retry()">{{ t().retry }}</button>
       }
     </div>
   }
 
   @if (board()) {
-    <section aria-label="Summary" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <section [attr.aria-label]="t().summary" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <p class="tk-panel border-l-4 border-l-danger p-4">
         <span class="block font-display text-3xl font-bold">{{ summary().bugs }}</span>
-        Open bugs
+        {{ t().openBugs }}
       </p>
       <p class="tk-panel border-l-4 border-l-secondary p-4">
         <span class="block font-display text-3xl font-bold">{{ summary().features }}</span>
-        Open features
+        {{ t().openFeatures }}
       </p>
       <p class="tk-panel border-l-4 border-l-tertiary p-4">
         <span class="block font-display text-3xl font-bold">{{ summary().urgent }}</span>
-        Urgent items
+        {{ t().urgent }}
       </p>
       <p class="tk-panel border-l-4 border-l-success p-4">
         <span class="block font-display text-3xl font-bold">{{ summary().doneThisWeek }}</span>
-        Done this week
+        {{ t().doneThisWeek }}
       </p>
     </section>
 
-    <section aria-label="Filters" class="tk-panel flex flex-col gap-3 p-4">
+    <section [attr.aria-label]="t().filters" class="tk-panel flex flex-col gap-3 p-4">
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_repeat(4,1fr)]">
         <div>
-          <label class="tk-label" for="tk-search">Search</label>
+          <label class="tk-label" for="tk-search">{{ t().search }}</label>
           <input
             id="tk-search"
             type="search"
             class="tk-field"
-            placeholder="Title or description…"
+            [placeholder]="t().searchPlaceholder"
             [value]="search()"
             (input)="search.set(value($event))"
           />
         </div>
         <div>
-          <label class="tk-label" for="tk-f-type">Type</label>
+          <label class="tk-label" for="tk-f-type">{{ t().type }}</label>
           <select id="tk-f-type" class="tk-field" (change)="typeFilter.set(value($event))">
-            <option value="" [selected]="!typeFilter()">All types</option>
+            <option value="" [selected]="!typeFilter()">{{ t().allTypes }}</option>
             @for (option of types; track option) {
-              <option [value]="option" [selected]="option === typeFilter()">{{ option }}</option>
-            }
-          </select>
-        </div>
-        <div>
-          <label class="tk-label" for="tk-f-priority">Priority</label>
-          <select id="tk-f-priority" class="tk-field" (change)="priorityFilter.set(value($event))">
-            <option value="" [selected]="!priorityFilter()">All priorities</option>
-            @for (option of priorities; track option) {
-              <option [value]="option" [selected]="option === priorityFilter()">
-                {{ option }}
+              <option [value]="option" [selected]="option === typeFilter()">
+                {{ t().types[option] }}
               </option>
             }
           </select>
         </div>
         <div>
-          <label class="tk-label" for="tk-f-assignee">Assignee</label>
+          <label class="tk-label" for="tk-f-priority">{{ t().priority }}</label>
+          <select id="tk-f-priority" class="tk-field" (change)="priorityFilter.set(value($event))">
+            <option value="" [selected]="!priorityFilter()">{{ t().allPriorities }}</option>
+            @for (option of priorities; track option) {
+              <option [value]="option" [selected]="option === priorityFilter()">
+                {{ t().priorities[option] }}
+              </option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="tk-label" for="tk-f-assignee">{{ t().assignee }}</label>
           <select id="tk-f-assignee" class="tk-field" (change)="assigneeFilter.set(value($event))">
-            <option value="" [selected]="!assigneeFilter()">Everyone</option>
-            <option value="-" [selected]="assigneeFilter() === '-'">Unassigned</option>
+            <option value="" [selected]="!assigneeFilter()">{{ t().everyone }}</option>
+            <option value="-" [selected]="assigneeFilter() === '-'">{{ t().unassigned }}</option>
             @for (name of assignees(); track name) {
               <option [value]="name" [selected]="name === assigneeFilter()">{{ name }}</option>
             }
           </select>
         </div>
         <div>
-          <label class="tk-label" for="tk-f-status">Status</label>
+          <label class="tk-label" for="tk-f-status">{{ t().status }}</label>
           <select id="tk-f-status" class="tk-field" (change)="statusFilter.set(value($event))">
-            <option value="" [selected]="!statusFilter()">All statuses</option>
+            <option value="" [selected]="!statusFilter()">{{ t().allStatuses }}</option>
             @for (option of statuses; track option) {
-              <option [value]="option" [selected]="option === statusFilter()">{{ option }}</option>
+              <option [value]="option" [selected]="option === statusFilter()">
+                {{ t().statuses[option] }}
+              </option>
             }
           </select>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="View" class="flex">
+        <div role="group" [attr.aria-label]="t().view" class="flex">
           <button
             type="button"
             class="tk-btn rounded-r-none"
@@ -126,7 +139,7 @@
             [attr.aria-pressed]="view() === 'board'"
             (click)="setView('board')"
           >
-            Board
+            {{ t().board }}
           </button>
           <button
             type="button"
@@ -135,34 +148,36 @@
             [attr.aria-pressed]="view() === 'list'"
             (click)="setView('list')"
           >
-            List
+            {{ t().list }}
           </button>
         </div>
         <p class="tk-muted px-2" aria-live="polite">
-          Showing {{ filtered().length }} of {{ tickets().length }}
+          {{ t().showing(filtered().length, tickets().length) }}
         </p>
         @if (hasFilters()) {
-          <button type="button" class="tk-btn" (click)="clearFilters()">Clear filters</button>
+          <button type="button" class="tk-btn" (click)="clearFilters()">
+            {{ t().clearFilters }}
+          </button>
         }
         <span class="grow"></span>
-        <label class="sr-only" for="tk-theme">Theme</label>
+        <label class="sr-only" for="tk-theme">{{ t().theme }}</label>
         <select id="tk-theme" class="tk-field w-auto" (change)="setTheme(value($event))">
-          <option value="system" [selected]="theme() === 'system'">System theme</option>
-          <option value="light" [selected]="theme() === 'light'">Light theme</option>
-          <option value="dark" [selected]="theme() === 'dark'">Dark theme</option>
+          <option value="system" [selected]="theme() === 'system'">{{ t().themeSystem }}</option>
+          <option value="light" [selected]="theme() === 'light'">{{ t().themeLight }}</option>
+          <option value="dark" [selected]="theme() === 'dark'">{{ t().themeDark }}</option>
         </select>
-        <button type="button" class="tk-btn" (click)="exportCsv()">Export CSV</button>
+        <button type="button" class="tk-btn" (click)="exportCsv()">{{ t().exportCsv }}</button>
         @if (hasSamples()) {
           @if (confirmClear()) {
             <button type="button" class="tk-btn tk-btn-danger" (click)="clearSamples()">
-              Yes, remove sample tickets
+              {{ t().confirmClearSamples }}
             </button>
             <button type="button" class="tk-btn" (click)="confirmClear.set(false)">
-              Keep them
+              {{ t().keepThem }}
             </button>
           } @else {
             <button type="button" class="tk-btn" (click)="confirmClear.set(true)">
-              Clear sample tickets
+              {{ t().clearSamples }}
             </button>
           }
         }
@@ -178,10 +193,10 @@
     } @else if (filtered().length) {
       <app-ticket-list [tickets]="filtered()" (opened)="editing.set($event)" />
     } @else {
-      <p class="tk-panel p-6">No tickets match these filters.</p>
+      <p class="tk-panel p-6">{{ t().noMatch }}</p>
     }
   } @else if (!error()) {
-    <p class="tk-muted" aria-live="polite">Loading tickets…</p>
+    <p class="tk-muted" aria-live="polite">{{ t().loading }}</p>
   }
 </div>
 

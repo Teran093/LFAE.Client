@@ -1,27 +1,29 @@
-import { Component, computed, input, output } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { Ticket } from '../../../../core/models/ticket';
+import { TicketI18nService } from '../../../../core/services/ticket-i18n.service';
 import { TicketBadge } from './ticket-badge';
 
 /** Table of tickets, most recently updated first. */
 @Component({
-  imports: [TicketBadge, DatePipe],
+  imports: [TicketBadge],
   selector: 'app-ticket-list',
   template: `
     <div class="tk-panel overflow-x-auto">
       <table class="w-full min-w-[44rem] border-collapse text-left">
         <caption class="sr-only">
-          Tickets
+          {{
+            t().title
+          }}
         </caption>
         <thead>
           <tr class="border-b border-(--tk-border) text-sm">
             <th scope="col" class="p-3">#</th>
-            <th scope="col" class="p-3">Title</th>
-            <th scope="col" class="p-3">Type</th>
-            <th scope="col" class="p-3">Priority</th>
-            <th scope="col" class="p-3">Status</th>
-            <th scope="col" class="p-3">Assignee</th>
-            <th scope="col" class="p-3">Updated</th>
+            <th scope="col" class="p-3">{{ t().csv.title }}</th>
+            <th scope="col" class="p-3">{{ t().type }}</th>
+            <th scope="col" class="p-3">{{ t().priority }}</th>
+            <th scope="col" class="p-3">{{ t().status }}</th>
+            <th scope="col" class="p-3">{{ t().assignee }}</th>
+            <th scope="col" class="p-3">{{ t().updated }}</th>
           </tr>
         </thead>
         <tbody>
@@ -39,11 +41,9 @@ import { TicketBadge } from './ticket-badge';
               </td>
               <td class="p-3"><app-ticket-badge kind="type" [value]="ticket.type" /></td>
               <td class="p-3"><app-ticket-badge kind="priority" [value]="ticket.priority" /></td>
-              <td class="p-3 whitespace-nowrap">{{ ticket.status }}</td>
-              <td class="p-3">{{ ticket.assignee || 'Unassigned' }}</td>
-              <td class="tk-muted p-3 whitespace-nowrap">
-                {{ ticket.updatedAt | date: 'd MMM, HH:mm' }}
-              </td>
+              <td class="p-3 whitespace-nowrap">{{ t().statuses[ticket.status] }}</td>
+              <td class="p-3">{{ ticket.assignee || t().unassigned }}</td>
+              <td class="tk-muted p-3 whitespace-nowrap">{{ i18n.date(ticket.updatedAt) }}</td>
             </tr>
           }
         </tbody>
@@ -52,6 +52,9 @@ import { TicketBadge } from './ticket-badge';
   `,
 })
 export class TicketList {
+  protected readonly i18n = inject(TicketI18nService);
+  protected readonly t = this.i18n.t;
+
   public tickets = input.required<Ticket[]>();
 
   public opened = output<Ticket>();

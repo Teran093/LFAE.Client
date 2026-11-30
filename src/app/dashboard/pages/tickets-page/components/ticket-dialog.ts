@@ -10,7 +10,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import {
   Ticket,
   TICKET_PRIORITIES,
@@ -19,11 +18,11 @@ import {
   TicketDraft,
 } from '../../../../core/models/ticket';
 import { TicketService } from '../../../../core/services/ticket.service';
+import { TicketI18nService } from '../../../../core/services/ticket-i18n.service';
 import { TICKET_LIMITS } from '../../../../shared/utils/tickets';
 
 /** Side sheet to create a ticket, or to edit one and read and add its comments. */
 @Component({
-  imports: [DatePipe],
   selector: 'app-ticket-dialog',
   templateUrl: './ticket-dialog.html',
 })
@@ -38,6 +37,8 @@ export class TicketDialog {
 
   public closed = output<void>();
 
+  protected readonly i18n = inject(TicketI18nService);
+  protected readonly t = this.i18n.t;
   protected readonly types = TICKET_TYPES;
   protected readonly priorities = TICKET_PRIORITIES;
   protected readonly statuses = TICKET_STATUSES;
