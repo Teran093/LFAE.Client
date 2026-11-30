@@ -69,7 +69,8 @@
               "allowedHosts": [
                 "localhost",
                 "lfae-client.conferenciaseuropeias.workers.dev",
-                "migration-lfae-client.conferenciaseuropeias.workers.dev"
+                "migration-lfae-client.conferenciaseuropeias.workers.dev",
+                "tickets-lfae-client.conferenciaseuropeias.workers.dev"
               ]
             },
             "ssr": {

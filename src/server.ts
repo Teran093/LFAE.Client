@@ -1,6 +1,8 @@
 import { AngularAppEngine, createRequestHandler } from '@angular/ssr';
 import { CONTACT_ENDPOINT } from './app/shared/utils/contact';
+import { TICKETS_ENDPOINT } from './app/shared/utils/tickets';
 import { ContactEnv, handleContact } from './server/contact';
+import { handleTickets, TicketsEnv } from './server/tickets';
 
 const angularApp = new AngularAppEngine();
 
@@ -11,10 +13,14 @@ export const reqHandler = createRequestHandler(async (request) => {
 });
 
 export default {
-  // The contact form's endpoint runs before Angular; `env` holds its Worker secrets
-  async fetch(request: Request, env: ContactEnv): Promise<Response> {
-    if (new URL(request.url).pathname === CONTACT_ENDPOINT) {
+  // Worker endpoints run before Angular; `env` holds their secrets and bindings
+  async fetch(request: Request, env: ContactEnv & TicketsEnv): Promise<Response> {
+    const path = new URL(request.url).pathname;
+    if (path === CONTACT_ENDPOINT) {
       return handleContact(request, env);
+    }
+    if (path === TICKETS_ENDPOINT) {
+      return handleTickets(request, env);
     }
     return (await reqHandler(request)) ?? new Response('Not found', { status: 404 });
   },

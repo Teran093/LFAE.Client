@@ -17,6 +17,13 @@
       "persist": true
     }
   },
+  // Shared storage of the internal ticket tracker (/dashboard/tickets), see src/server/tickets.ts
+  "kv_namespaces": [
+    {
+      "binding": "TICKETS",
+      "id": "51ffdc91b34b488b9a1400968da91af6"
+    }
+  ],
   "assets": {
     "directory": "./dist/LFAE.Client/browser",
     "binding": "ASSETS"

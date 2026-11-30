@@ -1,0 +1,175 @@
+<dialog
+  #dialog
+  class="tk-sheet bg-(--tk-panel) text-(--tk-text)"
+  aria-labelledby="ticket-dialog-title"
+  (close)="closed.emit()"
+>
+  <form class="flex min-h-full flex-col" novalidate (submit)="save($event)">
+    <header
+      class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-(--tk-border) bg-(--tk-panel) px-5 py-3"
+    >
+      <h2 id="ticket-dialog-title" class="font-display text-xl font-bold">
+        @if (ticket(); as t) {
+          Ticket #{{ t.number }}
+        } @else {
+          New ticket
+        }
+      </h2>
+      <button type="button" class="tk-btn" (click)="close()">Close</button>
+    </header>
+
+    <div class="flex grow flex-col gap-4 px-5 py-4">
+      <div>
+        <label class="tk-label" for="tk-title">Title (required)</label>
+        <input
+          id="tk-title"
+          class="tk-field"
+          [value]="draft().title"
+          [maxLength]="limits.title"
+          [attr.aria-invalid]="titleMissing()"
+          [attr.aria-describedby]="titleMissing() ? 'tk-title-error' : null"
+          (input)="pick('title', $event)"
+        />
+        @if (titleMissing()) {
+          <p
+            id="tk-title-error"
+            class="mt-1 rounded-md bg-danger-soft px-2 py-1 font-medium text-danger"
+          >
+            Write a short title.
+          </p>
+        }
+      </div>
+
+      <div>
+        <label class="tk-label" for="tk-description">Description</label>
+        <textarea
+          id="tk-description"
+          class="tk-field min-h-32"
+          [value]="draft().description"
+          [maxLength]="limits.description"
+          (input)="pick('description', $event)"
+        ></textarea>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label class="tk-label" for="tk-type">Type</label>
+          <select id="tk-type" class="tk-field" (change)="pick('type', $event)">
+            @for (option of types; track option) {
+              <option [value]="option" [selected]="option === draft().type">{{ option }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="tk-label" for="tk-priority">Priority</label>
+          <select id="tk-priority" class="tk-field" (change)="pick('priority', $event)">
+            @for (option of priorities; track option) {
+              <option [value]="option" [selected]="option === draft().priority">
+                {{ option }}
+              </option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="tk-label" for="tk-status">Status</label>
+          <select id="tk-status" class="tk-field" (change)="pick('status', $event)">
+            @for (option of statuses; track option) {
+              <option [value]="option" [selected]="option === draft().status">{{ option }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="tk-label" for="tk-assignee">Assignee</label>
+          <select id="tk-assignee" class="tk-field" (change)="pick('assignee', $event)">
+            <option value="" [selected]="!draft().assignee">Unassigned</option>
+            @for (name of people(); track name) {
+              <option [value]="name" [selected]="name === draft().assignee">{{ name }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="tk-label" for="tk-reporter">Reporter</label>
+          <select id="tk-reporter" class="tk-field" (change)="pick('reporter', $event)">
+            <option value="" [selected]="!draft().reporter">Not set</option>
+            @for (name of people(); track name) {
+              <option [value]="name" [selected]="name === draft().reporter">{{ name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      @if (live(); as t) {
+        <p class="tk-muted text-sm">
+          Created {{ t.createdAt | date: "d MMM y, HH:mm" }} · Updated
+          {{ t.updatedAt | date: "d MMM y, HH:mm" }}
+        </p>
+
+        <section aria-labelledby="tk-comments-title" class="border-t border-(--tk-border) pt-4">
+          <h3 id="tk-comments-title" class="mb-3 font-display text-lg font-bold">
+            Comments ({{ t.comments.length }})
+          </h3>
+          <ul class="flex list-none flex-col gap-3 p-0">
+            @for (c of t.comments; track c.id) {
+              <li class="rounded-lg bg-(--tk-col) p-3">
+                <p class="text-sm">
+                  <strong>{{ c.author || "Someone" }}</strong>
+                  <span class="tk-muted"> · {{ c.createdAt | date: "d MMM y, HH:mm" }}</span>
+                </p>
+                <p class="mt-1 whitespace-pre-line">{{ c.text }}</p>
+              </li>
+            } @empty {
+              <li class="tk-muted">No comments yet.</li>
+            }
+          </ul>
+          <label class="tk-label mt-4" for="tk-comment">Add a comment</label>
+          <textarea
+            id="tk-comment"
+            class="tk-field min-h-20"
+            [value]="comment()"
+            [maxLength]="limits.comment"
+            (input)="comment.set(typed($event))"
+          ></textarea>
+          @if (!me()) {
+            <p class="tk-muted mt-1 text-sm">Choose your name at the top of the page to comment.</p>
+          }
+          <button
+            type="button"
+            class="tk-btn mt-2"
+            [disabled]="!me() || !comment().trim() || saving()"
+            (click)="addComment()"
+          >
+            Add comment
+          </button>
+        </section>
+      }
+    </div>
+
+    <footer
+      class="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-(--tk-border) bg-(--tk-panel) px-5 py-3"
+    >
+      @if (error()) {
+        <p role="alert" class="w-full rounded-md bg-danger-soft p-2 text-danger">{{ error() }}</p>
+      }
+      <button type="submit" class="tk-btn tk-btn-primary" [disabled]="saving()">
+        {{ ticket() ? "Save changes" : "Create ticket" }}
+      </button>
+      <button type="button" class="tk-btn" (click)="close()">Cancel</button>
+      @if (ticket()) {
+        <span class="grow"></span>
+        @if (confirmDelete()) {
+          <button type="button" class="tk-btn tk-btn-danger" (click)="remove()">
+            Yes, delete it
+          </button>
+          <button type="button" class="tk-btn" (click)="confirmDelete.set(false)">Keep it</button>
+        } @else {
+          <button type="button" class="tk-btn tk-btn-danger" (click)="confirmDelete.set(true)">
+            Delete
+          </button>
+        }
+      }
+    </footer>
+  </form>
+</dialog>

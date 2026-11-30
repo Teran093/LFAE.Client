@@ -14,6 +14,13 @@ export const DASHBOARD_ROUTES: Routes = [
           ),
         title: 'Home • Dashboard | LFAE',
       },
+      // Internal tracker for the team's feature requests, bugs and fixes
+      {
+        path: 'tickets',
+        loadComponent: () =>
+          import('../dashboard/pages/tickets-page/tickets-page').then((m) => m.TicketsPage),
+        title: 'Tickets • Dashboard | LFAE',
+      },
       // Dev-only playground to try the shared components; not part of the product
       {
         path: 'demo',

@@ -1,0 +1,210 @@
+/*
+ * Internal ticket tracker (/dashboard/tickets). Its own light and dark palette, built from the
+ * brand tokens, so it can follow the system theme without touching the public site.
+ */
+@layer components {
+  .tk {
+    --tk-bg: var(--color-surface);
+    --tk-panel: #fff;
+    --tk-col: var(--color-surface-hover);
+    --tk-text: var(--color-primary);
+    --tk-muted: var(--color-secondary);
+    --tk-border: var(--color-surface-active);
+    --tk-accent: var(--color-secondary);
+    --tk-accent-hover: var(--color-secondary-hover);
+    --tk-accent-text: #fff;
+    --tk-focus: var(--color-tertiary);
+    /* Headings use --color-ink (typography.css): follow the tracker's theme */
+    --color-ink: var(--tk-text);
+    color-scheme: light;
+    background: var(--tk-bg);
+    color: var(--tk-text);
+  }
+
+  .tk-dark {
+    --tk-bg: var(--color-primary-active);
+    --tk-panel: var(--color-primary);
+    --tk-col: var(--color-primary-hover);
+    --tk-text: var(--color-surface);
+    --tk-muted: oklch(84% 0.02 220);
+    --tk-border: var(--color-secondary);
+    --tk-accent: var(--color-tertiary-light);
+    --tk-accent-hover: oklch(80% 0.1 80);
+    --tk-accent-text: var(--color-primary-active);
+    --tk-focus: var(--color-tertiary-light);
+    color-scheme: dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .tk:not(.tk-light) {
+      --tk-bg: var(--color-primary-active);
+      --tk-panel: var(--color-primary);
+      --tk-col: var(--color-primary-hover);
+      --tk-text: var(--color-surface);
+      --tk-muted: oklch(84% 0.02 220);
+      --tk-border: var(--color-secondary);
+      --tk-accent: var(--color-tertiary-light);
+      --tk-accent-hover: oklch(80% 0.1 80);
+      --tk-accent-text: var(--color-primary-active);
+      --tk-focus: var(--color-tertiary-light);
+      color-scheme: dark;
+    }
+  }
+
+  .tk :focus-visible {
+    outline: 3px solid var(--tk-focus);
+    outline-offset: 2px;
+  }
+
+  .tk-panel {
+    background: var(--tk-panel);
+    border: 1px solid var(--tk-border);
+    border-radius: 0.75rem;
+  }
+
+  .tk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--tk-border);
+    background: var(--tk-panel);
+    color: var(--tk-text);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms;
+  }
+
+  .tk-btn:hover {
+    background: var(--tk-col);
+  }
+
+  .tk-btn-primary {
+    border-color: var(--tk-accent);
+    background: var(--tk-accent);
+    color: var(--tk-accent-text);
+  }
+
+  .tk-btn-primary:hover {
+    background: var(--tk-accent-hover);
+  }
+
+  .tk-btn-danger {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+    background: var(--color-danger-soft);
+  }
+
+  .tk-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .tk-field {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--tk-muted);
+    background: var(--tk-panel);
+    color: var(--tk-text);
+  }
+
+  .tk-label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .tk-muted {
+    color: var(--tk-muted);
+  }
+
+  /* Badges are self-contained light or solid pills, readable on both themes */
+  .tk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .tk-type-bug {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+    border-color: var(--color-danger);
+  }
+  .tk-type-feature {
+    background: var(--color-surface);
+    color: var(--color-secondary);
+    border-color: var(--color-secondary);
+  }
+  .tk-type-fix {
+    background: var(--color-success-soft);
+    color: var(--color-success);
+    border-color: var(--color-success);
+  }
+  .tk-type-other {
+    background: var(--color-surface);
+    color: var(--color-primary);
+    border-color: var(--color-surface-active);
+  }
+  .tk-prio-urgent {
+    background: var(--color-danger);
+    color: #fff;
+  }
+  .tk-prio-high {
+    background: var(--color-tertiary);
+    color: #fff;
+  }
+  .tk-prio-medium {
+    background: var(--color-secondary);
+    color: #fff;
+  }
+  .tk-prio-low {
+    background: var(--color-surface-active);
+    color: var(--color-primary);
+  }
+
+  /* Native modal used as a side sheet for the ticket and team panels */
+  .tk-sheet {
+    margin: 0 0 0 auto;
+    width: min(40rem, 100vw);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 0;
+    border: 0;
+    border-left: 1px solid var(--tk-border);
+    overscroll-behavior: contain;
+  }
+
+  .tk-sheet::backdrop {
+    background: oklch(25% 0.043 231.5 / 0.55);
+  }
+
+  .cdk-drag-preview.tk-card {
+    box-shadow: 0 12px 28px oklch(25% 0.043 231.5 / 0.35);
+  }
+
+  .cdk-drag-placeholder {
+    opacity: 0.35;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cdk-drag-animating,
+    .tk-drop-list.cdk-drop-list-dragging .tk-card:not(.cdk-drag-placeholder) {
+      transition: transform 200ms ease;
+    }
+  }
+}

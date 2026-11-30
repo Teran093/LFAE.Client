@@ -1,0 +1,193 @@
+<div class="mx-auto flex w-full max-w-[90rem] flex-col gap-5 px-4 py-6 sm:px-6">
+  <header class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="font-display text-3xl font-bold">Tickets</h1>
+      <p class="tk-muted mt-1">Feature requests, bugs and fixes for the team, in one place.</p>
+    </div>
+    <div class="flex flex-wrap items-end gap-2">
+      <div>
+        <label class="tk-label" for="tk-me">You are</label>
+        <select id="tk-me" class="tk-field" (change)="setMe(value($event))">
+          <option value="" [selected]="!me()">Choose your name</option>
+          @for (name of team(); track name) {
+            <option [value]="name" [selected]="name === me()">{{ name }}</option>
+          }
+        </select>
+      </div>
+      <button type="button" class="tk-btn" (click)="teamOpen.set(true)">Team</button>
+      <button
+        type="button"
+        class="tk-btn tk-btn-primary"
+        [disabled]="!board()"
+        aria-keyshortcuts="N"
+        (click)="editing.set(null)"
+      >
+        New ticket <kbd class="rounded border border-current px-1 text-xs opacity-80">N</kbd>
+      </button>
+    </div>
+  </header>
+
+  @if (localMode()) {
+    <p class="rounded-lg border border-(--tk-border) bg-(--tk-col) p-3">
+      Development mode: the Worker isn't running, so tickets are saved in this browser only.
+    </p>
+  }
+  @if (error() && editing() === undefined && !teamOpen()) {
+    <div
+      role="alert"
+      class="flex flex-wrap items-center gap-3 rounded-lg bg-danger-soft p-3 text-danger"
+    >
+      <p>{{ error() }}</p>
+      @if (!board()) {
+        <button type="button" class="tk-btn" (click)="retry()">Try again</button>
+      }
+    </div>
+  }
+
+  @if (board()) {
+    <section aria-label="Summary" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <p class="tk-panel border-l-4 border-l-danger p-4">
+        <span class="block font-display text-3xl font-bold">{{ summary().bugs }}</span>
+        Open bugs
+      </p>
+      <p class="tk-panel border-l-4 border-l-secondary p-4">
+        <span class="block font-display text-3xl font-bold">{{ summary().features }}</span>
+        Open features
+      </p>
+      <p class="tk-panel border-l-4 border-l-tertiary p-4">
+        <span class="block font-display text-3xl font-bold">{{ summary().urgent }}</span>
+        Urgent items
+      </p>
+      <p class="tk-panel border-l-4 border-l-success p-4">
+        <span class="block font-display text-3xl font-bold">{{ summary().doneThisWeek }}</span>
+        Done this week
+      </p>
+    </section>
+
+    <section aria-label="Filters" class="tk-panel flex flex-col gap-3 p-4">
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[2fr_repeat(4,1fr)]">
+        <div>
+          <label class="tk-label" for="tk-search">Search</label>
+          <input
+            id="tk-search"
+            type="search"
+            class="tk-field"
+            placeholder="Title or description…"
+            [value]="search()"
+            (input)="search.set(value($event))"
+          />
+        </div>
+        <div>
+          <label class="tk-label" for="tk-f-type">Type</label>
+          <select id="tk-f-type" class="tk-field" (change)="typeFilter.set(value($event))">
+            <option value="" [selected]="!typeFilter()">All types</option>
+            @for (option of types; track option) {
+              <option [value]="option" [selected]="option === typeFilter()">{{ option }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="tk-label" for="tk-f-priority">Priority</label>
+          <select id="tk-f-priority" class="tk-field" (change)="priorityFilter.set(value($event))">
+            <option value="" [selected]="!priorityFilter()">All priorities</option>
+            @for (option of priorities; track option) {
+              <option [value]="option" [selected]="option === priorityFilter()">
+                {{ option }}
+              </option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="tk-label" for="tk-f-assignee">Assignee</label>
+          <select id="tk-f-assignee" class="tk-field" (change)="assigneeFilter.set(value($event))">
+            <option value="" [selected]="!assigneeFilter()">Everyone</option>
+            <option value="-" [selected]="assigneeFilter() === '-'">Unassigned</option>
+            @for (name of assignees(); track name) {
+              <option [value]="name" [selected]="name === assigneeFilter()">{{ name }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="tk-label" for="tk-f-status">Status</label>
+          <select id="tk-f-status" class="tk-field" (change)="statusFilter.set(value($event))">
+            <option value="" [selected]="!statusFilter()">All statuses</option>
+            @for (option of statuses; track option) {
+              <option [value]="option" [selected]="option === statusFilter()">{{ option }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div role="group" aria-label="View" class="flex">
+          <button
+            type="button"
+            class="tk-btn rounded-r-none"
+            [class.tk-btn-primary]="view() === 'board'"
+            [attr.aria-pressed]="view() === 'board'"
+            (click)="setView('board')"
+          >
+            Board
+          </button>
+          <button
+            type="button"
+            class="tk-btn -ml-px rounded-l-none"
+            [class.tk-btn-primary]="view() === 'list'"
+            [attr.aria-pressed]="view() === 'list'"
+            (click)="setView('list')"
+          >
+            List
+          </button>
+        </div>
+        <p class="tk-muted px-2" aria-live="polite">
+          Showing {{ filtered().length }} of {{ tickets().length }}
+        </p>
+        @if (hasFilters()) {
+          <button type="button" class="tk-btn" (click)="clearFilters()">Clear filters</button>
+        }
+        <span class="grow"></span>
+        <label class="sr-only" for="tk-theme">Theme</label>
+        <select id="tk-theme" class="tk-field w-auto" (change)="setTheme(value($event))">
+          <option value="system" [selected]="theme() === 'system'">System theme</option>
+          <option value="light" [selected]="theme() === 'light'">Light theme</option>
+          <option value="dark" [selected]="theme() === 'dark'">Dark theme</option>
+        </select>
+        <button type="button" class="tk-btn" (click)="exportCsv()">Export CSV</button>
+        @if (hasSamples()) {
+          @if (confirmClear()) {
+            <button type="button" class="tk-btn tk-btn-danger" (click)="clearSamples()">
+              Yes, remove sample tickets
+            </button>
+            <button type="button" class="tk-btn" (click)="confirmClear.set(false)">
+              Keep them
+            </button>
+          } @else {
+            <button type="button" class="tk-btn" (click)="confirmClear.set(true)">
+              Clear sample tickets
+            </button>
+          }
+        }
+      </div>
+    </section>
+
+    @if (view() === "board") {
+      <app-ticket-board
+        [tickets]="filtered()"
+        (opened)="editing.set($event)"
+        (moved)="move($event)"
+      />
+    } @else if (filtered().length) {
+      <app-ticket-list [tickets]="filtered()" (opened)="editing.set($event)" />
+    } @else {
+      <p class="tk-panel p-6">No tickets match these filters.</p>
+    }
+  } @else if (!error()) {
+    <p class="tk-muted" aria-live="polite">Loading tickets…</p>
+  }
+</div>
+
+@if (editing() !== undefined) {
+  <app-ticket-dialog [ticket]="editing() ?? null" [me]="me()" (closed)="editing.set(undefined)" />
+}
+@if (teamOpen()) {
+  <app-team-dialog (closed)="teamOpen.set(false)" />
+}
