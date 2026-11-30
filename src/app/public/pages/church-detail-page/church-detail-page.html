@@ -32,15 +32,15 @@
               <dd class="text-xl font-semibold">{{ church.address }}</dd>
             } @else {
               <dd>
-                <a
-                  routerLink="/contact-us"
+                <app-text-link
+                  link="/contact-us"
                   [queryParams]="{ church: church.id }"
-                  class="inline-flex min-h-11 w-fit items-center gap-2 font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  class="gap-2"
                 >
                   <span appIcon="phosphorEnvelope" [size]="20" class="text-tertiary"></span>
                   <!-- TODO: i18n -->
                   Contact us for the address
-                </a>
+                </app-text-link>
               </dd>
             }
           </div>
@@ -157,10 +157,10 @@
         </li>
       }
     </ul>
-    <a routerLink="/churches" class="text-link inline-flex min-h-11 w-fit items-center text-lg">
+    <app-text-link link="/churches" class="text-lg">
       <!-- TODO: i18n -->
       See all churches
-    </a>
+    </app-text-link>
   </nav>
 } @else {
   <app-not-found-page></app-not-found-page>

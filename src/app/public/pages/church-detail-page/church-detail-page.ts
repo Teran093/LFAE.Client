@@ -3,6 +3,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { TextLink } from '../../../shared/components/text-link/text-link';
 import { map } from 'rxjs';
 import { ChurchService } from '../../../core/services/church.service';
 import { EventService } from '../../../core/services/event.service';
@@ -19,6 +20,7 @@ import { NotFoundPage } from '../not-found-page/not-found-page';
   imports: [
     NgOptimizedImage,
     RouterLink,
+    TextLink,
     PageHeader,
     ButtonLink,
     EventCard,

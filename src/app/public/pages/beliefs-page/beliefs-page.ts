@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { TextLink } from '../../../shared/components/text-link/text-link';
 import { PageHeader, PageHeaderImage } from '../../../shared/components/page-header/page-header';
 
 /** The ministry's statement of faith, copied word for word from the old site. */
 @Component({
-  imports: [PageHeader, RouterLink],
+  imports: [PageHeader, TextLink],
   selector: 'app-beliefs-page',
   styleUrl: './beliefs-page.css',
   templateUrl: './beliefs-page.html',

@@ -1,0 +1,33 @@
+<!-- Content is projected once here: two <ng-content> in the @if branches would only fill the last one -->
+<ng-template #content>
+  <ng-content></ng-content>
+  @if (srText(); as text) {
+    <span class="sr-only">{{ text }}</span>
+  }
+</ng-template>
+
+<!-- [gap:inherit] takes the gap set on the host -->
+@if (isExternal()) {
+  <a
+    [href]="link()"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="text-link inline-flex min-h-11 items-center [gap:inherit]"
+  >
+    <ng-container [ngTemplateOutlet]="content"></ng-container>
+    <!-- TODO: i18n -->
+    <span class="sr-only">(opens in a new tab)</span>
+  </a>
+} @else if (isAppHandoff()) {
+  <a [href]="link()" class="text-link inline-flex min-h-11 items-center [gap:inherit]">
+    <ng-container [ngTemplateOutlet]="content"></ng-container>
+  </a>
+} @else {
+  <a
+    [routerLink]="link()"
+    [queryParams]="queryParams()"
+    class="text-link inline-flex min-h-11 items-center [gap:inherit]"
+  >
+    <ng-container [ngTemplateOutlet]="content"></ng-container>
+  </a>
+}

@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TextLink } from '../../../shared/components/text-link/text-link';
 import { ChurchService } from '../../../core/services/church.service';
 import { PageHeader, PageHeaderImage } from '../../../shared/components/page-header/page-header';
 import { IconDirective } from '../../../shared/directives/icon.directive';
@@ -8,7 +9,7 @@ import { ChurchesMap } from './sections/churches-map/churches-map';
 
 /** Every church with its address, service time and directions, a country filter and a map. */
 @Component({
-  imports: [PageHeader, RouterLink, IconDirective, ChurchesMap],
+  imports: [PageHeader, RouterLink, IconDirective, TextLink, ChurchesMap],
   selector: 'app-churches-page',
   styleUrl: './churches-page.css',
   templateUrl: './churches-page.html',

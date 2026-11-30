@@ -78,25 +78,7 @@
             }
 
             @if (program.link; as link) {
-              @if (isExternal(link.url)) {
-                <a
-                  [href]="link.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-link inline-flex min-h-11 w-fit items-center text-lg"
-                >
-                  {{ link.label }}
-                  <!-- TODO: i18n -->
-                  <span class="sr-only">(opens in a new tab)</span>
-                </a>
-              } @else {
-                <a
-                  [routerLink]="link.url"
-                  class="text-link inline-flex min-h-11 w-fit items-center text-lg"
-                >
-                  {{ link.label }}
-                </a>
-              }
+              <app-text-link [link]="link.url" class="text-lg">{{ link.label }}</app-text-link>
             }
           </div>
         </details>

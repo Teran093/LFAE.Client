@@ -37,12 +37,7 @@
           {{ event.location }}
           @if (church(); as church) {
             <br />
-            <a
-              [routerLink]="['/churches', church.id]"
-              class="text-link inline-flex min-h-11 items-center"
-            >
-              {{ church.name }}
-            </a>
+            <app-text-link [link]="'/churches/' + church.id">{{ church.name }}</app-text-link>
           }
         </dd>
       </div>
@@ -63,13 +58,10 @@
       </div>
     }
 
-    <a
-      routerLink="/events"
-      class="text-link inline-flex min-h-11 w-fit items-center text-lg"
-    >
+    <app-text-link link="/events" class="text-lg">
       <!-- TODO: i18n -->
       See all events
-    </a>
+    </app-text-link>
   </div>
 } @else {
   <app-not-found-page></app-not-found-page>

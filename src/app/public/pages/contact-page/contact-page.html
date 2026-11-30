@@ -39,16 +39,10 @@
       <ul class="flex flex-col gap-2">
         @for (channel of channels; track channel.link) {
           <li>
-            <a
-              [href]="channel.link"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-link inline-flex min-h-11 items-center gap-3 text-lg"
-            >
+            <app-text-link [link]="channel.link" class="gap-3 text-lg">
               <span [appIcon]="channel.icon" [size]="22"></span>
               {{ channel.label }}
-              <span class="sr-only">(opens in a new tab)</span>
-            </a>
+            </app-text-link>
           </li>
         }
       </ul>

@@ -1,7 +1,8 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { TextLink } from '../../../shared/components/text-link/text-link';
 import { map } from 'rxjs';
 import { RegistrationStatus } from '../../../core/models/ministry-event';
 import { ChurchService } from '../../../core/services/church.service';
@@ -21,7 +22,7 @@ const STATUS_LABELS: Record<RegistrationStatus, string> = {
 
 /** One upcoming event: photo, dates, place, registration. Past or unknown events show the 404. */
 @Component({
-  imports: [PageHeader, ButtonLink, IconDirective, RouterLink, NotFoundPage],
+  imports: [PageHeader, ButtonLink, IconDirective, TextLink, NotFoundPage],
   selector: 'app-event-detail-page',
   styleUrl: './event-detail-page.css',
   templateUrl: './event-detail-page.html',

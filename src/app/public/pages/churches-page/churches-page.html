@@ -58,31 +58,27 @@
                 ></span>
                 {{ church.address }}
               </p>
-              <a
-                [href]="googleMapsUrl(church)"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex min-h-11 w-fit items-center gap-2 font-semibold text-primary underline underline-offset-4 hover:decoration-2"
+              <!-- TODO: i18n (text and srText) -->
+              <app-text-link
+                [link]="googleMapsUrl(church)"
+                [srText]="'to ' + church.name + ' in Google Maps'"
+                class="gap-2"
               >
                 <span appIcon="phosphorNavigationArrow" [size]="20" class="text-tertiary"></span>
-                <!-- TODO: i18n -->
                 Directions
-                <span class="sr-only"
-                  >to {{ church.name }} in Google Maps (opens in a new tab)</span
-                >
-              </a>
+              </app-text-link>
             } @else {
               <!-- No public address: the visitor asks for it (the form opens with this church) -->
-              <a
-                routerLink="/contact-us"
+              <!-- TODO: i18n (text and srText) -->
+              <app-text-link
+                link="/contact-us"
                 [queryParams]="{ church: church.id }"
-                class="inline-flex min-h-11 w-fit items-center gap-2 font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                [srText]="'of ' + church.name"
+                class="gap-2"
               >
                 <span appIcon="phosphorEnvelope" [size]="20" class="text-tertiary"></span>
-                <!-- TODO: i18n -->
                 Contact us for the address
-                <span class="sr-only">of {{ church.name }}</span>
-              </a>
+              </app-text-link>
             }
           </div>
           @for (service of church.services; track $index) {
