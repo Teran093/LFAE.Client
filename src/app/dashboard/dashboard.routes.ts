@@ -2,6 +2,14 @@ import { Routes } from '@angular/router';
 import { DashboardLayout } from './layout/dashboard-layout/dashboard-layout';
 
 export const DASHBOARD_ROUTES: Routes = [
+  // Internal tracker for the team's feature requests, bugs and fixes. It has its own top bar,
+  // so it sits outside the dashboard layout.
+  {
+    path: 'tickets',
+    loadComponent: () =>
+      import('../dashboard/pages/tickets-page/tickets-page').then((m) => m.TicketsPage),
+    title: 'Tickets • Dashboard | LFAE',
+  },
   {
     path: '',
     component: DashboardLayout,
@@ -13,13 +21,6 @@ export const DASHBOARD_ROUTES: Routes = [
             (m) => m.DashboardHomePage,
           ),
         title: 'Home • Dashboard | LFAE',
-      },
-      // Internal tracker for the team's feature requests, bugs and fixes
-      {
-        path: 'tickets',
-        loadComponent: () =>
-          import('../dashboard/pages/tickets-page/tickets-page').then((m) => m.TicketsPage),
-        title: 'Tickets • Dashboard | LFAE',
       },
       // Dev-only playground to try the shared components; not part of the product
       {

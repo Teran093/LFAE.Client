@@ -11,6 +11,7 @@ import {
 } from '../../shared/utils/tickets';
 
 const LOCAL_KEY = 'tickets.localBoard';
+const ME_KEY = 'tickets.me';
 
 /**
  * Reads and changes the team's ticket board through the Worker endpoint (src/server/tickets.ts).
@@ -30,8 +31,29 @@ export class TicketService {
    */
   public readonly localMode = signal(false);
 
+  /** Name of the person using this browser: comment author and default reporter. */
+  public readonly me = signal('');
+
   public readonly tickets = computed<Ticket[]>(() => this.board()?.tickets ?? []);
   public readonly team = computed<string[]>(() => this.board()?.team ?? []);
+
+  /** Browser only: brings back the name chosen on an earlier visit. */
+  public restoreMe(): void {
+    try {
+      this.me.set(localStorage.getItem(ME_KEY) ?? '');
+    } catch {
+      // Storage blocked: the person picks their name again
+    }
+  }
+
+  public setMe(name: string): void {
+    this.me.set(name);
+    try {
+      localStorage.setItem(ME_KEY, name);
+    } catch {
+      // The choice just isn't remembered
+    }
+  }
 
   /** Loads the board; quiet reloads (polling) don't touch the error while a save runs. */
   public async load(): Promise<void> {

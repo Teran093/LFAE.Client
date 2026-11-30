@@ -1,4 +1,6 @@
 import { afterNextRender, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import {
   Ticket,
   TICKET_PRIORITIES,
@@ -37,11 +39,11 @@ function writePref(key: string, value: string): void {
 
 /** Internal tracker where the team logs and follows feature requests, bugs and fixes. */
 @Component({
-  imports: [TicketBoard, TicketList, TicketDialog, TeamDialog],
+  imports: [NgOptimizedImage, RouterLink, TicketBoard, TicketList, TicketDialog, TeamDialog],
   selector: 'app-tickets-page',
   templateUrl: './tickets-page.html',
   host: {
-    class: 'tk block h-full overflow-y-auto',
+    class: 'tk flex h-full flex-col',
     // Screen readers pronounce the interface in the chosen language
     '[attr.lang]': 'i18n.lang()',
     '[class.tk-dark]': "theme() === 'dark'",
@@ -66,7 +68,6 @@ export class TicketsPage {
   protected readonly team = this.service.team;
   protected readonly tickets = this.service.tickets;
 
-  protected me = signal('');
   protected view = signal<View>('board');
   protected theme = signal<Theme>('system');
 
@@ -137,7 +138,7 @@ export class TicketsPage {
     // Browser only: the dashboard renders on the client, but storage and timers stay guarded
     afterNextRender(() => {
       this.i18n.restore();
-      this.me.set(readPref('tickets.me'));
+      this.service.restoreMe();
       this.view.set(readPref('tickets.view') === 'list' ? 'list' : 'board');
       const theme = readPref('tickets.theme');
       this.theme.set(theme === 'light' || theme === 'dark' ? theme : 'system');
@@ -154,11 +155,6 @@ export class TicketsPage {
 
   protected value(event: Event): string {
     return (event.target as HTMLInputElement | HTMLSelectElement).value;
-  }
-
-  protected setMe(name: string): void {
-    this.me.set(name);
-    writePref('tickets.me', name);
   }
 
   protected setView(view: View): void {

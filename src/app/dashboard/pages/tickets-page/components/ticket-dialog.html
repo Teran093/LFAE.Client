@@ -127,7 +127,14 @@
               <li class="tk-muted">{{ t().noComments }}</li>
             }
           </ul>
-          <label class="tk-label mt-4" for="tk-comment">{{ t().addCommentLabel }}</label>
+          <label class="tk-label mt-4" for="tk-author">{{ t().yourName }}</label>
+          <select id="tk-author" class="tk-field sm:w-auto" (change)="setMe($event)">
+            <option value="" [selected]="!me()">{{ t().chooseName }}</option>
+            @for (name of team(); track name) {
+              <option [value]="name" [selected]="name === me()">{{ name }}</option>
+            }
+          </select>
+          <label class="tk-label mt-3" for="tk-comment">{{ t().addCommentLabel }}</label>
           <textarea
             id="tk-comment"
             class="tk-field min-h-20"

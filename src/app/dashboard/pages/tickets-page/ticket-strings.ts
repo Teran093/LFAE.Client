@@ -18,7 +18,8 @@ export const TICKET_LOCALES: Record<TicketLang, string> = { en: 'en-GB', es: 'es
 export interface TicketStrings {
   title: string;
   intro: string;
-  youAre: string;
+  home: string;
+  yourName: string;
   chooseName: string;
   team: string;
   newTicket: string;
@@ -105,7 +106,8 @@ export const TICKET_STRINGS: Record<TicketLang, TicketStrings> = {
   en: {
     title: 'Tickets',
     intro: 'Feature requests, bugs and fixes for the team, in one place.',
-    youAre: 'You are',
+    home: 'Life For All Europe home page',
+    yourName: 'Your name',
     chooseName: 'Choose your name',
     team: 'Team',
     newTicket: 'New ticket',
@@ -172,7 +174,7 @@ export const TICKET_STRINGS: Record<TicketLang, TicketStrings> = {
     noComments: 'No comments yet.',
     addCommentLabel: 'Add a comment',
     addComment: 'Add comment',
-    nameToComment: 'Choose your name at the top of the page to comment.',
+    nameToComment: 'Choose your name to comment.',
     someone: 'Someone',
     saveChanges: 'Save changes',
     createTicket: 'Create ticket',
@@ -192,7 +194,8 @@ export const TICKET_STRINGS: Record<TicketLang, TicketStrings> = {
   es: {
     title: 'Tickets',
     intro: 'Solicitudes de funcionalidades, errores y correcciones del equipo, en un solo lugar.',
-    youAre: '¿Quién eres?',
+    home: 'Página de inicio de Life For All Europe',
+    yourName: 'Tu nombre',
     chooseName: 'Elige tu nombre',
     team: 'Equipo',
     newTicket: 'Nuevo ticket',
@@ -259,7 +262,7 @@ export const TICKET_STRINGS: Record<TicketLang, TicketStrings> = {
     noComments: 'Aún no hay comentarios.',
     addCommentLabel: 'Añadir un comentario',
     addComment: 'Añadir comentario',
-    nameToComment: 'Elige tu nombre arriba de la página para comentar.',
+    nameToComment: 'Elige tu nombre para comentar.',
     someone: 'Alguien',
     saveChanges: 'Guardar cambios',
     createTicket: 'Crear ticket',
@@ -279,7 +282,8 @@ export const TICKET_STRINGS: Record<TicketLang, TicketStrings> = {
   pt: {
     title: 'Tickets',
     intro: 'Pedidos de funcionalidades, erros e correções da equipa, num só lugar.',
-    youAre: 'Quem és?',
+    home: 'Página inicial da Life For All Europe',
+    yourName: 'O teu nome',
     chooseName: 'Escolhe o teu nome',
     team: 'Equipa',
     newTicket: 'Novo ticket',
@@ -346,7 +350,7 @@ export const TICKET_STRINGS: Record<TicketLang, TicketStrings> = {
     noComments: 'Ainda não há comentários.',
     addCommentLabel: 'Adicionar um comentário',
     addComment: 'Adicionar comentário',
-    nameToComment: 'Escolhe o teu nome no topo da página para comentar.',
+    nameToComment: 'Escolhe o teu nome para comentar.',
     someone: 'Alguém',
     saveChanges: 'Guardar alterações',
     createTicket: 'Criar ticket',

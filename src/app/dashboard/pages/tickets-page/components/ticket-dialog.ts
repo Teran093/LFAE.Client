@@ -32,9 +32,6 @@ export class TicketDialog {
 
   /** The ticket as it was when opened; null creates a new one. */
   public ticket = input<Ticket | null>(null);
-  /** The person using the tracker; author of comments and default reporter. */
-  public me = input<string>('');
-
   public closed = output<void>();
 
   protected readonly i18n = inject(TicketI18nService);
@@ -44,6 +41,8 @@ export class TicketDialog {
   protected readonly statuses = TICKET_STATUSES;
   protected readonly limits = TICKET_LIMITS;
   protected readonly team = this.service.team;
+  /** The person using this browser; author of comments and default reporter. */
+  protected readonly me = this.service.me;
   protected readonly saving = this.service.saving;
   protected readonly error = this.service.error;
 
@@ -103,6 +102,10 @@ export class TicketDialog {
   protected pick(key: keyof TicketDraft, event: Event): void {
     const value = (event.target as HTMLInputElement | HTMLSelectElement).value;
     this.set(key, value as never);
+  }
+
+  protected setMe(event: Event): void {
+    this.service.setMe((event.target as HTMLSelectElement).value);
   }
 
   protected typed(event: Event): string {
