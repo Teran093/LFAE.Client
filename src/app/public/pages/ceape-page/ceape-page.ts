@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
+import { ButtonLink } from '../../../shared/components/button-link/button-link';
 import { PageHeader, PageHeaderImage } from '../../../shared/components/page-header/page-header';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { injectGsap } from '../../../shared/utils/gsap';
@@ -66,7 +67,7 @@ const CONTACTS: CeapeContact[] = [
 
 /** CEAPE, the ministry's missionary training centre, with the old site's text. */
 @Component({
-  imports: [NgOptimizedImage, PageHeader, IconDirective],
+  imports: [NgOptimizedImage, PageHeader, ButtonLink, IconDirective],
   selector: 'app-ceape-page',
   styleUrl: './ceape-page.css',
   templateUrl: './ceape-page.html',

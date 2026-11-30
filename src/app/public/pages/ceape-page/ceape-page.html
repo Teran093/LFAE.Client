@@ -10,9 +10,7 @@
   and order (in sentence case). The only change: COE is written CODE (MIGRATION.md).
 -->
 <!-- TODO: i18n -->
-<div
-  class="page-container page-section grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16"
->
+<div class="page-container page-section grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
   <div class="flex min-w-0 flex-col gap-16">
     <section aria-labelledby="vision-title" class="prose">
       <h2 id="vision-title">Vision and purpose</h2>
@@ -168,13 +166,10 @@
     <ul class="flex flex-wrap gap-3 pt-2">
       @for (contact of contacts; track contact.href) {
         <li>
-          <a
-            [href]="contact.href"
-            class="ctrl-base role-surface ctrl-size-large w-auto justify-center gap-2 rounded-md"
-          >
+          <app-button-link [link]="contact.href" variant="surface" size="large" rounded="medium">
             <span [appIcon]="contact.icon" [size]="20"></span>
             {{ contact.action }}
-          </a>
+          </app-button-link>
         </li>
       }
     </ul>

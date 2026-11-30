@@ -7,6 +7,10 @@
     <!-- TODO: i18n -->
     <span class="sr-only">(opens in a new tab)</span>
   </a>
+} @else if (isAppHandoff()) {
+  <a [class]="classes()" [href]="link()">
+    <ng-container [ngTemplateOutlet]="content"></ng-container>
+  </a>
 } @else {
   <a [class]="classes()" [routerLink]="link()">
     <ng-container [ngTemplateOutlet]="content"></ng-container>
