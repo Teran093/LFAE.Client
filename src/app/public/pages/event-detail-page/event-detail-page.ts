@@ -60,7 +60,7 @@ export class EventDetailPage {
     effect(() => {
       const event = this.event();
       // TODO: i18n
-      title.setTitle(`${event ? event.title : 'Page not found'} | Life for All Europe`);
+      title.setTitle(`${event ? event.title : 'Page not found'} | Life For All Europe`);
     });
   }
 }

@@ -58,7 +58,7 @@ export class ChurchDetailPage {
     effect(() => {
       const church = this.church();
       // TODO: i18n
-      title.setTitle(`${church ? church.name : 'Page not found'} | Life for All Europe`);
+      title.setTitle(`${church ? church.name : 'Page not found'} | Life For All Europe`);
     });
   }
 }
