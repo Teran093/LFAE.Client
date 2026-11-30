@@ -2,7 +2,22 @@
 <app-page-header
   heading="Offerings"
   intro="Your support helps us grow. Join the team, make an offering, and help us make a difference."
-></app-page-header>
+  [image]="headerImage"
+>
+  <!-- The verse as the colleague sent it (MIGRATION.md). TODO: i18n -->
+  <figure class="flex max-w-2xl flex-col gap-3 border-l-4 border-tertiary-light pl-5">
+    <blockquote>
+      <p class="text-lg text-surface md:text-xl">
+        “Give, and it will be given to you. A good measure, pressed down, shaken together and
+        running over, will be poured into your lap. For with the measure you use, it will be
+        measured to you.”
+      </p>
+    </blockquote>
+    <figcaption class="text-lg font-semibold text-tertiary-light">
+      <cite class="not-italic">Luke 6:38</cite>
+    </figcaption>
+  </figure>
+</app-page-header>
 
 <!-- Bands as on the home: surface (ways), white (why and who), surface (questions) -->
 <section aria-labelledby="ways-title" class="page-container page-section flex flex-col gap-8">

@@ -4,7 +4,7 @@ import { GivingService } from '../../../core/services/giving.service';
 import { ButtonLink } from '../../../shared/components/button-link/button-link';
 import { CopyButton } from '../../../shared/components/copy-button/copy-button';
 import { Faq, FaqItem } from '../../../shared/components/faq/faq';
-import { PageHeader } from '../../../shared/components/page-header/page-header';
+import { PageHeader, PageHeaderImage } from '../../../shared/components/page-header/page-header';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { CONTACT_EMAIL } from '../../layout/site-links';
 
@@ -18,6 +18,13 @@ import { CONTACT_EMAIL } from '../../layout/site-links';
 export class OfferingsPage {
   protected readonly methods = inject(GivingService).methods;
   protected readonly email = CONTACT_EMAIL;
+  protected readonly headerImage: PageHeaderImage = {
+    src: '/images/offerings/header.webp',
+    // TODO: i18n
+    alt: 'Two hands reaching towards each other against an evening sky, with "thank you" written in six languages',
+    // The words sit in the right half: keep them in view on narrow screens
+    position: '75% center',
+  };
 
   // Translated from the colleague's project (MIGRATION.md, Texts to review)
   // TODO: i18n
