@@ -1,4 +1,14 @@
-import { isDevMode, Service, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  computed,
+  DestroyRef,
+  DOCUMENT,
+  inject,
+  isDevMode,
+  PLATFORM_ID,
+  Service,
+  signal,
+} from '@angular/core';
 import { MinistryEvent } from '../models/ministry-event';
 
 // TODO: replace with the API (httpResource)
@@ -53,8 +63,26 @@ const EVENTS: MinistryEvent[] = [
 /** Upcoming ministry events. The home and the events page read them from here. */
 @Service()
 export class EventService {
+  private readonly today = signal(todayIso());
+
   /** Upcoming events, soonest first. Ended events, and samples in production, are left out. */
-  public readonly upcoming = signal(upcomingEvents(EVENTS, todayIso())).asReadonly();
+  public readonly upcoming = computed(() => upcomingEvents(EVENTS, this.today()));
+
+  constructor() {
+    // A tab left open past midnight must drop the events that ended. Browser only: on the server
+    // the service lives for one request, and a timer would keep the render from finishing.
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      const document = inject(DOCUMENT);
+      const refresh = (): void => this.today.set(todayIso());
+      const timer = setInterval(refresh, 60 * 60 * 1000);
+      // Background tabs throttle timers: check again as soon as the tab is shown
+      document.addEventListener('visibilitychange', refresh);
+      inject(DestroyRef).onDestroy(() => {
+        clearInterval(timer);
+        document.removeEventListener('visibilitychange', refresh);
+      });
+    }
+  }
 
   /** Upcoming events hosted by one church, soonest first. */
   public atChurch(churchId: string): MinistryEvent[] {
