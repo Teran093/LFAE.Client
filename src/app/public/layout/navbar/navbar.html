@@ -80,7 +80,6 @@
         #langTrigger="appOverlay"
         type="button"
         class="nav-link"
-        [attr.aria-label]="'Language: ' + currentLanguage().name"
         [appOverlay]="languagePanel"
         orientation="end"
         [overlayOffset]="12"
@@ -88,6 +87,8 @@
         [panelInTabOrder]="true"
       >
         <span appIcon="phosphorGlobe" [size]="20"></span>
+        <!-- The name must contain the visible code, so voice control users can say "EN" (WCAG 2.5.3) -->
+        <span class="sr-only">Language: {{ currentLanguage().name }},</span>
         <span class="uppercase">{{ currentLanguage().code }}</span>
         <span
           appIcon="phosphorCaretDown"
