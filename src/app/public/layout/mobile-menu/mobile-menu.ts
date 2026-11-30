@@ -1,6 +1,7 @@
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Button } from '../../../shared/components/button/button';
 import { ButtonLink } from '../../../shared/components/button-link/button-link';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { SiteLanguageService } from '../../../core/services/site-language.service';
@@ -16,6 +17,7 @@ import { isExternal, MAIN_NAV } from '../site-links';
     NgTemplateOutlet,
     RouterLink,
     RouterLinkActive,
+    Button,
     ButtonLink,
     IconDirective,
   ],

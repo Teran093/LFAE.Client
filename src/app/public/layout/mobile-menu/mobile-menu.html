@@ -18,14 +18,16 @@
 
     <div class="flex h-navbar shrink-0 items-center justify-between">
       <h2 id="mobile-menu-title" class="text-2xl text-surface">Menu</h2>
-      <button
-        type="button"
-        class="ctrl-base role-surface ctrl-outline ctrl-size-medium w-auto shrink-0 gap-2 rounded-lg"
-        (click)="close()"
+      <app-button
+        variant="surface"
+        [outline]="true"
+        rounded="large"
+        class="shrink-0"
+        (clicked)="close()"
       >
         <span appIcon="phosphorX" [size]="22"></span>
         Close
-      </button>
+      </app-button>
     </div>
 
     <nav aria-label="Main navigation">
