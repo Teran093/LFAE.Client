@@ -29,6 +29,7 @@ import { SiteLanguageService } from '../../../../../core/services/site-language.
 import { CONTACT_ERROR_CODES, CONTACT_LIMITS } from '../../../../../shared/utils/contact';
 import { environment } from '../../../../../../environments/environment';
 import { CONTACT_EMAIL } from '../../../../layout/site-links';
+import { Button } from '../../../../../shared/components/button/button';
 
 /** What the visitor fills in. `website` is the honeypot: people never see it. */
 interface ContactModel {
@@ -72,7 +73,7 @@ const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?
 
 /** The contact form: validation, Cloudflare Turnstile and sending, with accessible errors. */
 @Component({
-  imports: [FormField, RouterLink],
+  imports: [FormField, RouterLink, Button],
   selector: 'app-contact-form',
   templateUrl: './contact-form.html',
   host: { class: 'block' },

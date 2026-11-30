@@ -176,13 +176,9 @@
   <div #turnstile class="min-h-[65px]"></div>
 
   <div class="flex flex-col items-start gap-4">
-    <button
-      type="submit"
-      class="ctrl-base role-primary ctrl-size-large w-auto justify-center rounded-md"
-      [disabled]="status() === 'sending'"
-    >
+    <app-button type="submit" size="large" rounded="medium" [disabled]="status() === 'sending'">
       {{ status() === "sending" ? "Sending…" : "Send message" }}
-    </button>
+    </app-button>
 
     <div aria-live="polite" class="w-full">
       @switch (status()) {

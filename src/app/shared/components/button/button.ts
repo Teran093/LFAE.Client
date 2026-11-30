@@ -17,6 +17,8 @@ export class Button extends VariantBase {
   protected readonly prefix = 'ctrl';
 
   public active = input<boolean>(false);
+  /** "button" by default: a bare <button> inside a <form> would submit it. */
+  public type = input<'button' | 'submit' | 'reset'>('button');
   /** Horizontal alignment of the content. */
   public align = input<Align>('center');
   /** Keep 0 so keyboard users can reach the button; -1 removes it from the Tab order. */
