@@ -16,6 +16,7 @@ import {
   FormField,
   maxLength,
   required,
+  SchemaPath,
   submit,
   validate,
 } from '@angular/forms/signals';
@@ -60,6 +61,13 @@ const EMPTY: ContactModel = {
   website: '',
 };
 
+/** `required` accepts "   ", but the endpoint trims it and rejects it: catch it here instead. */
+function notBlank(path: SchemaPath<string>, message: string): void {
+  validate(path, ({ value }) =>
+    value() && !value().trim() ? { kind: 'required', message } : undefined,
+  );
+}
+
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
 /** The contact form: validation, Cloudflare Turnstile and sending, with accessible errors. */
@@ -91,6 +99,7 @@ export class ContactForm {
   // TODO: i18n (messages)
   protected readonly contactForm = form(this.model, (path) => {
     required(path.name, { message: 'Enter your name.' });
+    notBlank(path.name, 'Enter your name.');
     maxLength(path.name, CONTACT_LIMITS.name, {
       message: `Use at most ${CONTACT_LIMITS.name} characters.`,
     });
@@ -99,6 +108,7 @@ export class ContactForm {
       message: 'Enter a valid email address, for example name@example.com.',
     });
     required(path.message, { message: 'Write your message.' });
+    notBlank(path.message, 'Write your message.');
     maxLength(path.message, CONTACT_LIMITS.message, {
       message: `Use at most ${CONTACT_LIMITS.message} characters.`,
     });

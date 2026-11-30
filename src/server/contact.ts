@@ -34,6 +34,33 @@ function reply(status: number, body: Record<string, unknown>): Response {
   });
 }
 
+/**
+ * Reads the body up to MAX_BODY bytes. Content-Length alone isn't enough: a chunked request has
+ * none, and the header can lie. Stops reading as soon as the limit is passed.
+ */
+async function readBody(request: Request): Promise<Uint8Array<ArrayBuffer> | 'tooLarge'> {
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  if (request.body) {
+    const reader = request.body.getReader();
+    for (let read = await reader.read(); !read.done; read = await reader.read()) {
+      size += read.value.byteLength;
+      if (size > MAX_BODY) {
+        await reader.cancel();
+        return 'tooLarge';
+      }
+      chunks.push(read.value);
+    }
+  }
+  const body = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return body;
+}
+
 async function isHuman(token: string, secret: string, ip: string | null): Promise<boolean> {
   if (!token) {
     return false;
@@ -69,9 +96,16 @@ export async function handleContact(request: Request, env: ContactEnv): Promise<
     return reply(413, { code: 'BAD_REQUEST', detail: 'Message too large' });
   }
 
+  const body = await readBody(request);
+  if (body === 'tooLarge') {
+    return reply(413, { code: 'BAD_REQUEST', detail: 'Message too large' });
+  }
   let form: FormData;
   try {
-    form = await request.formData();
+    // Rebuilt with the original Content-Type, which carries the multipart boundary
+    form = await new Response(body, {
+      headers: { 'Content-Type': request.headers.get('Content-Type') ?? '' },
+    }).formData();
   } catch {
     return reply(400, { code: 'BAD_REQUEST', detail: 'Unreadable form' });
   }
