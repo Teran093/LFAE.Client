@@ -14,6 +14,17 @@ export const DASHBOARD_ROUTES: Routes = [
           ),
         title: 'Home • Dashboard | LFAE',
       },
+
+      // Must stay last: without it, unknown /dashboard/... URLs fall through to the
+      // public '**' route and show the public 404 with the public navbar
+      {
+        path: '**',
+        loadComponent: () =>
+          import('../dashboard/pages/dashboard-not-found-page/dashboard-not-found-page').then(
+            (m) => m.DashboardNotFoundPage,
+          ),
+        title: 'Page not found • Dashboard | LFAE',
+      },
     ],
   },
 ];
