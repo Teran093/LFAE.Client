@@ -7,6 +7,7 @@ import {
   TICKET_STATUSES,
   TicketStatus,
 } from '../../../../core/models/ticket';
+import { TicketService } from '../../../../core/services/ticket.service';
 import { TicketBadge } from './ticket-badge';
 
 /** Kanban columns by status. Cards can be dragged between columns or opened to edit. */
@@ -44,7 +45,16 @@ import { TicketBadge } from './ticket-badge';
                   <span class="mt-2 flex flex-wrap items-center gap-1.5">
                     <app-ticket-badge kind="type" [value]="ticket.type" />
                     <app-ticket-badge kind="priority" [value]="ticket.priority" />
+                    @if (blocked().has(ticket.id)) {
+                      <span class="tk-badge tk-blocked">{{ t().blocked }}</span>
+                    }
                   </span>
+                  @if (ticket.changeId && changeById().get(ticket.changeId); as change) {
+                    <span class="tk-muted mt-2 block truncate text-sm">
+                      <span class="sr-only">{{ t().change }}: </span>
+                      {{ t().changeNumber(change.number) }} · {{ change.title }}
+                    </span>
+                  }
                   <span class="tk-muted mt-2 flex justify-between gap-2 text-sm">
                     <span>{{ ticket.assignee || t().unassigned }}</span>
                     @if (ticket.comments.length) {
@@ -68,7 +78,11 @@ import { TicketBadge } from './ticket-badge';
   `,
 })
 export class TicketBoard {
+  private readonly service = inject(TicketService);
+
   protected readonly t = inject(TicketI18nService).t;
+  protected readonly blocked = this.service.blocked;
+  protected readonly changeById = this.service.changeById;
 
   public tickets = input.required<Ticket[]>();
 

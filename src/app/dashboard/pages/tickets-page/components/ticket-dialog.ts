@@ -4,6 +4,7 @@ import {
   computed,
   ElementRef,
   inject,
+  Injector,
   input,
   linkedSignal,
   output,
@@ -15,6 +16,7 @@ import {
   TICKET_PRIORITIES,
   TICKET_STATUSES,
   TICKET_TYPES,
+  TicketCheck,
   TicketDraft,
 } from '../../../../core/models/ticket';
 import { TicketService } from '../../../../core/services/ticket.service';
@@ -28,10 +30,13 @@ import { TICKET_LIMITS } from '../../../../shared/utils/tickets';
 })
 export class TicketDialog {
   private readonly service = inject(TicketService);
+  private readonly injector = inject(Injector);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   /** The ticket as it was when opened; null creates a new one. */
   public ticket = input<Ticket | null>(null);
+  /** Change a new ticket starts in, when it is created from a change's page. */
+  public changeId = input('');
   public closed = output<void>();
 
   protected readonly i18n = inject(TicketI18nService);
@@ -46,27 +51,38 @@ export class TicketDialog {
   protected readonly saving = this.service.saving;
   protected readonly error = this.service.error;
 
+  protected readonly changes = this.service.changes;
+  protected readonly ticketById = this.service.ticketById;
+  protected readonly blocked = this.service.blocked;
+
   protected draft = linkedSignal<TicketDraft>(() => {
     const t = this.ticket();
     return t
-      ? {
-          title: t.title,
-          description: t.description,
-          type: t.type,
-          priority: t.priority,
-          status: t.status,
-          assignee: t.assignee,
-          reporter: t.reporter,
-        }
+      ? toDraft(t)
       : {
           title: '',
           description: '',
-          type: 'Feature',
+          type: this.changeId() ? 'Task' : 'Feature',
           priority: 'Medium',
           status: 'Open',
           assignee: '',
           reporter: this.me(),
+          changeId: this.changeId(),
+          dependsOn: [],
+          checklist: [],
         };
+  });
+  /** Tickets this one can depend on: its change's first, never one that already waits for it. */
+  protected dependencyOptions = computed(() => {
+    const self = this.ticket()?.id;
+    const draft = this.draft();
+    const waiting = self ? this.waitingOn(self) : new Set<string>();
+    const free = this.service
+      .tickets()
+      .filter((t) => t.id !== self && !waiting.has(t.id) && !draft.dependsOn?.includes(t.id))
+      .sort((a, b) => a.number - b.number);
+    const inChange = draft.changeId ? free.filter((t) => t.changeId === draft.changeId) : [];
+    return { inChange, other: free.filter((t) => !inChange.includes(t)) };
   });
   /** The stored ticket, so new comments show up right away. */
   protected live = computed(() => {
@@ -108,6 +124,49 @@ export class TicketDialog {
     this.service.setMe((event.target as HTMLSelectElement).value);
   }
 
+  protected addDependency(event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const id = select.value;
+    if (id) {
+      this.set('dependsOn', [...(this.draft().dependsOn ?? []), id]);
+    }
+    select.value = '';
+  }
+
+  protected removeDependency(id: string): void {
+    this.set(
+      'dependsOn',
+      (this.draft().dependsOn ?? []).filter((other) => other !== id),
+    );
+  }
+
+  protected editCheck(index: number, changes: Partial<TicketCheck>): void {
+    this.set(
+      'checklist',
+      (this.draft().checklist ?? []).map((c, i) => (i === index ? { ...c, ...changes } : c)),
+    );
+  }
+
+  protected addCheck(): void {
+    const list = this.draft().checklist ?? [];
+    this.set('checklist', [...list, { text: '', done: false }]);
+    // Move focus to the new, empty line once it is rendered
+    afterNextRender(() => document.getElementById(`tk-check-${list.length}`)?.focus(), {
+      injector: this.injector,
+    });
+  }
+
+  protected removeCheck(index: number): void {
+    this.set(
+      'checklist',
+      (this.draft().checklist ?? []).filter((_, i) => i !== index),
+    );
+  }
+
+  protected checked(event: Event): boolean {
+    return (event.target as HTMLInputElement).checked;
+  }
+
   protected typed(event: Event): string {
     return (event.target as HTMLTextAreaElement).value;
   }
@@ -123,8 +182,11 @@ export class TicketDialog {
     let ok: boolean;
     if (original) {
       // Send only what changed, so edits by others to other fields are kept
+      const before = toDraft(original);
       const changes = Object.fromEntries(
-        Object.entries(draft).filter(([k, v]) => original[k as keyof TicketDraft] !== v),
+        Object.entries(draft).filter(
+          ([k, v]) => JSON.stringify(before[k as keyof TicketDraft]) !== JSON.stringify(v),
+        ),
       );
       ok = Object.keys(changes).length
         ? await this.service.apply({ op: 'update', id: original.id, changes })
@@ -158,4 +220,36 @@ export class TicketDialog {
   protected close(): void {
     this.dialog().nativeElement.close();
   }
+
+  // Tickets that depend on `id`, directly or through others: picking one would make a loop
+  private waitingOn(id: string): Set<string> {
+    const found = new Set<string>();
+    const queue = [id];
+    while (queue.length) {
+      const current = queue.pop();
+      for (const t of this.service.tickets()) {
+        if (t.dependsOn?.includes(current ?? '') && !found.has(t.id)) {
+          found.add(t.id);
+          queue.push(t.id);
+        }
+      }
+    }
+    return found;
+  }
+}
+
+/** The editable fields of a ticket, with the optional ones filled in. */
+function toDraft(t: Ticket): TicketDraft {
+  return {
+    title: t.title,
+    description: t.description,
+    type: t.type,
+    priority: t.priority,
+    status: t.status,
+    assignee: t.assignee,
+    reporter: t.reporter,
+    changeId: t.changeId ?? '',
+    dependsOn: t.dependsOn ?? [],
+    checklist: t.checklist ?? [],
+  };
 }

@@ -1,4 +1,9 @@
-import { TicketPriority, TicketStatus, TicketType } from '../../../core/models/ticket';
+import {
+  ChangeStatus,
+  TicketPriority,
+  TicketStatus,
+  TicketType,
+} from '../../../core/models/ticket';
 
 /** Languages of the ticket tracker's interface. Ticket content stays as people write it. */
 export const TICKET_LANGS = ['en', 'es', 'pt'] as const;
@@ -99,6 +104,57 @@ export interface TicketStrings {
     created: string;
     comments: string;
   };
+  // Changes: bigger projects split into tickets
+  sections: string;
+  ticketsTab: string;
+  changesTab: string;
+  changesIntro: string;
+  newChange: string;
+  noChanges: string;
+  changeNumber: (n: number) => string;
+  change: string;
+  allChanges: string;
+  noChange: string;
+  goal: string;
+  goalHelp: string;
+  owner: string;
+  changeStatuses: Record<ChangeStatus, string>;
+  progress: (done: number, total: number) => string;
+  ticketCount: (n: number) => string;
+  blockedCount: (n: number) => string;
+  blocked: string;
+  blockedBy: string;
+  waitingFor: (numbers: string) => string;
+  backToChanges: string;
+  addTicket: string;
+  addSeveral: string;
+  editChange: string;
+  createChange: string;
+  changeTitleRequired: string;
+  deleteChange: string;
+  deleteChangeHelp: string;
+  keepTickets: string;
+  deleteWithTickets: string;
+  emptyChange: string;
+  changeOrderHint: string;
+  dependsOn: string;
+  dependsOnHelp: string;
+  addDependency: string;
+  chooseTicket: string;
+  otherTickets: string;
+  removeDependency: (n: number) => string;
+  doneWhen: string;
+  doneWhenHelp: string;
+  checkLine: (n: number) => string;
+  addCheck: string;
+  checkProgress: (done: number, total: number) => string;
+  descriptionPlaceholder: string;
+  planTickets: string;
+  planHelp: string;
+  planPreview: (n: number) => string;
+  planTooMany: (max: number) => string;
+  addTickets: (n: number) => string;
+  addSeveralTitle: (change: string) => string;
 }
 
 // TODO: i18n — move to the site's i18n system once it exists
@@ -151,7 +207,7 @@ export const TICKET_STRINGS: Record<TicketLang, TicketStrings> = {
     confirmClearSamples: 'Yes, remove sample tickets',
     keepThem: 'Keep them',
     noMatch: 'No tickets match these filters.',
-    types: { Feature: 'Feature', Bug: 'Bug', Fix: 'Fix', Other: 'Other' },
+    types: { Feature: 'Feature', Task: 'Task', Bug: 'Bug', Fix: 'Fix', Other: 'Other' },
     priorities: { Low: 'Low', Medium: 'Medium', High: 'High', Urgent: 'Urgent' },
     statuses: {
       Open: 'Open',
@@ -190,6 +246,59 @@ export const TICKET_STRINGS: Record<TicketLang, TicketStrings> = {
     addMember: 'Add a member',
     saveTeam: 'Save team',
     csv: { number: 'Number', title: 'Title', created: 'Created', comments: 'Comments' },
+    sections: 'Sections',
+    ticketsTab: 'Tickets',
+    changesTab: 'Changes',
+    changesIntro:
+      'A change is a bigger piece of work split into small tickets, each one something a single person can finish and test in a day or two.',
+    newChange: 'New change',
+    noChanges: 'No changes yet. Create one to plan a bigger piece of work.',
+    changeNumber: (n) => `C${n}`,
+    change: 'Change',
+    allChanges: 'All changes',
+    noChange: 'No change',
+    goal: 'Goal',
+    goalHelp: 'What the whole change achieves, in a sentence or two.',
+    owner: 'Owner',
+    changeStatuses: { planned: 'Not started', active: 'In progress', done: 'Done' },
+    progress: (done, total) => `${done} of ${total} done`,
+    ticketCount: (n) => (n === 1 ? '1 ticket' : `${n} tickets`),
+    blockedCount: (n) => `${n} blocked`,
+    blocked: 'Blocked',
+    blockedBy: 'Blocked by',
+    waitingFor: (numbers) => `Waiting for ${numbers}`,
+    backToChanges: 'All changes',
+    addTicket: 'Add ticket',
+    addSeveral: 'Add several tickets',
+    editChange: 'Edit change',
+    createChange: 'Create change',
+    changeTitleRequired: 'Change title (required)',
+    deleteChange: 'Delete change',
+    deleteChangeHelp: 'What should happen to its tickets?',
+    keepTickets: 'Delete it, keep the tickets',
+    deleteWithTickets: 'Delete it and its tickets',
+    emptyChange: 'This change has no tickets yet.',
+    changeOrderHint:
+      'Tickets are listed in the order they were added: roughly the order to do them.',
+    dependsOn: 'Depends on',
+    dependsOnHelp: 'Tickets that must be done before this one can start.',
+    addDependency: 'Add a ticket it depends on',
+    chooseTicket: 'Choose a ticket',
+    otherTickets: 'Other tickets',
+    removeDependency: (n) => `Remove dependency on #${n}`,
+    doneWhen: 'Done when',
+    doneWhenHelp: 'The checks that say exactly when this ticket is finished.',
+    checkLine: (n) => `Check ${n}`,
+    addCheck: 'Add a check',
+    checkProgress: (done, total) => `${done}/${total} checks`,
+    descriptionPlaceholder: 'Goal: what this ticket achieves, in one sentence.',
+    planTickets: 'Tickets (optional)',
+    planHelp:
+      'One ticket per line. You can add the type and priority after the title: "Title | Task | High". A table copied from a document also works. Without them, a ticket is a Task with Medium priority.',
+    planPreview: (n) => (n === 1 ? '1 ticket will be added:' : `${n} tickets will be added:`),
+    planTooMany: (max) => `Add at most ${max} tickets at a time.`,
+    addTickets: (n) => (n === 1 ? 'Add 1 ticket' : `Add ${n} tickets`),
+    addSeveralTitle: (change) => `Add tickets to ${change}`,
   },
   es: {
     title: 'Tickets',
@@ -239,7 +348,13 @@ export const TICKET_STRINGS: Record<TicketLang, TicketStrings> = {
     confirmClearSamples: 'Sí, borrar los tickets de ejemplo',
     keepThem: 'Mantenerlos',
     noMatch: 'Ningún ticket coincide con estos filtros.',
-    types: { Feature: 'Funcionalidad', Bug: 'Error', Fix: 'Corrección', Other: 'Otro' },
+    types: {
+      Feature: 'Funcionalidad',
+      Task: 'Tarea',
+      Bug: 'Error',
+      Fix: 'Corrección',
+      Other: 'Otro',
+    },
     priorities: { Low: 'Baja', Medium: 'Media', High: 'Alta', Urgent: 'Urgente' },
     statuses: {
       Open: 'Abierto',
@@ -278,6 +393,59 @@ export const TICKET_STRINGS: Record<TicketLang, TicketStrings> = {
     addMember: 'Añadir un miembro',
     saveTeam: 'Guardar equipo',
     csv: { number: 'Número', title: 'Título', created: 'Creado', comments: 'Comentarios' },
+    sections: 'Secciones',
+    ticketsTab: 'Tickets',
+    changesTab: 'Cambios',
+    changesIntro:
+      'Un cambio es un trabajo más grande dividido en tickets pequeños, cada uno algo que una sola persona puede terminar y probar en uno o dos días.',
+    newChange: 'Nuevo cambio',
+    noChanges: 'Aún no hay cambios. Crea uno para planificar un trabajo más grande.',
+    changeNumber: (n) => `C${n}`,
+    change: 'Cambio',
+    allChanges: 'Todos los cambios',
+    noChange: 'Sin cambio',
+    goal: 'Objetivo',
+    goalHelp: 'Lo que consigue el cambio completo, en una o dos frases.',
+    owner: 'Responsable',
+    changeStatuses: { planned: 'Sin empezar', active: 'En curso', done: 'Hecho' },
+    progress: (done, total) => `${done} de ${total} hechos`,
+    ticketCount: (n) => (n === 1 ? '1 ticket' : `${n} tickets`),
+    blockedCount: (n) => (n === 1 ? '1 bloqueado' : `${n} bloqueados`),
+    blocked: 'Bloqueado',
+    blockedBy: 'Bloqueado por',
+    waitingFor: (numbers) => `Esperando a ${numbers}`,
+    backToChanges: 'Todos los cambios',
+    addTicket: 'Añadir ticket',
+    addSeveral: 'Añadir varios tickets',
+    editChange: 'Editar cambio',
+    createChange: 'Crear cambio',
+    changeTitleRequired: 'Título del cambio (obligatorio)',
+    deleteChange: 'Eliminar cambio',
+    deleteChangeHelp: '¿Qué hacemos con sus tickets?',
+    keepTickets: 'Eliminarlo y mantener los tickets',
+    deleteWithTickets: 'Eliminarlo con sus tickets',
+    emptyChange: 'Este cambio aún no tiene tickets.',
+    changeOrderHint:
+      'Los tickets aparecen en el orden en que se añadieron: más o menos el orden para hacerlos.',
+    dependsOn: 'Depende de',
+    dependsOnHelp: 'Tickets que deben estar hechos antes de empezar este.',
+    addDependency: 'Añadir un ticket del que depende',
+    chooseTicket: 'Elige un ticket',
+    otherTickets: 'Otros tickets',
+    removeDependency: (n) => `Quitar la dependencia de n.º ${n}`,
+    doneWhen: 'Hecho cuando',
+    doneWhenHelp: 'Las comprobaciones que dicen exactamente cuándo está terminado este ticket.',
+    checkLine: (n) => `Comprobación ${n}`,
+    addCheck: 'Añadir una comprobación',
+    checkProgress: (done, total) => `${done}/${total} comprobaciones`,
+    descriptionPlaceholder: 'Objetivo: lo que consigue este ticket, en una frase.',
+    planTickets: 'Tickets (opcional)',
+    planHelp:
+      'Un ticket por línea. Puedes añadir el tipo y la prioridad después del título: "Título | Tarea | Alta". También sirve una tabla copiada de un documento. Si no los indicas, el ticket es una Tarea con prioridad Media.',
+    planPreview: (n) => (n === 1 ? 'Se añadirá 1 ticket:' : `Se añadirán ${n} tickets:`),
+    planTooMany: (max) => `Añade como máximo ${max} tickets a la vez.`,
+    addTickets: (n) => (n === 1 ? 'Añadir 1 ticket' : `Añadir ${n} tickets`),
+    addSeveralTitle: (change) => `Añadir tickets a ${change}`,
   },
   pt: {
     title: 'Tickets',
@@ -327,7 +495,13 @@ export const TICKET_STRINGS: Record<TicketLang, TicketStrings> = {
     confirmClearSamples: 'Sim, apagar os tickets de exemplo',
     keepThem: 'Manter',
     noMatch: 'Nenhum ticket corresponde a estes filtros.',
-    types: { Feature: 'Funcionalidade', Bug: 'Erro', Fix: 'Correção', Other: 'Outro' },
+    types: {
+      Feature: 'Funcionalidade',
+      Task: 'Tarefa',
+      Bug: 'Erro',
+      Fix: 'Correção',
+      Other: 'Outro',
+    },
     priorities: { Low: 'Baixa', Medium: 'Média', High: 'Alta', Urgent: 'Urgente' },
     statuses: {
       Open: 'Aberto',
@@ -366,5 +540,59 @@ export const TICKET_STRINGS: Record<TicketLang, TicketStrings> = {
     addMember: 'Adicionar um membro',
     saveTeam: 'Guardar equipa',
     csv: { number: 'Número', title: 'Título', created: 'Criado', comments: 'Comentários' },
+    sections: 'Secções',
+    ticketsTab: 'Tickets',
+    changesTab: 'Alterações',
+    changesIntro:
+      'Uma alteração é um trabalho maior dividido em tickets pequenos, cada um algo que uma só pessoa consegue terminar e testar em um ou dois dias.',
+    newChange: 'Nova alteração',
+    noChanges: 'Ainda não há alterações. Cria uma para planear um trabalho maior.',
+    changeNumber: (n) => `A${n}`,
+    change: 'Alteração',
+    allChanges: 'Todas as alterações',
+    noChange: 'Sem alteração',
+    goal: 'Objetivo',
+    goalHelp: 'O que a alteração completa consegue, numa ou duas frases.',
+    owner: 'Responsável',
+    changeStatuses: { planned: 'Por começar', active: 'Em curso', done: 'Concluída' },
+    progress: (done, total) => `${done} de ${total} concluídos`,
+    ticketCount: (n) => (n === 1 ? '1 ticket' : `${n} tickets`),
+    blockedCount: (n) => (n === 1 ? '1 bloqueado' : `${n} bloqueados`),
+    blocked: 'Bloqueado',
+    blockedBy: 'Bloqueado por',
+    waitingFor: (numbers) => `À espera de ${numbers}`,
+    backToChanges: 'Todas as alterações',
+    addTicket: 'Adicionar ticket',
+    addSeveral: 'Adicionar vários tickets',
+    editChange: 'Editar alteração',
+    createChange: 'Criar alteração',
+    changeTitleRequired: 'Título da alteração (obrigatório)',
+    deleteChange: 'Eliminar alteração',
+    deleteChangeHelp: 'O que fazer aos seus tickets?',
+    keepTickets: 'Eliminar e manter os tickets',
+    deleteWithTickets: 'Eliminar com os tickets',
+    emptyChange: 'Esta alteração ainda não tem tickets.',
+    changeOrderHint:
+      'Os tickets aparecem pela ordem em que foram adicionados: mais ou menos a ordem para os fazer.',
+    dependsOn: 'Depende de',
+    dependsOnHelp: 'Tickets que têm de estar concluídos antes de este começar.',
+    addDependency: 'Adicionar um ticket de que depende',
+    chooseTicket: 'Escolhe um ticket',
+    otherTickets: 'Outros tickets',
+    removeDependency: (n) => `Remover a dependência do n.º ${n}`,
+    doneWhen: 'Concluído quando',
+    doneWhenHelp: 'As verificações que dizem exatamente quando este ticket está terminado.',
+    checkLine: (n) => `Verificação ${n}`,
+    addCheck: 'Adicionar uma verificação',
+    checkProgress: (done, total) => `${done}/${total} verificações`,
+    descriptionPlaceholder: 'Objetivo: o que este ticket consegue, numa frase.',
+    planTickets: 'Tickets (opcional)',
+    planHelp:
+      'Um ticket por linha. Podes indicar o tipo e a prioridade depois do título: "Título | Tarefa | Alta". Também funciona uma tabela copiada de um documento. Sem eles, o ticket é uma Tarefa com prioridade Média.',
+    planPreview: (n) =>
+      n === 1 ? 'Vai ser adicionado 1 ticket:' : `Vão ser adicionados ${n} tickets:`,
+    planTooMany: (max) => `Adiciona no máximo ${max} tickets de cada vez.`,
+    addTickets: (n) => (n === 1 ? 'Adicionar 1 ticket' : `Adicionar ${n} tickets`),
+    addSeveralTitle: (change) => `Adicionar tickets a ${change}`,
   },
 };

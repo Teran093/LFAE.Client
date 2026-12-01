@@ -8,6 +8,9 @@ import {
   TICKET_STATUSES,
   TICKET_TYPES,
   TicketBoard,
+  TicketChange,
+  TicketChangeDraft,
+  TicketCheck,
   TicketDraft,
   TicketOp,
 } from '../../core/models/ticket';
@@ -22,6 +25,13 @@ export const TICKET_LIMITS = {
   name: 60,
   team: 30,
   tickets: 2000,
+  changes: 200,
+  goal: 3000,
+  /** Tickets added in one step (a pasted plan). */
+  batch: 60,
+  dependsOn: 20,
+  checklist: 30,
+  check: 300,
 } as const;
 
 /** Result of applying a change: the new board, or why it was refused. */
@@ -53,6 +63,30 @@ function cleanDraft(input: Partial<TicketDraft>): Partial<TicketDraft> | undefin
   if (input.reporter !== undefined) {
     out.reporter = clean(input.reporter, TICKET_LIMITS.name);
   }
+  if (input.changeId !== undefined) {
+    // '' leaves the change; linked() checks that the id exists
+    out.changeId = typeof input.changeId === 'string' ? input.changeId : '';
+  }
+  if (input.dependsOn !== undefined) {
+    if (!Array.isArray(input.dependsOn)) {
+      return undefined;
+    }
+    out.dependsOn = [
+      ...new Set(input.dependsOn.filter((id): id is string => typeof id === 'string')),
+    ].slice(0, TICKET_LIMITS.dependsOn);
+  }
+  if (input.checklist !== undefined) {
+    if (!Array.isArray(input.checklist)) {
+      return undefined;
+    }
+    out.checklist = input.checklist
+      .map((c: Partial<TicketCheck> | null) => ({
+        text: clean(c?.text, TICKET_LIMITS.check),
+        done: c?.done === true,
+      }))
+      .filter((c) => c.text)
+      .slice(0, TICKET_LIMITS.checklist);
+  }
   for (const [key, list] of [
     ['type', TICKET_TYPES],
     ['priority', TICKET_PRIORITIES],
@@ -76,7 +110,129 @@ function withStatus(ticket: Ticket, changes: Partial<TicketDraft>, now: string):
   } else if (changes.status && changes.status !== 'Done') {
     delete next.doneAt;
   }
+  // "No change" and empty lists are stored as missing fields, like tickets made before Changes
+  if (!next.changeId) {
+    delete next.changeId;
+  }
+  if (!next.dependsOn?.length) {
+    delete next.dependsOn;
+  }
+  if (!next.checklist?.length) {
+    delete next.checklist;
+  }
   return next;
+}
+
+function cleanChange(input: Partial<TicketChangeDraft>): Partial<TicketChangeDraft> | undefined {
+  const out: Partial<TicketChangeDraft> = {};
+  if (input.title !== undefined) {
+    out.title = clean(input.title, TICKET_LIMITS.title);
+    if (!out.title) {
+      return undefined;
+    }
+  }
+  if (input.goal !== undefined) {
+    out.goal = clean(input.goal, TICKET_LIMITS.goal);
+  }
+  if (input.owner !== undefined) {
+    out.owner = clean(input.owner, TICKET_LIMITS.name);
+  }
+  return out;
+}
+
+/** Drops broken links: an unknown change, or dependencies on itself or on missing tickets. */
+function linked(
+  draft: Partial<TicketDraft>,
+  board: TicketBoard,
+  selfId?: string,
+): Partial<TicketDraft> {
+  const out = { ...draft };
+  if (out.changeId && !(board.changes ?? []).some((c) => c.id === out.changeId)) {
+    out.changeId = '';
+  }
+  if (out.dependsOn) {
+    const ids = new Set(board.tickets.map((t) => t.id));
+    out.dependsOn = out.dependsOn.filter((id) => id !== selfId && ids.has(id));
+  }
+  return out;
+}
+
+/** Builds new tickets with consecutive numbers; null when any draft is invalid. */
+function newTickets(
+  board: TicketBoard,
+  drafts: unknown,
+  changeId: string | undefined,
+  now: string,
+  newId: () => string,
+): Ticket[] | null {
+  if (!Array.isArray(drafts) || drafts.length > TICKET_LIMITS.batch) {
+    return null;
+  }
+  const tickets: Ticket[] = [];
+  for (const [index, input] of (drafts as (Partial<TicketDraft> | null)[]).entries()) {
+    const cleaned = cleanDraft(input ?? {});
+    if (!cleaned?.title || !cleaned.type || !cleaned.priority || !cleaned.status) {
+      return null;
+    }
+    const draft = linked(changeId === undefined ? cleaned : { ...cleaned, changeId }, board);
+    tickets.push(
+      withStatus(
+        {
+          id: newId(),
+          number: board.nextNumber + index,
+          title: cleaned.title,
+          description: draft.description ?? '',
+          type: cleaned.type,
+          priority: cleaned.priority,
+          status: 'Open',
+          assignee: draft.assignee ?? '',
+          reporter: draft.reporter ?? '',
+          createdAt: now,
+          updatedAt: now,
+          comments: [],
+          changeId: draft.changeId,
+          dependsOn: draft.dependsOn,
+          checklist: draft.checklist,
+        },
+        { status: cleaned.status },
+        now,
+      ),
+    );
+  }
+  return tickets;
+}
+
+function withTickets(board: TicketBoard, tickets: Ticket[]): TicketOpResult {
+  if (board.tickets.length + tickets.length > TICKET_LIMITS.tickets) {
+    return { error: 'The tracker is full.' };
+  }
+  return {
+    board: {
+      ...board,
+      tickets: [...board.tickets, ...tickets],
+      nextNumber: board.nextNumber + tickets.length,
+    },
+  };
+}
+
+/** Removes tickets, and the dependencies other tickets had on them. */
+function withoutTickets(board: TicketBoard, gone: (t: Ticket) => boolean): TicketBoard {
+  const removed = new Set(board.tickets.filter(gone).map((t) => t.id));
+  return {
+    ...board,
+    tickets: board.tickets
+      .filter((t) => !removed.has(t.id))
+      .map((t) => {
+        if (!t.dependsOn?.some((id) => removed.has(id))) {
+          return t;
+        }
+        const next: Ticket = { ...t, dependsOn: t.dependsOn.filter((id) => !removed.has(id)) };
+        if (!next.dependsOn?.length) {
+          delete next.dependsOn;
+        }
+        return next;
+      }),
+  };
 }
 
 /** Applies one change. `now` is an ISO date and `newId` makes unique ids (both from the caller). */
@@ -88,44 +244,27 @@ export function applyTicketOp(
 ): TicketOpResult {
   switch (op?.op) {
     case 'create': {
-      const draft = cleanDraft(op.ticket ?? {});
-      if (!draft?.title || !draft.type || !draft.priority || !draft.status) {
-        return { error: 'A ticket needs a title, type, priority and status.' };
-      }
-      if (board.tickets.length >= TICKET_LIMITS.tickets) {
-        return { error: 'The tracker is full.' };
-      }
-      const ticket: Ticket = withStatus(
-        {
-          id: newId(),
-          number: board.nextNumber,
-          title: draft.title,
-          description: draft.description ?? '',
-          type: draft.type,
-          priority: draft.priority,
-          status: 'Open',
-          assignee: draft.assignee ?? '',
-          reporter: draft.reporter ?? '',
-          createdAt: now,
-          updatedAt: now,
-          comments: [],
-        },
-        { status: draft.status },
-        now,
-      );
-      return {
-        board: { ...board, tickets: [...board.tickets, ticket], nextNumber: board.nextNumber + 1 },
-      };
+      const tickets = newTickets(board, [op.ticket], undefined, now, newId);
+      return tickets
+        ? withTickets(board, tickets)
+        : { error: 'A ticket needs a title, type, priority and status.' };
+    }
+    case 'addTickets': {
+      const tickets = newTickets(board, op.tickets, undefined, now, newId);
+      return tickets
+        ? withTickets(board, tickets)
+        : { error: 'Every ticket needs a title, type, priority and status.' };
     }
     case 'update': {
-      const changes = cleanDraft(op.changes ?? {});
-      if (!changes) {
+      const cleaned = cleanDraft(op.changes ?? {});
+      if (!cleaned) {
         return { error: 'Some fields are not valid.' };
       }
       const exists = board.tickets.some((t) => t.id === op.id);
       if (!exists) {
         return { error: 'This ticket no longer exists.' };
       }
+      const changes = linked(cleaned, board, op.id);
       return {
         board: {
           ...board,
@@ -134,7 +273,69 @@ export function applyTicketOp(
       };
     }
     case 'delete':
-      return { board: { ...board, tickets: board.tickets.filter((t) => t.id !== op.id) } };
+      return { board: withoutTickets(board, (t) => t.id === op.id) };
+    case 'createChange': {
+      const draft = cleanChange(op.change ?? {});
+      const changes = board.changes ?? [];
+      if (!draft?.title) {
+        return { error: 'A change needs a title.' };
+      }
+      if (changes.length >= TICKET_LIMITS.changes) {
+        return { error: 'There are too many changes.' };
+      }
+      const number = board.nextChangeNumber ?? changes.length + 1;
+      const change: TicketChange = {
+        id: newId(),
+        number,
+        title: draft.title,
+        goal: draft.goal ?? '',
+        owner: draft.owner ?? '',
+        createdAt: now,
+        updatedAt: now,
+      };
+      const withChange: TicketBoard = {
+        ...board,
+        changes: [...changes, change],
+        nextChangeNumber: number + 1,
+      };
+      const tickets = newTickets(withChange, op.tickets ?? [], change.id, now, newId);
+      return tickets
+        ? withTickets(withChange, tickets)
+        : { error: 'Every ticket needs a title, type, priority and status.' };
+    }
+    case 'updateChange': {
+      const draft = cleanChange(op.changes ?? {});
+      if (!draft) {
+        return { error: 'Some fields are not valid.' };
+      }
+      if (!(board.changes ?? []).some((c) => c.id === op.id)) {
+        return { error: 'This change no longer exists.' };
+      }
+      return {
+        board: {
+          ...board,
+          changes: (board.changes ?? []).map((c) =>
+            c.id === op.id ? { ...c, ...draft, updatedAt: now } : c,
+          ),
+        },
+      };
+    }
+    case 'deleteChange': {
+      const changes = (board.changes ?? []).filter((c) => c.id !== op.id);
+      const inChange = (t: Ticket): boolean => t.changeId === op.id;
+      if (op.deleteTickets) {
+        return { board: { ...withoutTickets(board, inChange), changes } };
+      }
+      return {
+        board: {
+          ...board,
+          changes,
+          tickets: board.tickets.map((t) =>
+            inChange(t) ? withStatus(t, { changeId: '' }, now) : t,
+          ),
+        },
+      };
+    }
     case 'comment': {
       const text = clean(op.text, TICKET_LIMITS.comment);
       const author = clean(op.author, TICKET_LIMITS.name);
@@ -152,7 +353,7 @@ export function applyTicketOp(
       };
     }
     case 'clearSamples':
-      return { board: { ...board, tickets: board.tickets.filter((t) => !t.sample) } };
+      return { board: withoutTickets(board, (t) => !!t.sample) };
     case 'setTeam': {
       const team = [
         ...new Set((op.team ?? []).map((name) => clean(name, TICKET_LIMITS.name)).filter(Boolean)),
@@ -164,6 +365,7 @@ export function applyTicketOp(
         board: {
           ...board,
           team,
+          changes: board.changes?.map((c) => ({ ...c, owner: rename(c.owner) })),
           tickets: board.tickets.map((t) => ({
             ...t,
             assignee: rename(t.assignee),
@@ -185,7 +387,8 @@ export function isTicketBoard(value: unknown): value is TicketBoard {
     !!board &&
     Array.isArray(board.tickets) &&
     Array.isArray(board.team) &&
-    typeof board.nextNumber === 'number'
+    typeof board.nextNumber === 'number' &&
+    (board.changes === undefined || Array.isArray(board.changes))
   );
 }
 

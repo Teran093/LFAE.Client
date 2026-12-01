@@ -1,0 +1,162 @@
+<dialog
+  #dialog
+  class="tk-sheet bg-(--tk-panel) text-(--tk-text)"
+  aria-labelledby="change-dialog-title"
+  (close)="closed.emit()"
+>
+  <form class="flex min-h-full flex-col" novalidate (submit)="save($event)">
+    <header
+      class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-(--tk-border) bg-(--tk-panel) px-5 py-3"
+    >
+      <h2 id="change-dialog-title" class="font-display text-xl font-bold">
+        @if (change(); as c) {
+          @if (mode() === "add") {
+            {{ t().addSeveralTitle(t().changeNumber(c.number)) }}
+          } @else {
+            {{ t().changeNumber(c.number) }} · {{ t().editChange }}
+          }
+        } @else {
+          {{ t().newChange }}
+        }
+      </h2>
+      <button type="button" class="tk-btn" (click)="close()">{{ t().close }}</button>
+    </header>
+
+    <div class="flex grow flex-col gap-4 px-5 py-4">
+      @if (showFields()) {
+        <div>
+          <label class="tk-label" for="tk-change-title">{{ t().changeTitleRequired }}</label>
+          <input
+            id="tk-change-title"
+            class="tk-field"
+            [value]="draft().title"
+            [maxLength]="limits.title"
+            [attr.aria-invalid]="titleMissing()"
+            [attr.aria-describedby]="titleMissing() ? 'tk-change-title-error' : null"
+            (input)="pick('title', $event)"
+          />
+          @if (titleMissing()) {
+            <p
+              id="tk-change-title-error"
+              class="mt-1 rounded-md bg-danger-soft px-2 py-1 font-medium text-danger"
+            >
+              {{ t().titleMissing }}
+            </p>
+          }
+        </div>
+
+        <div>
+          <label class="tk-label" for="tk-change-goal">{{ t().goal }}</label>
+          <textarea
+            id="tk-change-goal"
+            class="tk-field min-h-24"
+            aria-describedby="tk-change-goal-help"
+            [value]="draft().goal"
+            [maxLength]="limits.goal"
+            (input)="pick('goal', $event)"
+          ></textarea>
+          <p id="tk-change-goal-help" class="tk-muted mt-1 text-sm">{{ t().goalHelp }}</p>
+        </div>
+
+        <div>
+          <label class="tk-label" for="tk-change-owner">{{ t().owner }}</label>
+          <select id="tk-change-owner" class="tk-field" (change)="pick('owner', $event)">
+            <option value="" [selected]="!draft().owner">{{ t().notSet }}</option>
+            @for (name of people(); track name) {
+              <option [value]="name" [selected]="name === draft().owner">{{ name }}</option>
+            }
+          </select>
+        </div>
+      }
+
+      @if (showPlan()) {
+        <div>
+          <label class="tk-label" for="tk-plan">{{ t().planTickets }}</label>
+          <p id="tk-plan-help" class="tk-muted mb-2 text-sm">{{ t().planHelp }}</p>
+          <textarea
+            id="tk-plan"
+            class="tk-field min-h-40 font-mono text-sm"
+            aria-describedby="tk-plan-help"
+            [value]="plan()"
+            (input)="plan.set(typed($event))"
+          ></textarea>
+        </div>
+
+        @if (planned().length) {
+          <section aria-labelledby="tk-plan-preview" class="rounded-lg bg-(--tk-col) p-3">
+            <h3 id="tk-plan-preview" class="mb-2 font-sans text-base font-semibold">
+              {{ t().planPreview(planned().length) }}
+            </h3>
+            @if (tooMany()) {
+              <p role="alert" class="mb-2 rounded-md bg-danger-soft p-2 text-danger">
+                {{ t().planTooMany(limits.batch) }}
+              </p>
+            }
+            <ol class="flex list-decimal flex-col gap-1.5 pl-6">
+              @for (p of planned(); track $index) {
+                <li>
+                  <span class="mr-2">{{ p.title }}</span>
+                  <span class="inline-flex flex-wrap gap-1.5 align-middle">
+                    <app-ticket-badge kind="type" [value]="p.type" />
+                    <app-ticket-badge kind="priority" [value]="p.priority" />
+                  </span>
+                </li>
+              }
+            </ol>
+          </section>
+        }
+      }
+    </div>
+
+    <footer
+      class="sticky bottom-0 flex flex-wrap items-center gap-2 border-t border-(--tk-border) bg-(--tk-panel) px-5 py-3"
+    >
+      @if (error() === "save") {
+        <p role="alert" class="w-full rounded-md bg-danger-soft p-2 text-danger">
+          {{ t().errorSave }}
+        </p>
+      }
+      <button
+        type="submit"
+        class="tk-btn tk-btn-primary"
+        [disabled]="saving() || tooMany() || (mode() === 'add' && !planned().length)"
+      >
+        @if (!change()) {
+          {{ t().createChange }}
+        } @else if (mode() === "add") {
+          {{ t().addTickets(planned().length) }}
+        } @else {
+          {{ t().saveChanges }}
+        }
+      </button>
+      <button type="button" class="tk-btn" (click)="close()">{{ t().cancel }}</button>
+      @if (change() && mode() === "edit") {
+        <span class="grow"></span>
+        @if (confirmDelete()) {
+          <div
+            role="group"
+            aria-labelledby="tk-delete-change-help"
+            class="flex w-full flex-wrap items-center gap-2"
+          >
+            <p id="tk-delete-change-help" class="w-full font-medium">
+              {{ t().deleteChangeHelp }}
+            </p>
+            <button type="button" class="tk-btn tk-btn-danger" (click)="remove(false)">
+              {{ t().keepTickets }}
+            </button>
+            <button type="button" class="tk-btn tk-btn-danger" (click)="remove(true)">
+              {{ t().deleteWithTickets }}
+            </button>
+            <button type="button" class="tk-btn" (click)="confirmDelete.set(false)">
+              {{ t().cancel }}
+            </button>
+          </div>
+        } @else {
+          <button type="button" class="tk-btn tk-btn-danger" (click)="confirmDelete.set(true)">
+            {{ t().deleteChange }}
+          </button>
+        }
+      }
+    </footer>
+  </form>
+</dialog>

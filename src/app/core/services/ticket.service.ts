@@ -2,13 +2,21 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, isDevMode, Service, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AppError } from '../errors/app-error';
-import { Ticket, TicketBoard, TicketOp } from '../models/ticket';
+import { ChangeStatus, Ticket, TicketBoard, TicketChange, TicketOp } from '../models/ticket';
 import {
   applyTicketOp,
   createSampleBoard,
   isTicketBoard,
   TICKETS_ENDPOINT,
 } from '../../shared/utils/tickets';
+
+/** How far along a change is. */
+export interface ChangeStats {
+  total: number;
+  done: number;
+  blocked: number;
+  status: ChangeStatus;
+}
 
 const LOCAL_KEY = 'tickets.localBoard';
 const ME_KEY = 'tickets.me';
@@ -36,6 +44,54 @@ export class TicketService {
 
   public readonly tickets = computed<Ticket[]>(() => this.board()?.tickets ?? []);
   public readonly team = computed<string[]>(() => this.board()?.team ?? []);
+  public readonly changes = computed<TicketChange[]>(() => this.board()?.changes ?? []);
+
+  public readonly ticketById = computed(() => new Map(this.tickets().map((t) => [t.id, t])));
+  public readonly changeById = computed(() => new Map(this.changes().map((c) => [c.id, c])));
+
+  /** Ids of the tickets that still wait for a dependency that isn't Done. */
+  public readonly blocked = computed(() => {
+    const byId = this.ticketById();
+    return new Set(
+      this.tickets()
+        .filter((t) => t.status !== 'Done')
+        .filter((t) => t.dependsOn?.some((id) => byId.get(id)?.status !== 'Done'))
+        .map((t) => t.id),
+    );
+  });
+
+  /** Each change's tickets, in the order they were added (roughly the order to do them). */
+  public readonly ticketsByChange = computed(() => {
+    const groups = new Map<string, Ticket[]>();
+    for (const t of [...this.tickets()].sort((a, b) => a.number - b.number)) {
+      if (t.changeId) {
+        groups.set(t.changeId, [...(groups.get(t.changeId) ?? []), t]);
+      }
+    }
+    return groups;
+  });
+
+  /** Progress of each change, worked out from its tickets. */
+  public readonly changeStats = computed(() => {
+    const blocked = this.blocked();
+    const stats = new Map<string, ChangeStats>();
+    for (const c of this.changes()) {
+      const tickets = this.ticketsByChange().get(c.id) ?? [];
+      const done = tickets.filter((t) => t.status === 'Done').length;
+      stats.set(c.id, {
+        total: tickets.length,
+        done,
+        blocked: tickets.filter((t) => blocked.has(t.id)).length,
+        status:
+          tickets.length && done === tickets.length
+            ? 'done'
+            : tickets.some((t) => t.status !== 'Open')
+              ? 'active'
+              : 'planned',
+      });
+    }
+    return stats;
+  });
 
   /** Browser only: brings back the name chosen on an earlier visit. */
   public restoreMe(): void {

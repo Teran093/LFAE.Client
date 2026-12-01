@@ -204,6 +204,45 @@
     color: var(--color-primary);
     border-color: var(--color-surface-active);
   }
+  .tk-type-task {
+    background: var(--color-surface);
+    color: var(--color-tertiary);
+    border-color: var(--color-tertiary);
+  }
+  /* Waiting for another ticket: outlined, so it doesn't read as a priority */
+  .tk-blocked {
+    background: var(--color-danger-soft);
+    color: var(--color-danger);
+    border: 1px dashed var(--color-danger);
+  }
+  .tk-change-planned {
+    background: var(--color-surface-active);
+    color: var(--color-primary);
+  }
+  .tk-change-active {
+    background: var(--color-secondary);
+    color: #fff;
+  }
+  .tk-change-done {
+    background: var(--color-success);
+    color: #fff;
+  }
+
+  .tk-progress {
+    display: block;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--tk-col);
+    border: 1px solid var(--tk-border);
+    overflow: hidden;
+  }
+
+  .tk-progress > span {
+    display: block;
+    height: 100%;
+    background: var(--color-success);
+  }
+
   .tk-prio-urgent {
     background: var(--color-danger);
     color: #fff;

@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { Ticket } from '../../../../core/models/ticket';
 import { TicketI18nService } from '../../../../core/services/ticket-i18n.service';
+import { TicketService } from '../../../../core/services/ticket.service';
 import { TicketBadge } from './ticket-badge';
 
 /** Table of tickets, most recently updated first. */
@@ -9,7 +10,7 @@ import { TicketBadge } from './ticket-badge';
   selector: 'app-ticket-list',
   template: `
     <div class="tk-panel overflow-x-auto">
-      <table class="w-full min-w-[44rem] border-collapse text-left">
+      <table class="w-full min-w-[50rem] border-collapse text-left">
         <caption class="sr-only">
           {{
             t().title
@@ -23,6 +24,7 @@ import { TicketBadge } from './ticket-badge';
             <th scope="col" class="p-3">{{ t().priority }}</th>
             <th scope="col" class="p-3">{{ t().status }}</th>
             <th scope="col" class="p-3">{{ t().assignee }}</th>
+            <th scope="col" class="p-3">{{ t().change }}</th>
             <th scope="col" class="p-3">{{ t().updated }}</th>
           </tr>
         </thead>
@@ -43,6 +45,14 @@ import { TicketBadge } from './ticket-badge';
               <td class="p-3"><app-ticket-badge kind="priority" [value]="ticket.priority" /></td>
               <td class="p-3 whitespace-nowrap">{{ t().statuses[ticket.status] }}</td>
               <td class="p-3">{{ ticket.assignee || t().unassigned }}</td>
+              <td class="p-3">
+                @if (ticket.changeId && changeById().get(ticket.changeId); as change) {
+                  <span class="whitespace-nowrap">{{ t().changeNumber(change.number) }}</span>
+                }
+                @if (blocked().has(ticket.id)) {
+                  <span class="tk-badge tk-blocked ml-1">{{ t().blocked }}</span>
+                }
+              </td>
               <td class="tk-muted p-3 whitespace-nowrap">{{ i18n.date(ticket.updatedAt) }}</td>
             </tr>
           }
@@ -52,7 +62,11 @@ import { TicketBadge } from './ticket-badge';
   `,
 })
 export class TicketList {
+  private readonly service = inject(TicketService);
+
   protected readonly i18n = inject(TicketI18nService);
+  protected readonly blocked = this.service.blocked;
+  protected readonly changeById = this.service.changeById;
   protected readonly t = this.i18n.t;
 
   public tickets = input.required<Ticket[]>();

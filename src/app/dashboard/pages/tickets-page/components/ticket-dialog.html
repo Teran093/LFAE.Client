@@ -46,6 +46,7 @@
           id="tk-description"
           class="tk-field min-h-32"
           [value]="draft().description"
+          [placeholder]="t().descriptionPlaceholder"
           [maxLength]="limits.description"
           (input)="pick('description', $event)"
         ></textarea>
@@ -104,6 +105,96 @@
           </select>
         </div>
       </div>
+
+      <div>
+        <label class="tk-label" for="tk-change">{{ t().change }}</label>
+        <select id="tk-change" class="tk-field" (change)="pick('changeId', $event)">
+          <option value="" [selected]="!draft().changeId">{{ t().noChange }}</option>
+          @for (c of changes(); track c.id) {
+            <option [value]="c.id" [selected]="c.id === draft().changeId">
+              {{ t().changeNumber(c.number) }} · {{ c.title }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <fieldset class="border-t border-(--tk-border) pt-4">
+        <legend class="font-display text-lg font-bold">{{ t().doneWhen }}</legend>
+        <p class="tk-muted mb-2 text-sm">{{ t().doneWhenHelp }}</p>
+        <ul class="flex list-none flex-col gap-2 p-0">
+          @for (check of draft().checklist; track $index) {
+            <li class="flex items-center gap-2">
+              <input
+                type="checkbox"
+                class="size-5 shrink-0 accent-(--tk-accent)"
+                [checked]="check.done"
+                [attr.aria-label]="t().checkLine($index + 1) + ': ' + check.text"
+                (change)="editCheck($index, { done: checked($event) })"
+              />
+              <label class="sr-only" [for]="'tk-check-' + $index">{{
+                t().checkLine($index + 1)
+              }}</label>
+              <input
+                [id]="'tk-check-' + $index"
+                class="tk-field"
+                [class.line-through]="check.done"
+                [value]="check.text"
+                [maxLength]="limits.check"
+                (input)="editCheck($index, { text: typed($event) })"
+              />
+              <button type="button" class="tk-btn" (click)="removeCheck($index)">
+                {{ t().remove }}<span class="sr-only"> {{ t().checkLine($index + 1) }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+        <button type="button" class="tk-btn mt-2" (click)="addCheck()">{{ t().addCheck }}</button>
+      </fieldset>
+
+      <fieldset class="border-t border-(--tk-border) pt-4">
+        <legend class="font-display text-lg font-bold">{{ t().dependsOn }}</legend>
+        <p class="tk-muted mb-2 text-sm">{{ t().dependsOnHelp }}</p>
+        @if (draft().dependsOn?.length) {
+          <ul class="mb-3 flex list-none flex-col gap-2 p-0">
+            @for (id of draft().dependsOn; track id) {
+              @if (ticketById().get(id); as dep) {
+                <li class="flex items-center gap-2 rounded-lg bg-(--tk-col) py-1 pr-1 pl-3">
+                  <span class="grow">
+                    <span class="tk-muted">#{{ dep.number }}</span> {{ dep.title }}
+                    <span class="tk-muted text-sm"> · {{ t().statuses[dep.status] }}</span>
+                  </span>
+                  <button
+                    type="button"
+                    class="tk-btn"
+                    [attr.aria-label]="t().removeDependency(dep.number)"
+                    (click)="removeDependency(id)"
+                  >
+                    {{ t().remove }}
+                  </button>
+                </li>
+              }
+            }
+          </ul>
+        }
+        <label class="tk-label" for="tk-depends">{{ t().addDependency }}</label>
+        <select id="tk-depends" class="tk-field" (change)="addDependency($event)">
+          <option value="" selected>{{ t().chooseTicket }}</option>
+          @if (dependencyOptions().inChange.length) {
+            <optgroup [label]="t().change">
+              @for (o of dependencyOptions().inChange; track o.id) {
+                <option [value]="o.id">#{{ o.number }} · {{ o.title }}</option>
+              }
+            </optgroup>
+          }
+          @if (dependencyOptions().other.length) {
+            <optgroup [label]="t().otherTickets">
+              @for (o of dependencyOptions().other; track o.id) {
+                <option [value]="o.id">#{{ o.number }} · {{ o.title }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+      </fieldset>
 
       @if (live(); as current) {
         <p class="tk-muted text-sm">

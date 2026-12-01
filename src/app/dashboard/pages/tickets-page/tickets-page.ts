@@ -3,6 +3,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
   Ticket,
+  TicketChange,
   TICKET_PRIORITIES,
   TICKET_STATUSES,
   TICKET_TYPES,
@@ -15,11 +16,19 @@ import { TicketBoard } from './components/ticket-board';
 import { TicketList } from './components/ticket-list';
 import { TicketDialog } from './components/ticket-dialog';
 import { TeamDialog } from './components/team-dialog';
+import { ChangeList } from './components/change-list';
+import { ChangeDetail } from './components/change-detail';
+import { ChangeDialog } from './components/change-dialog';
 
 type Theme = 'system' | 'light' | 'dark';
 type View = 'board' | 'list';
+type Section = 'tickets' | 'changes';
 
 const POLL_MS = 30_000;
+
+function changeTitle(change: TicketChange | undefined, label: (n: number) => string): string {
+  return change ? `${label(change.number)} ${change.title}` : '';
+}
 
 function readPref(key: string): string {
   try {
@@ -37,9 +46,22 @@ function writePref(key: string, value: string): void {
   }
 }
 
-/** Internal tracker where the team logs and follows feature requests, bugs and fixes. */
+/**
+ * Internal tracker where the team logs and follows feature requests, bugs and fixes, and plans
+ * bigger changes as groups of tickets.
+ */
 @Component({
-  imports: [NgOptimizedImage, RouterLink, TicketBoard, TicketList, TicketDialog, TeamDialog],
+  imports: [
+    NgOptimizedImage,
+    RouterLink,
+    TicketBoard,
+    TicketList,
+    TicketDialog,
+    TeamDialog,
+    ChangeList,
+    ChangeDetail,
+    ChangeDialog,
+  ],
   selector: 'app-tickets-page',
   templateUrl: './tickets-page.html',
   host: {
@@ -67,7 +89,9 @@ export class TicketsPage {
   protected readonly localMode = this.service.localMode;
   protected readonly team = this.service.team;
   protected readonly tickets = this.service.tickets;
+  protected readonly changes = this.service.changes;
 
+  protected section = signal<Section>('tickets');
   protected view = signal<View>('board');
   protected theme = signal<Theme>('system');
 
@@ -76,21 +100,37 @@ export class TicketsPage {
   protected priorityFilter = signal('');
   protected assigneeFilter = signal('');
   protected statusFilter = signal('');
+  /** '' for every ticket, '-' for tickets outside any change, else a change id. */
+  protected changeFilter = signal('');
 
   /** Ticket open in the side sheet: null for a new one, undefined when closed. */
   protected editing = signal<Ticket | null | undefined>(undefined);
+  /** Change a new ticket starts in, when it's added from a change's page. */
+  protected newTicketChange = signal('');
+  /** Change open in the Changes section; null shows the list of changes. */
+  protected openChangeId = signal<string | null>(null);
+  protected openChange = computed(() => {
+    const id = this.openChangeId();
+    return id ? (this.service.changeById().get(id) ?? null) : null;
+  });
+  /** Change side sheet: null change creates one, undefined when closed. */
+  protected changeSheet = signal<{ change: TicketChange | null; mode: 'edit' | 'add' } | undefined>(
+    undefined,
+  );
   protected teamOpen = signal(false);
   protected confirmClear = signal(false);
 
   protected filtered = computed(() => {
     const query = this.search().trim().toLowerCase();
     const assignee = this.assigneeFilter();
+    const change = this.changeFilter();
     return this.tickets().filter(
       (t) =>
         (!this.typeFilter() || t.type === this.typeFilter()) &&
         (!this.priorityFilter() || t.priority === this.priorityFilter()) &&
         (!this.statusFilter() || t.status === this.statusFilter()) &&
         (!assignee || (assignee === '-' ? !t.assignee : t.assignee === assignee)) &&
+        (!change || (change === '-' ? !t.changeId : t.changeId === change)) &&
         (!query ||
           t.title.toLowerCase().includes(query) ||
           t.description.toLowerCase().includes(query)),
@@ -104,7 +144,8 @@ export class TicketsPage {
         this.typeFilter() ||
         this.priorityFilter() ||
         this.assigneeFilter() ||
-        this.statusFilter()
+        this.statusFilter() ||
+        this.changeFilter()
       ),
   );
 
@@ -140,12 +181,14 @@ export class TicketsPage {
       this.i18n.restore();
       this.service.restoreMe();
       this.view.set(readPref('tickets.view') === 'list' ? 'list' : 'board');
+      this.section.set(readPref('tickets.section') === 'changes' ? 'changes' : 'tickets');
       const theme = readPref('tickets.theme');
       this.theme.set(theme === 'light' || theme === 'dark' ? theme : 'system');
       void this.service.load();
       // Keep everyone's board in sync without a manual refresh
       const timer = setInterval(() => {
-        if (document.visibilityState === 'visible' && this.editing() === undefined) {
+        const sheetOpen = this.editing() !== undefined || this.changeSheet() !== undefined;
+        if (document.visibilityState === 'visible' && !sheetOpen) {
           void this.service.load();
         }
       }, POLL_MS);
@@ -162,6 +205,22 @@ export class TicketsPage {
     writePref('tickets.view', view);
   }
 
+  protected setSection(section: Section): void {
+    this.section.set(section);
+    writePref('tickets.section', section);
+  }
+
+  /** New ticket; inside an open change it starts in that change. */
+  protected newTicket(): void {
+    this.newTicketChange.set(this.section() === 'changes' ? (this.openChangeId() ?? '') : '');
+    this.editing.set(null);
+  }
+
+  protected openTicket(ticket: Ticket): void {
+    this.newTicketChange.set('');
+    this.editing.set(ticket);
+  }
+
   protected setTheme(theme: string): void {
     const next: Theme = theme === 'light' || theme === 'dark' ? theme : 'system';
     this.theme.set(next);
@@ -174,6 +233,7 @@ export class TicketsPage {
     this.priorityFilter.set('');
     this.assigneeFilter.set('');
     this.statusFilter.set('');
+    this.changeFilter.set('');
   }
 
   protected move(change: { id: string; status: TicketStatus }): void {
@@ -198,11 +258,13 @@ export class TicketsPage {
     const typing =
       !!target &&
       (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable);
-    if (typing || this.editing() !== undefined || this.teamOpen() || !this.board()) {
+    const panelOpen =
+      this.editing() !== undefined || this.changeSheet() !== undefined || this.teamOpen();
+    if (typing || panelOpen || !this.board()) {
       return;
     }
     event.preventDefault();
-    this.editing.set(null);
+    this.newTicket();
   }
 
   protected exportCsv(): void {
@@ -216,11 +278,15 @@ export class TicketsPage {
       s.status,
       s.assignee,
       s.reporter,
+      s.change,
+      s.dependsOn,
       s.csv.created,
       s.updated,
       s.csv.comments,
     ];
     const cell = (value: string | number): string => `"${String(value).replace(/"/g, '""')}"`;
+    const changeById = this.service.changeById();
+    const ticketById = this.service.ticketById();
     const rows = this.tickets().map((t) =>
       [
         t.number,
@@ -231,6 +297,8 @@ export class TicketsPage {
         s.statuses[t.status],
         t.assignee,
         t.reporter,
+        t.changeId ? changeTitle(changeById.get(t.changeId), s.changeNumber) : '',
+        (t.dependsOn ?? []).map((id) => `#${ticketById.get(id)?.number ?? '?'}`).join(' '),
         t.createdAt,
         t.updatedAt,
         t.comments.length,
