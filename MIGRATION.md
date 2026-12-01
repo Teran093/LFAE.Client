@@ -81,7 +81,6 @@ Render mode goes in `app.routes.server.ts` (the `new-page` skill does it).
 | Events + detail   | `/events`, `/events/:id`     | Server    | `EventsTemplate`, `EventDetailTemplate`, `content/events/*`                                       | Done             | Built with `app-page-header`, `app-event-card` and `app-empty-state`. Unknown or past events answer 404. An event with a `churchId` links to its church                                                                                                                                |
 | CEAPE             | `/ceape`                     | Prerender | `ProgramDetailTemplate`, `programs/ceape.yaml`, `docs/audit/pages/ceape`                          | Done             | The old site's English text, same headings and order. COE is written CODE (colleague's decision). Contacts as published. No video and no old CEAPE photos yet: ask Isaac                                                                                                               |
 | Programs          | `/programs`                  | Prerender | the IVPT site (`institutovidaparatodos.org.br/en`)                                                | Done             | `ProgramService`: IVPT's English texts word for word, as a list that opens in place, with IVPT's logos. See [Programs (IVPT)](#programs-ivpt)                                                                                                                                          |
-| Kingdom Investors | `/kingdom-investors`         | Prerender | IVPT's `/en/kingdom-investors` page                                                               | Done             | IVPT's English text word for word, the project's logo and a _Become an Investor_ button to the sign-up form. Linked from Programs and Offerings. See [Kingdom Investors](#kingdom-investors)                                                                                           |
 | Resources         | `/resources`                 | Server    | `ResourcesTemplate`, `content/resources/*` (14 Drive folders)                                     | Done             | `ResourceService` with the 14 folders, titles as published (one corrected, see [Resources](#resources)). Grouped under four headings, no filter. Drive links open in a new tab. Before launch Isaac reviews the Drive sharing permissions                                              |
 | Offerings (Give)  | `/offerings`                 | Prerender | `GiveTemplate`, `pages/give.yaml`, `content/giving/*`                                             | Done             | Stripe, MB WAY and SEPA transfer as the colleague's project, with copy buttons, a header with the colleague's photo and Luke 6:38, "Why make an offering?", who receives the offerings and the FAQ. Named **Offerings**, see [Offerings, not Give](#offerings-not-give)                |
 | Contact us        | `/contact-us`                | Prerender | `ContactTemplate`, `pages/contact.yaml`, `worker/contact.ts`                                      | Done             | Form (Signal Forms, Turnstile) + `/forms/contact` endpoint in the Worker, see [Contact form](#contact-form). Renamed _Contact us_, see [Contact us](#contact-us)                                                                                                                       |
@@ -362,23 +361,6 @@ Decided by the colleague (29 Nov 2026), from his instructions:
   because several are white. Colporting and TCS have no logo on the IVPT site.
 - Layout: each program is a native `<details>` with its `<h2>` in the summary.
 
-### Kingdom Investors
-
-Asked for on 1 Dec 2026:
-
-- A page at `/kingdom-investors` with the text of IVPT's English page
-  (https://www.institutovidaparatodos.org.br/en/kingdom-investors) **word for word**, in its order,
-  except its last line (_Take on your shares and get involved www.investidoresdoreino.com.br_),
-  left out on request (1 Dec 2026): the button goes to the sign-up form instead.
-- A **Become an Investor** button (the exact text asked for) to the sign-up form
-  (https://forms.gle/Y4UAFgWA5sSx9dHX6), in the header and again at the end.
-- An item on the Programs page (between the Publishing House and the Retreat Center, IVPT's
-  order) and a short section on Offerings, both with two sentences of IVPT's text and a link to the
-  page.
-- Logos from the project's visual identity (a design system made for the project): the English lockup on
-  the page and the mark on navy tiles. Its colours and fonts (Cinzel, Jost) are **not** used: this
-  site's tokens apply.
-
 ### Legal pages
 
 Decided by the colleague (29 Nov 2026):
@@ -595,12 +577,8 @@ here; a person checks the list before launch.
       House) and Dong Yu Lan; they were kept as published by the colleague's decision, against
       the rule of not showing Pedro Dong's name. The Programs page says **GPC** where the menu,
       the home and `/ceape` say CEAPE. The IVPT logos and texts are used with the colleague's OK.
-- [ ] Programs (colleague): _Immersion_ isn't on the IVPT site: the colleague decided to keep it.
-- [ ] Kingdom Investors: _Become an Investor_ (title case, the exact text asked for), _Learn about
-      Kingdom Investors_, the logo's alt text. IVPT's intro _Supporting the Expansion of the
-      Gospel!_ is in title case as published.
-- [ ] Kingdom Investors (Isaac): the English lockup in the visual identity is set in Cinzel, not
-      the original logo's lettering (only the Portuguese logo is original): confirm it can be used.
+- [ ] Programs (colleague): _Kingdom Investors_ is named in IVPT's mission text but has no section
+      on the IVPT site, so it has no item. _Immersion_ isn't on the IVPT site: the colleague decided to keep it.
 - [x] Photo gallery: _Photo gallery_ (heading), _Photo albums are coming soon_ (empty state),
       _(Google Drive, opens in a new tab)_, _Gallery_ (navbar). Album titles are the Drive folders' names in English
       (_Captains & Troops_, _Connected Women_), while the banners say _CTC_, _Mulheres conectadas_.
