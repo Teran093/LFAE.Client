@@ -1,3 +1,4 @@
+// TODO: review the architecture of this model (temporary, shaped during the site migration)
 /** Registration status of an event. */
 export type RegistrationStatus = 'open' | 'coming-soon' | 'closed';
 

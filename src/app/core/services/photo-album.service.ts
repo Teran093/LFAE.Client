@@ -51,6 +51,7 @@ const ALBUMS: PhotoAlbum[] = [
   },
 ];
 
+// TODO: review the architecture of this service (temporary, built during the site migration)
 /** The conferences' photo albums, each a Google Drive folder. */
 @Service()
 export class PhotoAlbumService {

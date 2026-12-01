@@ -15,6 +15,7 @@ export interface ContactMessage {
   token: string;
 }
 
+// TODO: review the architecture of this service (temporary, built during the site migration)
 /**
  * Sends the contact form to this site's own Worker (CONTACT_ENDPOINT), not to the backend API,
  * so it doesn't depend on API_BASE_URL. Failures arrive as AppError (errorInterceptor).

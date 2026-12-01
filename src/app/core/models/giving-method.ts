@@ -1,3 +1,4 @@
+// TODO: review the architecture of this model (temporary, shaped during the site migration)
 /** A labelled value shown with a way of giving, e.g. the IBAN. */
 export interface GivingDetail {
   label: string;

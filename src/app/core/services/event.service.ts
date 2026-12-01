@@ -60,6 +60,7 @@ const EVENTS: MinistryEvent[] = [
   },
 ];
 
+// TODO: review the architecture of this service (temporary, built during the site migration)
 /** Upcoming ministry events. The home and the events page read them from here. */
 @Service()
 export class EventService {

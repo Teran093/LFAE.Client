@@ -188,6 +188,7 @@ const PROGRAMS: Program[] = [
   },
 ];
 
+// TODO: review the architecture of this service (temporary, built during the site migration)
 /** The ministry's programs, shown on the Programs page. */
 @Service()
 export class ProgramService {

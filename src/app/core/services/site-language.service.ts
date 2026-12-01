@@ -7,6 +7,7 @@ export interface SiteLanguage {
   name: string;
 }
 
+// TODO: review the architecture of this service (temporary, built during the site migration)
 /**
  * The language picked in the navbar, mobile menu and footer.
  * TODO: i18n — there is no translation system yet, so choosing a language changes nothing else.

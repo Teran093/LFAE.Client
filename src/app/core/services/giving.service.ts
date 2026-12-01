@@ -33,6 +33,7 @@ const METHODS: GivingMethod[] = [
   },
 ];
 
+// TODO: review the architecture of this service (temporary, built during the site migration)
 /** The ways to make an offering to the ministry. */
 @Service()
 export class GivingService {

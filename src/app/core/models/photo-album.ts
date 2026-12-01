@@ -1,3 +1,4 @@
+// TODO: review the architecture of this model (temporary, shaped during the site migration)
 /** A conference's photo folder on the ministry's Google Drive, shaped like the future API response. */
 export interface PhotoAlbum {
   id: string;

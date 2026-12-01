@@ -156,6 +156,7 @@ const CHURCHES: Church[] = [
   },
 ];
 
+// TODO: review the architecture of this service (temporary, built during the site migration)
 /** The ministry's churches. The churches pages and the event pages read them from here. */
 @Service()
 export class ChurchService {

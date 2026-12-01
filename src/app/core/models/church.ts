@@ -1,3 +1,4 @@
+// TODO: review the architecture of this model (temporary, shaped during the site migration)
 /** Day of a weekly service. */
 export type Weekday =
   'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';

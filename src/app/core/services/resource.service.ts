@@ -107,6 +107,7 @@ const RESOURCES: Resource[] = [
   },
 ];
 
+// TODO: review the architecture of this service (temporary, built during the site migration)
 /** Downloadable material for the churches (Google Drive folders). */
 @Service()
 export class ResourceService {

@@ -1,3 +1,4 @@
+// TODO: review the architecture of this model (temporary, shaped during the site migration)
 /** A part of a program with its own heading (e.g. TCS has Troops, Captains, Senior Stewards). */
 export interface ProgramSection {
   title: string;

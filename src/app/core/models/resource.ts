@@ -1,3 +1,4 @@
+// TODO: review the architecture of this model (temporary, shaped during the site migration)
 /** Group a resource belongs to on the Resources page. */
 export type ResourceCategory = 'utilities' | 'music' | 'tools' | 'conferences';
 
