@@ -1,18 +1,27 @@
 <!-- Content is projected once here: two <ng-content> in the @if branches would only fill the last one -->
-<ng-template #content><ng-content></ng-content></ng-template>
+<ng-template #content>
+  <ng-content></ng-content>
+  @if (srText(); as text) {
+    <span class="sr-only">{{ text }}</span>
+  }
+</ng-template>
 
-@if (isExternal()) {
-  <a [class]="classes()" [href]="link()" target="_blank" rel="noopener noreferrer">
-    <ng-container [ngTemplateOutlet]="content"></ng-container>
-    <!-- TODO: i18n -->
-    <span class="sr-only">(opens in a new tab)</span>
-  </a>
-} @else if (isAppHandoff()) {
-  <a [class]="classes()" [href]="link()">
-    <ng-container [ngTemplateOutlet]="content"></ng-container>
-  </a>
-} @else {
-  <a [class]="classes()" [routerLink]="link()">
-    <ng-container [ngTemplateOutlet]="content"></ng-container>
-  </a>
+@switch (kind()) {
+  @case ("external") {
+    <a [class]="classes()" [href]="link()" target="_blank" rel="noopener noreferrer">
+      <ng-container [ngTemplateOutlet]="content"></ng-container>
+      <!-- TODO: i18n -->
+      <span class="sr-only">(opens in a new tab)</span>
+    </a>
+  }
+  @case ("handoff") {
+    <a [class]="classes()" [href]="link()">
+      <ng-container [ngTemplateOutlet]="content"></ng-container>
+    </a>
+  }
+  @default {
+    <a [class]="classes()" [routerLink]="link()" [queryParams]="queryParams()">
+      <ng-container [ngTemplateOutlet]="content"></ng-container>
+    </a>
+  }
 }

@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Params, RouterLink } from '@angular/router';
+import { linkKind } from '../../utils/link';
 
 /**
  * A text link outside running text ("See all events", "Directions"), with a 44px tap target.
@@ -22,7 +23,5 @@ export class TextLink {
   /** Extra words only for screen readers, e.g. "of Church in Madrid". */
   public srText = input<string>();
 
-  protected readonly isExternal = computed(() => /^https?:\/\//.test(this.link()));
-  /** mailto: and tel: aren't app routes: routerLink would turn them into a broken path. */
-  protected readonly isAppHandoff = computed(() => /^(mailto|tel):/.test(this.link()));
+  protected readonly kind = computed(() => linkKind(this.link()));
 }

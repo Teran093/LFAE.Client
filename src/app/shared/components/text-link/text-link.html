@@ -7,27 +7,31 @@
 </ng-template>
 
 <!-- [gap:inherit] takes the gap set on the host -->
-@if (isExternal()) {
-  <a
-    [href]="link()"
-    target="_blank"
-    rel="noopener noreferrer"
-    class="text-link inline-flex min-h-11 items-center [gap:inherit]"
-  >
-    <ng-container [ngTemplateOutlet]="content"></ng-container>
-    <!-- TODO: i18n -->
-    <span class="sr-only">(opens in a new tab)</span>
-  </a>
-} @else if (isAppHandoff()) {
-  <a [href]="link()" class="text-link inline-flex min-h-11 items-center [gap:inherit]">
-    <ng-container [ngTemplateOutlet]="content"></ng-container>
-  </a>
-} @else {
-  <a
-    [routerLink]="link()"
-    [queryParams]="queryParams()"
-    class="text-link inline-flex min-h-11 items-center [gap:inherit]"
-  >
-    <ng-container [ngTemplateOutlet]="content"></ng-container>
-  </a>
+@switch (kind()) {
+  @case ("external") {
+    <a
+      [href]="link()"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-link inline-flex min-h-11 items-center [gap:inherit]"
+    >
+      <ng-container [ngTemplateOutlet]="content"></ng-container>
+      <!-- TODO: i18n -->
+      <span class="sr-only">(opens in a new tab)</span>
+    </a>
+  }
+  @case ("handoff") {
+    <a [href]="link()" class="text-link inline-flex min-h-11 items-center [gap:inherit]">
+      <ng-container [ngTemplateOutlet]="content"></ng-container>
+    </a>
+  }
+  @default {
+    <a
+      [routerLink]="link()"
+      [queryParams]="queryParams()"
+      class="text-link inline-flex min-h-11 items-center [gap:inherit]"
+    >
+      <ng-container [ngTemplateOutlet]="content"></ng-container>
+    </a>
+  }
 }

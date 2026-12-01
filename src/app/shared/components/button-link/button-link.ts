@@ -1,8 +1,9 @@
 import { Component, computed, input } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Params, RouterLink } from '@angular/router';
 import { VariantBase } from '../../bases/variant-base';
 import { Align } from '../../models/variants.types';
+import { linkKind } from '../../utils/link';
 import { buildVariantClasses } from '../../utils/style-variants';
 
 /**
@@ -21,12 +22,14 @@ export class ButtonLink extends VariantBase {
 
   /** App route (e.g. "/events"), full external URL, or a mailto:/tel: link. */
   public link = input.required<string>();
+  /** Query parameters for an app route, e.g. `{ church: 'gijon' }`. */
+  public queryParams = input<Params>();
+  /** Extra words only for screen readers, e.g. "of Church in Madrid". */
+  public srText = input<string>();
   /** Horizontal alignment of the content. */
   public align = input<Align>('center');
 
-  protected isExternal = computed(() => /^https?:\/\//.test(this.link()));
-  /** mailto: and tel: aren't app routes: routerLink would turn them into a broken path. */
-  protected isAppHandoff = computed(() => /^(mailto|tel):/.test(this.link()));
+  protected readonly kind = computed(() => linkKind(this.link()));
 
   protected classes = computed(() =>
     buildVariantClasses({
