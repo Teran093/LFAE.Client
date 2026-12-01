@@ -83,7 +83,7 @@ src/
     core/                    app-wide singletons: errors/, interceptors/, services/ (+ guards/, models/ by schematic)
     public/                  public site: layout/ (PublicLayout, Navbar) + pages/*-page
     dashboard/               private area: layout/ (DashboardLayout, DashboardNavbar) + pages/
-    shared/                  reusable UI: components/, directives/, bases/, models/, services/, utils/, icons/
+    shared/                  reusable UI: components/, directives/, bases/, models/, utils/, icons/
   styles.css + styles/       global Tailwind layers and design tokens
 ```
 
@@ -107,7 +107,7 @@ Code runs on the server too. Guard browser-only APIs (`window`, `document`, `ale
 
 ### Data access
 
-Services use `httpResource` for reads and `HttpClient` for writes, then call `.reload()` on the resource. [language.service.ts](src/app/shared/services/language.service.ts) is the reference pattern. API URLs are built from the `API_BASE_URL` token ([api-base-url.ts](src/app/core/tokens/api-base-url.ts)): `''` in development (relative `/api/...` through the proxy), `null` in production because no backend is deployed yet. When it is `null`, `httpResource` request functions return `undefined` (no request) and write methods return `throwError(backendUnavailableError)`. New singleton services use `@Service()` from `@angular/core`.
+Services use `httpResource` for reads and `HttpClient` for writes, then call `.reload()` on the resource. [language.service.ts](src/app/core/services/language.service.ts) is the reference pattern. API URLs are built from the `API_BASE_URL` token ([api-base-url.ts](src/app/core/tokens/api-base-url.ts)): `''` in development (relative `/api/...` through the proxy), `null` in production because no backend is deployed yet. When it is `null`, `httpResource` request functions return `undefined` (no request) and write methods return `throwError(backendUnavailableError)`. New singleton services use `@Service()` from `@angular/core`.
 
 ### Shared UI system
 

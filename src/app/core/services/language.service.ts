@@ -1,8 +1,8 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { computed, inject, Service, signal } from '@angular/core';
-import { Language, LanguageUpdate } from '../models/language.model';
+import { Language, LanguageUpdate } from '../models/language';
 import { Observable, tap, throwError } from 'rxjs';
-import { API_BASE_URL, backendUnavailableError } from '../../core/tokens/api-base-url';
+import { API_BASE_URL, backendUnavailableError } from '../tokens/api-base-url';
 
 /** Reads and updates the site languages from the API. */
 @Service()

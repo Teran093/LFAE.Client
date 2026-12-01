@@ -1,7 +1,7 @@
 import { Component, computed, ErrorHandler, inject, linkedSignal, signal } from '@angular/core';
-import { LanguageService } from '../../../shared/services/language.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { Select } from '../../../shared/components/select/select';
-import { Language, LanguageUpdate } from '../../../shared/models/language.model';
+import { Language, LanguageUpdate } from '../../../core/models/language';
 import { SelectOption } from '../../../shared/components/select-option/select-option';
 import { Checkbox } from '../../../shared/components/checkbox/checkbox';
 import { Button } from '../../../shared/components/button/button';
