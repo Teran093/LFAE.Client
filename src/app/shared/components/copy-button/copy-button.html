@@ -4,9 +4,19 @@
   [class]="onDark() ? 'role-surface' : 'role-primary'"
   (click)="copy()"
 >
-  <span [appIcon]="state() === 'copied' ? 'phosphorCheckBold' : 'phosphorCopy'" [size]="20"></span>
-  <!-- TODO: i18n -->
-  {{ state() === "copied" ? "Copied" : label() }}
+  <!-- Two blocks, so the new content fades in each time the state changes -->
+  @if (state() === "copied") {
+    <span class="inline-flex items-center gap-2" animate.enter="anim-swap-in">
+      <span appIcon="phosphorCheckBold" [size]="20"></span>
+      <!-- TODO: i18n -->
+      Copied
+    </span>
+  } @else {
+    <span class="inline-flex items-center gap-2" animate.enter="anim-swap-in">
+      <span appIcon="phosphorCopy" [size]="20"></span>
+      {{ label() }}
+    </span>
+  }
 </button>
 <!-- TODO: i18n -->
 <p class="sr-only" aria-live="polite">

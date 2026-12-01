@@ -17,6 +17,20 @@
   }
 }
 
+/* A short fade and grow for content that replaces other content (e.g. "Copy" → "Copied"). */
+@media (prefers-reduced-motion: no-preference) {
+  .anim-swap-in {
+    animation: swap-in 200ms ease-out;
+  }
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
 @keyframes photo-zoom {
   from {
     transform: scale(1.08);

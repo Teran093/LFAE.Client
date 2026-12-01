@@ -32,6 +32,6 @@ export class CopyButton {
       this.state.set('failed');
     }
     clearTimeout(this.resetTimer);
-    this.resetTimer = setTimeout(() => this.state.set('idle'), 4000);
+    this.resetTimer = setTimeout(() => this.state.set('idle'), 2500);
   }
 }
