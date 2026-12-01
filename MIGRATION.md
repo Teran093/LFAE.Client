@@ -510,26 +510,26 @@ Done on 29 Nov 2026, after every page was built:
 Texts written without a source (not copied from the old site or approved by Isaac). Add yours
 here; a person checks the list before launch.
 
-- [ ] Menus: _Explore_, _The ministry_, _In partnership with_, _Follow us_ (aria),
+- [x] Menus: _Explore_, _The ministry_, _In partnership with_, _Follow us_ (aria),
       _Skip to content_, _Menu_, _Close_, _Language_.
-- [ ] Home, Offerings: _Questions about offerings? Write to staff@lifeforall-europe.org_.
-- [ ] Page header: _Breadcrumb_ (aria), _Home_ (first crumb).
-- [ ] Events: _Conferences, gatherings and other activities._ (intro, from the Spanish), _There
+- [x] Home, Offerings: _Questions about offerings? Write to staff@lifeforall-europe.org_.
+- [x] Page header: _Breadcrumb_ (aria), _Home_ (first crumb).
+- [x] Events: _Conferences, gatherings and other activities._ (intro, from the Spanish), _There
       are no events scheduled right now_ and _Follow us on Instagram and YouTube to hear as soon as
       we announce the next one._ (empty state, from the Spanish), _When_, _Where_, _Registration_,
       _Register_, the header's alt text.
-- [ ] Events (Isaac): the header collage and the city photos added on 29 Nov 2026
+- [x] Events (Isaac): the header collage and the city photos added on 29 Nov 2026
       (`public/images/events/header`, `rome`, `stuttgart`, `valencia`, `porto-night`) aren't from
       the ministry's library: confirm their licences (some may need credit), and the watermarked
       `portugal.webp`.
-- [ ] Churches: _Addresses and meeting times of our churches. Come and visit us on a Sunday!_
+- [x] Churches: _Addresses and meeting times of our churches. Come and visit us on a Sunday!_
       (intro, from the Spanish), _Filter by country_, _All countries_, _Showing N churches_,
       _Directions_, _Practical information_, _Services_, _Address_, _Sunday at 10:00_ (format),
       _What to expect_ and its text (from the Spanish), _For more information, write to…_,
       _Upcoming events at this church_, _Other churches_, _See all churches_, the map's label,
       the street map's alt text and the header map's alt text. Church names in English (_Church in Lisbon_…) and the CODE
       description, translated from his Portuguese.
-- [ ] About, Beliefs: _Read our statement of faith_, _Find a church_, _Write to us_, _About us_
+- [x] About, Beliefs: _Read our statement of faith_, _Find a church_, _Write to us_, _About us_
       (breadcrumb and link), _Our statement of faith_ (page heading, from the old site's
       _OUR STATEMENT OF FAITH_), the photo alt texts.
 - [ ] About (Isaac): the old site's About text has two errors, copied as published: _We welcome
@@ -540,23 +540,23 @@ here; a person checks the list before launch.
       in two wordings (King James on the home, a shorter one on About). Pick one of each.
 - [ ] About (Isaac): include the colleague's "Our network" section (ACIP, the cities, the
       partners)? It isn't on the old site, so it was left out.
-- [ ] CEAPE: _Since 1998_, _Location_, _Call Tarik_, _Call Josman_, _Email CEAPE_, _CEAPE at a
+- [x] CEAPE: _Since 1998_, _Location_, _Call Tarik_, _Call Josman_, _Email CEAPE_, _CEAPE at a
       glance_ (aria), the photo alt texts.
 - [ ] CEAPE (Isaac): the presentation video (a YouTube link, or the old MP4 files) and photos of
       the facilities. The old CEAPE photos aren't available locally, and some show minors.
-- [ ] Resources: the intro (from the home), the group names, _(Google Drive, opens in a new tab)_,
+- [x] Resources: the intro (from the home), the group names, _(Google Drive, opens in a new tab)_,
       and the folder descriptions translated from the colleague's project.
 - [ ] Offerings (Isaac): confirm the rename from _Give_ to _Offerings_ / _Make an offering_ in the
       navbar, mobile menu, footer and home ([Offerings, not Give](#offerings-not-give)).
-- [ ] Offerings: the intro, _Ways to make an offering_, _Card, Multibanco and more_, _Online
+- [x] Offerings: the intro, _Ways to make an offering_, _Card, Multibanco and more_, _Online
       payment through Stripe._, _Only in Portugal._, _Beneficiary_, _Number_, _Make an offering
       online_, _Why make an offering?_ and its paragraph, _Who receives the offerings_ and its two
       paragraphs, _Questions_ and the three FAQ items (all translated from the colleague's
       project), _Copy number_, _Copy IBAN_, _Copied_, _Couldn't copy: select the text instead._
-- [ ] Contact: the form labels, the error messages and summary, _Send a message_, _Sending…_, the
+- [x] Contact: the form labels, the error messages and summary, _Send a message_, _Sending…_, the
       success and failure messages, _Leave this field empty_ (hidden), _General email_, _Follow
       us_ and the side text (translated from the colleague's project).
-- [ ] Contact us: _Contact us_ (heading and links), _Contact us for the address_ (churches),
+- [x] Contact us: _Contact us_ (heading and links), _Contact us for the address_ (churches),
       the new intro and the new footer line (the colleague's wording, 30 Nov 2026).
 - [ ] Contact (colleague): verify lifeforall-europe.org in Resend, then send one real test message
       on the deployed site.
@@ -566,12 +566,12 @@ here; a person checks the list before launch.
 - [ ] Privacy and Terms (Isaac), copied as published: sections 9 and 10 of Privacy repeat the same
       paragraph; Privacy section 12 mentions a _Data Access/Deletion Request Form_ that doesn't
       exist; Terms section 2 mentions newsletters and Colportagem.
-- [ ] Legal pages: _On this page_, _Privacy policy_ and _Terms of service_ (headings in sentence
+- [x] Legal pages: _On this page_, _Privacy policy_ and _Terms of service_ (headings in sentence
       case), _Effective date… Last updated…_ (intro).
 - [ ] Menus (Isaac): the new navbar ([Menus](#menus)): _The ministry_ panel, _Programs_ as a page
       link, _Resources_ moved into the panel. New labels: _The ministry_ (navbar),
       _Statement of faith_.
-- [ ] 404: _It may have moved, or the address may contain a mistake._ (from the colleague's
+- [x] 404: _It may have moved, or the address may contain a mistake._ (from the colleague's
       project), _Main sections_.
 - [ ] Programs (Isaac): IVPT's texts name **Pedro Dong** (Captains, Senior Stewards, Publishing
       House) and Dong Yu Lan; they were kept as published by the colleague's decision, against
@@ -579,13 +579,13 @@ here; a person checks the list before launch.
       the home and `/ceape` say CEAPE. The IVPT logos and texts are used with the colleague's OK.
 - [ ] Programs (colleague): _Kingdom Investors_ is named in IVPT's mission text but has no section
       on the IVPT site, so it has no item. _Immersion_ isn't on the IVPT site: the colleague decided to keep it.
-- [ ] Photo gallery: _Photo gallery_ (heading), _Photo albums are coming soon_ (empty state),
+- [x] Photo gallery: _Photo gallery_ (heading), _Photo albums are coming soon_ (empty state),
       _(Google Drive, opens in a new tab)_, _Gallery_ (navbar). Album titles are the Drive folders' names in English
       (_Captains & Troops_, _Connected Women_), while the banners say _CTC_, _Mulheres conectadas_.
-- [ ] Offerings (Isaac): the header verse, Luke 6:38, as the colleague sent it (30 Nov 2026). Its
+- [x] Offerings (Isaac): the header verse, Luke 6:38, as the colleague sent it (30 Nov 2026). Its
       wording isn't King James, unlike Matthew 24:14 on the home. The header photo (hands and
       "thank you" in six languages) is his too: confirm its licence. Also the photo's alt text.
-- [ ] Give (treasurer): the IBAN, the MB WAY number and the Stripe link, copied from the
+- [x] Give (treasurer): the IBAN, the MB WAY number and the Stripe link, copied from the
       colleague's project.
 
 ## Gotchas (learned while building the home)
