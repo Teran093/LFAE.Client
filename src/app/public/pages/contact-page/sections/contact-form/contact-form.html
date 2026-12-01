@@ -161,7 +161,7 @@
   </div>
 
   <!-- Honeypot: off-screen and skipped by keyboards and screen readers; only bots fill it in -->
-  <div aria-hidden="true" class="absolute -left-[9999px] h-px w-px overflow-hidden">
+  <div aria-hidden="true" class="absolute left-[-9999px] h-px w-px overflow-hidden">
     <label for="contact-website">Leave this field empty</label>
     <input
       id="contact-website"
@@ -173,7 +173,7 @@
   </div>
 
   <!-- Cloudflare Turnstile draws its check here once the visitor moves into the form -->
-  <div #turnstile class="min-h-[65px]"></div>
+  <div #turnstile class="min-h-16.25"></div>
 
   <div class="flex flex-col items-start gap-4">
     <app-button type="submit" size="large" rounded="medium" [disabled]="status() === 'sending'">
