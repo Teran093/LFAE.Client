@@ -33,7 +33,7 @@
     <nav aria-label="Main navigation">
       <ul class="flex flex-col">
         @for (item of nav; track item.label) {
-          @if ("children" in item) {
+          @if (item.kind === "group") {
             <li class="border-b border-surface/15 py-4">
               <p class="pb-1 text-base font-bold text-tertiary-light">{{ item.label }}</p>
               <ul class="flex flex-col">

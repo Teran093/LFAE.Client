@@ -2,7 +2,7 @@ import { AppIconName } from '../../shared/directives/icon.directive';
 
 /*
  * Links shared by the navbar, the mobile menu and the footer, so the three menus can't drift
- * apart. Links that start with http(s) are external and open in a new tab.
+ * apart. Links that start with http(s) are external and open in a new tab (see utils/link.ts).
  */
 
 /** A link in a menu. `description` is an optional second line (dropdown panels). */
@@ -13,7 +13,19 @@ export interface SiteLink {
 }
 
 /** A top-level menu entry: a plain link, or a group whose links open in a dropdown. */
-export type NavItem = SiteLink | { label: string; children: SiteLink[] };
+export type NavItem = NavLink | NavGroup;
+
+/** A top-level entry that goes straight to a page. */
+export interface NavLink extends SiteLink {
+  kind: 'link';
+}
+
+/** A top-level entry that opens a panel with its links. */
+export interface NavGroup {
+  kind: 'group';
+  label: string;
+  children: SiteLink[];
+}
 
 export const IMMERSION_URL =
   'https://oquetemosvistoeouvido.com.br/category/imersao/imersao-ingles/';
@@ -42,11 +54,11 @@ const MINISTRY: SiteLink[] = [
  * Programs is a page of its own; the ministry's pages share one panel (MIGRATION.md).
  */
 export const MAIN_NAV: NavItem[] = [
-  { label: 'Churches', link: '/churches' },
-  { label: 'Events', link: '/events' },
-  { label: 'Programs', link: '/programs' },
-  { label: 'Gallery', link: '/photo-gallery' },
-  { label: 'The ministry', children: MINISTRY },
+  { kind: 'link', label: 'Churches', link: '/churches' },
+  { kind: 'link', label: 'Events', link: '/events' },
+  { kind: 'link', label: 'Programs', link: '/programs' },
+  { kind: 'link', label: 'Gallery', link: '/photo-gallery' },
+  { kind: 'group', label: 'The ministry', children: MINISTRY },
 ];
 
 /** Footer link columns. */
@@ -93,8 +105,3 @@ export const PARTNER_LINKS: SiteLink[] = [
   { label: 'Editora Árvore da Vida', link: 'https://arvoredavida.org.br' },
   { label: 'Instituto Vida Para Todos', link: 'https://institutovidaparatodos.org.br' },
 ];
-
-/** True for full URLs (other sites). */
-export function isExternal(link: string): boolean {
-  return /^https?:\/\//.test(link);
-}

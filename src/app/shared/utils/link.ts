@@ -15,3 +15,8 @@ export function linkKind(url: string): LinkKind {
   }
   return 'route';
 }
+
+/** True for full URLs (other sites), which open in a new tab. */
+export function isExternal(url: string): boolean {
+  return linkKind(url) === 'external';
+}

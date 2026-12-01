@@ -2,13 +2,8 @@ import { Component } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { IconDirective } from '../../../shared/directives/icon.directive';
-import {
-  CONTACT_EMAIL,
-  FOOTER_COLUMNS,
-  isExternal,
-  PARTNER_LINKS,
-  SOCIAL_LINKS,
-} from '../site-links';
+import { CONTACT_EMAIL, FOOTER_COLUMNS, PARTNER_LINKS, SOCIAL_LINKS } from '../site-links';
+import { isExternal } from '../../../shared/utils/link';
 
 /** Site footer: who we are, contact, channels, link columns and the legal line. */
 @Component({

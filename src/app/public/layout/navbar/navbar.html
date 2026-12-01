@@ -18,7 +18,7 @@
       <ul class="flex items-center gap-1">
         @for (item of nav; track item.label) {
           <li>
-            @if ("children" in item) {
+            @if (item.kind === "group") {
               <button
                 #groupTrigger="appOverlay"
                 type="button"

@@ -8,7 +8,8 @@ import { IconDirective } from '../../../shared/directives/icon.directive';
 import { OverlayDirective } from '../../../shared/directives/overlay.directive';
 import { SiteLanguageService } from '../../../core/services/site-language.service';
 import { MobileMenu } from '../mobile-menu/mobile-menu';
-import { isExternal, MAIN_NAV, SiteLink } from '../site-links';
+import { MAIN_NAV, SiteLink } from '../site-links';
+import { isExternal } from '../../../shared/utils/link';
 
 /**
  * Top bar of the public site. Large screens: logo, links ("The ministry" opens a panel), language and

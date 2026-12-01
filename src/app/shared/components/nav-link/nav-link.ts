@@ -1,7 +1,7 @@
 import { Component, computed, contentChildren, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { OverlayDirective } from '../../directives/overlay.directive';
-import { linkKind } from '../../utils/link';
+import { isExternal } from '../../utils/link';
 
 /**
  * Navbar link. Nested `<app-nav-link>` elements become a dropdown.
@@ -21,5 +21,5 @@ export class NavLink {
   /** App route (e.g. "/events") or full external URL. */
   public link = input<string>();
 
-  protected isExternal = computed(() => linkKind(this.link() ?? '') === 'external');
+  protected isExternal = computed(() => isExternal(this.link() ?? ''));
 }

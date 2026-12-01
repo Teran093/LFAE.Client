@@ -5,7 +5,8 @@ import { Button } from '../../../shared/components/button/button';
 import { ButtonLink } from '../../../shared/components/button-link/button-link';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { SiteLanguageService } from '../../../core/services/site-language.service';
-import { isExternal, MAIN_NAV } from '../site-links';
+import { MAIN_NAV } from '../site-links';
+import { isExternal } from '../../../shared/utils/link';
 
 /**
  * Full-screen menu for phones and tablets (a side sheet from tablets up). A native modal
