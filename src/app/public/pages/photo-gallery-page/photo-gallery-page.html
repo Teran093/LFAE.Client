@@ -3,7 +3,7 @@
 
 <div class="page-container page-section">
   <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-    @for (album of albums(); track album.id; let first = $first) {
+    @for (album of albums(); track album.id) {
       <li>
         <a
           [href]="album.url"
@@ -17,7 +17,6 @@
               <img
                 [ngSrc]="album.image"
                 fill
-                [priority]="first"
                 sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                 alt=""
                 class="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"

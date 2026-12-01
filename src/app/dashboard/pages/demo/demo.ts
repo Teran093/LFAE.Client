@@ -13,6 +13,7 @@ import {
 import { Faq, FaqItem } from '../../../shared/components/faq/faq';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 
+/** Dev-only playground for the shared components (not part of the product). */
 @Component({
   imports: [Button, ButtonLink, Select, SelectOption, Checkbox, PageHeader, Faq, EmptyState],
   selector: 'app-demo',

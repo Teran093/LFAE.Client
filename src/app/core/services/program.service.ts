@@ -6,7 +6,7 @@ const LOGOS = '/images/programs';
 
 /*
  * Texts copied exactly from the English page of the Instituto Vida Para Todos
- * (https://www.institutovidaparatodos.org.br/en), in its order: never rewrite them.
+ * (https://www.institutovidaparatodos.org.br/en), in its order: never rewrite them (titles are in sentence case).
  * Logos from the same site. Immersion isn't on that site.
  */
 // TODO: replace with the API (httpResource)
@@ -23,7 +23,7 @@ const PROGRAMS: Program[] = [
   },
   {
     id: 'missions-abroad',
-    title: 'Missions Abroad',
+    title: 'Missions abroad',
     logo: { src: `${LOGOS}/missions-abroad.webp`, width: 479, height: 480 },
     paragraphs: [
       'The Missions Abroad Project began in the 2000s when God’s servant, Dong Yu Lan, upon receiving the revelation about the Male Child of Revelation 12, clearly felt that the gospel of the kingdom needed to reach the African continent and, subsequently, Europe and North America.',
@@ -42,7 +42,7 @@ const PROGRAMS: Program[] = [
     ],
     // The labels of the map on the IVPT page (its oceans left out), as published
     list: {
-      title: 'Where GPC Is Present',
+      title: 'Where GPC is present',
       items: [
         'SOUTH KOREA',
         'JAPAN',
@@ -93,7 +93,7 @@ const PROGRAMS: Program[] = [
   },
   {
     id: 'bookexpo',
-    title: 'BookExpo: Bringing Culture, Education, and Reading to All of Brazil',
+    title: 'BookExpo: bringing culture, education, and reading to all of Brazil',
     logo: { src: `${LOGOS}/bookexpo.webp`, width: 480, height: 353 },
     paragraphs: [
       'BookExpo is a cultural, social, and educational project with a mission to encourage the habit of reading in an accessible and engaging way. Its primary tool is an itinerant truck equipped with a bookstore and library, traveling through Brazilian cities to promote culture, books, and activities that spark interest in reading.',
@@ -146,7 +146,7 @@ const PROGRAMS: Program[] = [
   },
   {
     id: 'care-networks',
-    title: 'Care Networks and Shepherding Team',
+    title: 'Care networks and shepherding team',
     logo: { src: `${LOGOS}/care-networks.webp`, width: 390, height: 407 },
     paragraphs: [
       'The Spirit’s intense work, through missionaries preaching the gospel on the streets, has reached many people who expressed an interest in knowing more about God and His work. This necessitated creating a ministry in the churches to provide support and love to those reached. Shepherding consists of caring for and pastoring these souls with prayers, conversations, and the ministering of the Word, so they may find the spiritual path toward a full life in the Body of Christ.',

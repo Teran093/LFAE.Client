@@ -23,6 +23,7 @@ export type ContactField = 'name' | 'email' | 'message' | 'consent';
 export type ContactErrorCode = 'required' | 'email' | 'consent' | 'tooLong';
 export type ContactErrors = Partial<Record<ContactField, ContactErrorCode>>;
 
+/** The fields of a contact message, as the page sends them and the Worker reads them. */
 export interface ContactInput {
   name: string;
   email: string;

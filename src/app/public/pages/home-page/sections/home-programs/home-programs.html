@@ -1,7 +1,4 @@
-<section
-  class="page-container page-section flex flex-col gap-8"
-  aria-labelledby="programs-title"
->
+<section class="page-container page-section flex flex-col gap-8" aria-labelledby="programs-title">
   <h2 id="programs-title">
     <!-- TODO: i18n -->
     Training and tools
@@ -37,7 +34,7 @@
         <ul class="flex flex-wrap gap-2" aria-label="A devotional for every day of the week">
           @for (day of weekdays; track day) {
             <li
-              class="rounded-full px-3 py-1 text-sm font-semibold"
+              class="rounded-full px-3 py-1 text-base font-semibold"
               [class]="
                 day === today
                   ? 'bg-tertiary-light text-primary'
@@ -60,9 +57,7 @@
       </div>
     </article>
 
-    <article
-      class="card group flex flex-col md:col-span-2"
-    >
+    <article class="card group flex flex-col md:col-span-2">
       <div class="relative aspect-4/3 overflow-hidden">
         <!-- TODO: i18n (alt) -->
         <img
