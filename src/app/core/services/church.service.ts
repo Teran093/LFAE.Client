@@ -3,7 +3,7 @@ import { Church } from '../models/church';
 
 const MAPS = '/images/churches/maps';
 
-// Copied from the colleague's project (MIGRATION.md), in his order: Spain, Portugal, Germany;
+// Copied from the colleague's project, in his order: Spain, Portugal, Germany;
 // Italy and three Spanish churches added later by him.
 // TODO: replace with the API (httpResource)
 // TODO: i18n (names, cities, countries, descriptions, alt texts)

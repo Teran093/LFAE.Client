@@ -51,7 +51,7 @@ const MINISTRY: SiteLink[] = [
 
 /**
  * Main navigation, few items on purpose (older visitors). Churches first: the main goal.
- * Programs is a page of its own; the ministry's pages share one panel (MIGRATION.md).
+ * Programs is a page of its own; the ministry's pages share one panel.
  */
 export const MAIN_NAV: NavItem[] = [
   { kind: 'link', label: 'Churches', link: '/churches' },

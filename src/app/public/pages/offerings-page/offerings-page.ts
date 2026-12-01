@@ -26,7 +26,7 @@ export class OfferingsPage {
     position: '75% center',
   };
 
-  // Translated from the colleague's project (MIGRATION.md, Texts to review)
+  // Translated from the colleague's project
   // TODO: i18n
   protected readonly faq: FaqItem[] = [
     {

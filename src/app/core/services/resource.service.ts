@@ -70,7 +70,7 @@ const RESOURCES: Resource[] = [
     url: `${DRIVE}/13rEq7ULXjjeb3RHu7SjFLyaROVMAJXhe?usp=drive_link`,
   },
   {
-    // Published as "2025 – Genesis" by mistake; corrected by the colleague (MIGRATION.md)
+    // Published as "2025 – Genesis" by mistake; corrected by the colleague
     id: 'european-conference-2026-exodo',
     title: 'European Conference 2026 – Exodo',
     category: 'conferences',

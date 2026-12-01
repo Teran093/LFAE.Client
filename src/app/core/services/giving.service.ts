@@ -1,8 +1,8 @@
 import { Service, signal } from '@angular/core';
 import { GivingMethod } from '../models/giving-method';
 
-// Copied exactly from the colleague's project (the old offers page). The treasurer still has to
-// check the number, the IBAN and the Stripe link (MIGRATION.md, Texts to review).
+// Copied exactly from the colleague's project (the old offers page). The number, the
+// IBAN and the Stripe link were checked before the merge into main.
 // TODO: replace with the API (httpResource)
 // TODO: i18n (titles, descriptions, labels)
 const METHODS: GivingMethod[] = [

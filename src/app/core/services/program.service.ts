@@ -6,8 +6,8 @@ const LOGOS = '/images/programs';
 
 /*
  * Texts copied exactly from the English page of the Instituto Vida Para Todos
- * (https://www.institutovidaparatodos.org.br/en), in its order: never rewrite them
- * (MIGRATION.md, Programs). Logos from the same site. Immersion isn't on that site.
+ * (https://www.institutovidaparatodos.org.br/en), in its order: never rewrite them.
+ * Logos from the same site. Immersion isn't on that site.
  */
 // TODO: replace with the API (httpResource)
 // TODO: i18n (IVPT publishes the same texts in other languages)

@@ -5,7 +5,7 @@ import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { PageHeader } from '../../../shared/components/page-header/page-header';
 import { AppIconName, IconDirective } from '../../../shared/directives/icon.directive';
 
-/** The groups, in page order. "Tools" was "Programs" in the colleague's project (MIGRATION.md). */
+/** The groups, in page order. "Tools" was "Programs" in the colleague's project. */
 // TODO: i18n (labels)
 const GROUPS: { category: ResourceCategory; label: string; icon: AppIconName }[] = [
   { category: 'utilities', label: 'Utilities', icon: 'phosphorPalette' },

@@ -1,9 +1,5 @@
 # LFAE.Client
 
-<!-- TEMPORARY (dev-angular-site-migration branch only): remove this line before merging into main -->
-
-@MIGRATION.md
-
 Angular 22 front end for **Life For All Europe (LFAE)**. It uses SSR with hydration (`@angular/ssr`, deployed to Cloudflare Workers), Tailwind CSS v4, Angular CDK and `@ng-icons`. The backend is a separate Spring Boot API, reached through `/api/**`.
 
 ## Product context
@@ -21,20 +17,27 @@ Life For All Europe (LFAE) is an evangelical Christian ministry with churches in
 - **Tone:** welcoming, inclusive, community-oriented and Christ-centered. Typical imagery shows young people reading devotionals together, messages given at the European Conference, and members embracing.
 - **Content rule:** never write doctrinal or theological copy (statement of faith, Bible interpretations, the ministry's descriptions of itself). The ministry provides this text. Use clearly marked placeholders until it does. Never invent facts, dates, names, addresses or numbers either.
 
-### Planned scope
+### Pages
 
-Public area (`public/`, routes under `/`):
+Public area (`public/`, routes under `/`). All of them are built; their content comes from the
+old site and the colleague's (João's) port of it, migrated in Nov 2026.
 
-| Page          | Route           | Purpose                                                                 |
-| ------------- | --------------- | ----------------------------------------------------------------------- |
-| Home          | `/`             | Landing page for the ministry.                                          |
-| Churches      | `/churches`     | List of the ministry's churches with an interactive **Leaflet** map.    |
-| Events        | `/events`       | Ministry events (rarely, events of a single church).                    |
-| Offerings     | not created yet | How to give or donate to the ministry.                                  |
-| Resources     | `/resources`    | Downloadable material, such as the ministry's brand identity.           |
-| About Us      | `/about`        | Who the ministry is.                                                    |
-| CEAPE         | `/ceape`        | A ministry project. Out of scope for now: don't build it unless asked.  |
-| Photo Gallery | `/photos`       | Photos organized in folders that come from the ministry's Google Drive. |
+| Page           | Route                        | Content                                                                                                     |
+| -------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Home           | `/`                          | Landing page and the **reference page** for the visual identity (see `DESIGN_SYSTEM.md`).                   |
+| Churches       | `/churches`, `/churches/:id` | Country filter, an overview map (inline SVG, **no Leaflet**, no map requests to third parties), street maps |
+| Events         | `/events`, `/events/:id`     | Upcoming ministry events; past events are never shown. An event with a `churchId` links to its church       |
+| Programs       | `/programs`                  | IVPT's programs, word for word from IVPT's English site, as `<details>` items                               |
+| CEAPE          | `/ceape`                     | Missionary training in Torres Vedras: the old site's text                                                   |
+| Resources      | `/resources`                 | Google Drive folders, in four groups. Titles as published                                                   |
+| Offerings      | `/offerings`                 | Stripe, MB WAY and SEPA transfer, with copy buttons                                                         |
+| About, Beliefs | `/about`, `/about/beliefs`   | Who the ministry is; the ten-point statement of faith                                                       |
+| Contact us     | `/contact-us`                | Form sent by the Worker (see [Contact form](#contact-form)). `?church=<id>` preselects a church             |
+| Photo gallery  | `/photo-gallery`             | One card per conference folder in the ministry's Drive; cards open the folder in a new tab                  |
+| Privacy, Terms | `/privacy`, `/terms`         | Legal text, word for word, in `app-legal-layout`                                                            |
+| 404            | `**`                         | Also shown (with HTTP 404) for unknown events and churches                                                  |
+
+No routes or redirects for the old live site's URLs (`/about-us/`, `/offers/`…).
 
 Dashboard (`dashboard/`, routes under `/dashboard`, auth required):
 
@@ -43,7 +46,7 @@ Dashboard (`dashboard/`, routes under `/dashboard`, auth required):
 - Manage languages and countries.
 - Manage the invitation letters for events.
 
-Current status: the home page and the public layout (navbar, mobile menu, footer) are built; the other public pages are empty stubs being migrated from the colleague's site (see MIGRATION.md while it exists). The dashboard only has a home page. The Offerings page and route don't exist yet. Leaflet isn't installed yet. Only the languages API (`LanguageService`) is wired up. The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
+Current status: the public site is built. The dashboard only has a home page. Only the languages API (`LanguageService`) is wired up: churches, events and the other content come from static data in services (see [Data access](#data-access)). Open tasks for João before launch are in [PENDING.md](PENDING.md). The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
 
 ### Audience and design direction
 
@@ -109,6 +112,16 @@ Code runs on the server too. Guard browser-only APIs (`window`, `document`, `ale
 
 Services use `httpResource` for reads and `HttpClient` for writes, then call `.reload()` on the resource. [language.service.ts](src/app/core/services/language.service.ts) is the reference pattern. API URLs are built from the `API_BASE_URL` token ([api-base-url.ts](src/app/core/tokens/api-base-url.ts)): `''` in development (relative `/api/...` through the proxy), `null` in production because no backend is deployed yet. When it is `null`, `httpResource` request functions return `undefined` (no request) and write methods return `throwError(backendUnavailableError)`. New singleton services use `@Service()` from `@angular/core`.
 
+**Content without an API yet** (churches, events, programs, resources, offerings, photo albums): an English-only interface in `core/models/` and a `@Service()` in `core/services/` that exposes a typed static array as signals, marked `// TODO: replace with the API (httpResource)`. Components only talk to the service, so swapping in the API later doesn't touch them. `EventService` is the reference: it hides past events, and sample entries (`sample: true`) only show in dev mode. Compute dates in services, never with `new Date()` in templates.
+
+### Contact form
+
+- `POST /forms/contact` is handled by the Worker in [server.ts](src/server.ts) before Angular, with the code in [server/contact.ts](src/server/contact.ts). It is not under `/api`: that belongs to the Spring Boot API, and the dev proxy sends every `/api` request there. Validation rules shared with the page live in [utils/contact.ts](src/app/shared/utils/contact.ts).
+- It checks Cloudflare Turnstile and sends the message through Resend. It answers in the ProblemDetail shape, so `errorInterceptor` turns failures into `CONTACT_UNAVAILABLE`, `CONTACT_CAPTCHA`, `CONTACT_SEND_FAILED` or `VALIDATION_ERROR`.
+- Its secrets are listed in [wrangler.jsonc](wrangler.jsonc). Without them the endpoint answers 503 and the page points people to the email. The Turnstile **site key** is public and lives in `src/environments/`.
+- `ng serve` doesn't run the Worker, so in development the form always shows its error message. To test the endpoint: put test values in `.dev.vars` (ignored by git), `pnpm build`, then `npx wrangler dev`. Turnstile's test secret is `1x0000000000000000000000000000000AA`.
+- The page loads Turnstile only when the visitor first moves into the form, as the privacy policy (section 8) says.
+
 ### Shared UI system
 
 - **Variant components** (`app-button`, `app-select`, `app-checkbox`, …) extend [VariantBase](src/app/shared/bases/variant-base.ts). It provides the `disabled`, `variant` (`primary|secondary|tertiary|surface`), `size`, `rounded` and `outline` inputs, plus `iconSize`. Build class lists with `buildVariantClasses({ ...this.variantConfig(), prefix: this.prefix, ... })` from [style-variants.ts](src/app/shared/utils/style-variants.ts). This yields `{prefix}-base role-{style} [{prefix}-outline] {prefix}-size-{size} rounded-*`.
@@ -119,7 +132,9 @@ Services use `httpResource` for reads and `HttpClient` for writes, then call `.r
   - **Navy and secondary never go on top of each other** (1.7:1): with dark backgrounds, text is always light.
   - **Status:** `danger` / `success` for errors and confirmations; `danger-soft` / `success-soft` are their alert backgrounds. Don't use raw Tailwind palette colors (`red-500`, `green-700`…) for status.
 - **Icons**: use `<span appIcon="name" [size]="16"></span>` ([icon.directive.ts](src/app/shared/directives/icon.directive.ts)). Library icons must be registered in [ng-icon-list.ts](src/app/shared/models/ng-icon-list.ts) (Phosphor, Lucide, Tabler, Simple Icons). Custom SVGs go in `shared/icons/`, imported as text in [custom-icon-list.ts](src/app/shared/models/custom-icon-list.ts) (esbuild `.svg` loader plus [svg.d.ts](src/svg.d.ts)). SVGs should use `currentColor`.
-- **Overlays**: `[appOverlay]="templateRef"` ([overlay.directive.ts](src/app/shared/directives/overlay.directive.ts)) wraps CDK Overlay for menus, selects and popovers. It supports click or hover, positioning, Escape/outside-click close, focus return and enter/leave transitions.
+- **Overlays**: `[appOverlay]="templateRef"` ([overlay.directive.ts](src/app/shared/directives/overlay.directive.ts)) wraps CDK Overlay for menus, selects and popovers. It supports click or hover, positioning, Escape/outside-click close, focus return and enter/leave transitions. Panels of links need `[panelInTabOrder]="true"` (so the keyboard reaches them) and a named `<nav>` inside (CDK renders them at the end of `<body>`, outside the landmarks).
+- **Focus rings:** `.ctrl-*` controls, `.text-link` and `.prose` links draw their own. Any other link or button gets the `focus-ring` utility (navy, on light backgrounds) or `focus-ring-on-dark` (light gold, on navy). Never leave the browser's default: it is hard to see on navy.
+- **Inner pages** start with `app-page-header` (breadcrumbs, the `<h1>`, intro, optional photo, as tall as the home hero). Long text goes in `<div class="prose">`, questions in `app-faq`, empty lists in `app-empty-state`, links outside running text in `app-text-link` (it handles new tabs, `mailto:`/`tel:` and the 44px target). All of them can be seen on `/dashboard/demo`. The visual rules taken from the home (bands, cards, panels, spacing) are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md); the shared classes are in `components.css`.
 
 ### Animation and carousels
 
@@ -155,6 +170,38 @@ Pick the tool by the kind of motion:
 
 **Don't add:** smooth-scroll libraries such as Lenis (they hijack native scrolling, which confuses older users and keyboard users), AOS or Rellax (abandoned).
 
+### Content and text
+
+- **English only for now**, the default language. There is no i18n system yet: write strings in the templates and mark each one with `<!-- TODO: i18n -->` (or `// TODO: i18n`), including `alt` texts and `aria-label`s. The language picker lists six languages but changes nothing yet (`SiteLanguageService`).
+- **Copied texts are never rewritten:** the statement of faith, About, CEAPE and the legal pages (the old site's English text), Programs (IVPT's English site). Bible quotations in English use the old site's wording (Matthew 24:14 in King James on the home). Send changes to Isaac.
+- **Names:** the donation page and its links are **Offerings**, and buttons that act say **Make an offering**: never "Donate" or "Give". The centre in Torres Vedras is **CODE**, never COE. **Immersion** is an external site of daily devotionals: link to it, don't describe it.
+- **Links:** every menu link lives in [site-links.ts](src/app/public/layout/site-links.ts), read by the navbar, the mobile menu and the footer, so they can't drift apart. Whether a link is external is decided once, in [utils/link.ts](src/app/shared/utils/link.ts).
+- No identical bordered cards for everything, no `·` middle-dot meta strings ("Madrid · España"), no `→` arrows on links, no single word in a different font. Don't add colors or fonts: if no token fits, ask Isaac.
+
+### Images
+
+- Optimize every photo before adding it: WebP, at most 1920px wide for full-width photos and 1200px for the rest, **metadata stripped** (no GPS). Put them in `public/images/<page>/`.
+- Use `NgOptimizedImage` with `width`/`height` (or `fill` inside a box with a fixed `aspect-ratio`). Only the page's main image gets `priority`. `sizes` accepts only `vw` values.
+- `alt` describes the scene and never names people. Decorative images get `alt=""`. Never the same photo twice on one page.
+- Photos of people from ministry events can be published (consent is collected at each event). Ask Isaac before using photos from any other source; he keeps the photo library.
+
+### Gotchas
+
+- A `hidden` class on a component's host (`<app-button-link class="hidden sm:block">`) loses to the component's own `display` style. Wrap the component in a `<div class="hidden sm:block">`.
+- The `ctrl-*` classes include `w-full`. On a native `<button class="ctrl-base …">` add `w-auto`.
+- Signal Forms sets each field's `name` itself: adding `name="…"` to a `[formField]` is a build error (NG8022).
+- No `<noscript>` inside components: Angular can't hydrate it, and the whole page breaks.
+- An in-page `#id` link goes to the home page because of the base href, and the router only scrolls the window: scroll the layout's scroll area yourself (see `LegalLayout.goTo`).
+- After many edits to the same component the dev server's hot reload can go stale (e.g. a `viewChild` that stays `undefined`). Restart `pnpm start` before debugging further.
+
+### Before finishing UI work
+
+1. `pnpm lint`, `npx tsc -p tsconfig.app.json --noEmit` and `pnpm build` (no budget errors) pass.
+2. Screenshots at **360, 768 and 1280px**, and once with **reduced motion**. No horizontal scroll at 360px.
+3. **Keyboard:** every link and button is reachable with Tab, in a sensible order, with a visible focus ring.
+4. **AXE: 0 violations**, also with menus and panels open. Get it with `npm pack axe-core` into a temporary folder and load `axe.min.js` with Playwright's `addScriptTag({ path })`. Playwright's own Chrome isn't installed on Isaac's machine: launch `playwright-core` with the system Chrome (`executablePath`).
+5. Text over photos measured (see above).
+
 ### Conventions
 
 - The CLI schematics put files in fixed places: components in `shared/components`, services, guards, interceptors and models in `core/`, directives and pipes in `shared/`. Page and layout components go under their feature folder (`public/`, `dashboard/`). Filenames have no `.component` suffix (`button.ts`, class `Button`). Components use external `.html`/`.css` files.
@@ -180,7 +227,6 @@ Comments MUST be short and concise: one line in most cases. The reader to write 
 The project ships these skills in [.claude/skills/](.claude/skills/) (sources and licenses in [SOURCES.md](.claude/skills/SOURCES.md)):
 
 - `new-page`: scaffolds a page with its route, title and SSR render mode.
-- `migrate-page` (temporary, migration branch only): migrates one page of the colleague's site (his Angular port of the Astro site) following MIGRATION.md. Deleted with that file.
 - `frontend-design`: visual direction for new or reworked UI. Brand and product rules in this file win over its defaults.
 - `accessibility`, `seo`, `core-web-vitals`: WCAG 2.2, SEO and performance audits.
 - `gsap-core`, `gsap-scrolltrigger`, `gsap-timeline`, `gsap-performance`, `gsap-plugins`: official GSAP guidance.
