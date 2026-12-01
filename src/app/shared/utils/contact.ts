@@ -90,26 +90,27 @@ function oneLine(value: string): string {
   return value.replace(/[\r\n]+/g, ' ').trim();
 }
 
+// TODO: i18n (decide which language the team's email uses: the page's language or a fixed one)
 /**
- * The plain-text email sent to the team. It is in Portuguese because the team reads Portuguese.
- * Unknown language or church values are dropped rather than echoed.
+ * The plain-text email sent to the team. Unknown language or church values are dropped rather
+ * than echoed.
  */
 export function buildContactEmail(input: ContactInput): { subject: string; text: string } {
   const language = (CONTACT_LANGUAGES as readonly string[]).includes(input.language)
     ? input.language
     : '';
   const church = ID.test(input.church) ? input.church : '';
-  const subject = `[Site] Mensagem de ${oneLine(input.name)}${church ? ` (${church})` : ''}`;
+  const subject = `[Site] Message from ${oneLine(input.name)}${church ? ` (${church})` : ''}`;
   const lines = [
-    `Nome: ${oneLine(input.name)}`,
+    `Name: ${oneLine(input.name)}`,
     `Email: ${oneLine(input.email)}`,
-    `Língua para a resposta: ${language || '—'}`,
-    `Igreja mais próxima: ${church || 'ainda não sabe'}`,
+    `Reply language: ${language || '—'}`,
+    `Nearest church: ${church || "doesn't know yet"}`,
     '',
     input.message,
     '',
     '—',
-    'Enviado pelo formulário de contacto do site. Responda diretamente a este email.',
+    'Sent from the contact form on the website. Reply directly to this email.',
   ];
   return { subject: subject.slice(0, 200), text: lines.join('\n') };
 }
