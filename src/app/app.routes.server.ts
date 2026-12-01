@@ -10,6 +10,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'terms', renderMode: RenderMode.Prerender },
   { path: 'ceape', renderMode: RenderMode.Prerender },
   { path: 'programs', renderMode: RenderMode.Prerender },
+  { path: 'photo-gallery', renderMode: RenderMode.Prerender },
 
   // Public pages whose content comes from the API and changes frequently
   // Home shows the upcoming events, which a prerendered page would freeze at build time
@@ -19,7 +20,6 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'churches', renderMode: RenderMode.Server },
   { path: 'churches/:id', renderMode: RenderMode.Server },
   { path: 'resources', renderMode: RenderMode.Server },
-  { path: 'photo-gallery', renderMode: RenderMode.Prerender },
 
   // Private pages that require authentication and are mostly dynamic
   { path: 'dashboard/**', renderMode: RenderMode.Client },
