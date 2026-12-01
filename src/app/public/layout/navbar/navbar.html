@@ -1,7 +1,11 @@
 <header class="bg-primary text-surface">
   <div class="mx-auto flex h-navbar max-w-6xl items-center gap-3 px-4 sm:px-6 md:px-12">
     <!-- TODO: i18n (aria-label) -->
-    <a routerLink="/" aria-label="Life For All Europe, home page" class="mr-auto shrink-0 rounded">
+    <a
+      routerLink="/"
+      aria-label="Life For All Europe, home page"
+      class="focus-ring-on-dark mr-auto shrink-0 rounded"
+    >
       <img
         ngSrc="/images/brand/lfae-logo-horizontal-white.webp"
         width="171"
@@ -170,7 +174,7 @@
         <li>
           <button
             type="button"
-            class="flex min-h-12 w-full cursor-pointer items-center justify-between rounded-xl px-4 text-lg hover:bg-primary/5"
+            class="focus-ring flex min-h-12 w-full cursor-pointer items-center justify-between rounded-xl px-4 text-lg hover:bg-primary/5"
             [attr.lang]="language.code"
             [attr.aria-current]="language.code === currentLanguage().code ? 'true' : null"
             (click)="chooseLanguage(language.code)"

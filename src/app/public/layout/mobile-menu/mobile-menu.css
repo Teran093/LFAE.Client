@@ -2,7 +2,8 @@
 
 /* Full screen on phones, a sheet on the right from tablets up */
 .mobile-menu {
-  @apply m-0 ml-auto h-dvh max-h-none w-full max-w-none overflow-y-auto bg-primary p-0 text-surface sm:w-[28rem];
+  /* outline-none: the dialog gets focus when it opens, but only its links and buttons need a ring */
+  @apply m-0 ml-auto h-dvh max-h-none w-full max-w-none overflow-y-auto bg-primary p-0 text-surface outline-none sm:w-[28rem];
 }
 .mobile-menu::backdrop {
   @apply bg-primary/60;
@@ -35,7 +36,7 @@
 }
 
 .menu-link {
-  @apply flex min-h-14 items-center gap-2 py-3 font-display text-2xl font-semibold text-surface;
+  @apply focus-ring-on-dark flex min-h-14 items-center gap-2 py-3 font-display text-2xl font-semibold text-surface;
 }
 .menu-link-small {
   @apply min-h-12 py-2 text-xl;

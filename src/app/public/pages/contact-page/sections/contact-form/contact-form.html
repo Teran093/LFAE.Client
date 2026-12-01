@@ -134,7 +134,7 @@
       <input
         id="contact-consent"
         type="checkbox"
-        class="mt-1 size-6 shrink-0 cursor-pointer accent-primary"
+        class="focus-ring mt-1 size-6 shrink-0 cursor-pointer accent-primary"
         [formField]="contactForm.consent"
         [attr.aria-invalid]="contactForm.consent().touched() && contactForm.consent().invalid()"
         [attr.aria-describedby]="
@@ -147,7 +147,7 @@
         I have read and accept the
         <a
           routerLink="/privacy"
-          class="font-semibold text-primary underline decoration-tertiary underline-offset-4"
+          class="focus-ring font-semibold text-primary underline decoration-tertiary underline-offset-4"
           >privacy policy</a
         >.
         <span aria-hidden="true">*</span>

@@ -6,5 +6,5 @@
 
 /* Tall rows (tap targets) with a gold underline on hover */
 .footer-link {
-  @apply inline-flex min-h-11 items-center gap-1 text-base text-surface underline-offset-4 hover:underline hover:decoration-tertiary-light hover:decoration-2;
+  @apply focus-ring-on-dark inline-flex min-h-11 items-center gap-1 text-base text-surface underline-offset-4 hover:underline hover:decoration-tertiary-light hover:decoration-2;
 }
