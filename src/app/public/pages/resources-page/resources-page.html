@@ -8,9 +8,7 @@
   @for (group of groups(); track group.category) {
     <section [attr.aria-labelledby]="'group-' + group.category" class="flex flex-col gap-4">
       <h2 [id]="'group-' + group.category" class="flex items-center gap-3">
-        <span
-          class="icon-tile size-12"
-        >
+        <span class="icon-tile size-12">
           <span [appIcon]="group.icon" [size]="26"></span>
         </span>
         {{ group.label }}
