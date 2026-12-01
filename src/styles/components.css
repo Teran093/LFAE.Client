@@ -117,6 +117,30 @@
       @apply border-l-4 border-tertiary pl-5 font-display text-xl font-semibold;
     }
   }
+
+  /*
+   * A <details> (FAQ, Programs) whose content slides open and closed. Browsers without
+   * ::details-content or interpolate-size simply open it at once, as before.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    .details-animated {
+      /* Lets the height transition to and from "auto" */
+      interpolate-size: allow-keywords;
+
+      &::details-content {
+        block-size: 0;
+        /* No clip margin: the text would spill over the next item's border while closing */
+        overflow: clip;
+        /* allow-discrete keeps the content visible until the closing slide ends */
+        transition:
+          block-size 250ms ease,
+          content-visibility 250ms allow-discrete;
+      }
+      &[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
 }
 
 /*
