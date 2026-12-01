@@ -14,7 +14,7 @@ import {
 } from '../app/shared/utils/contact';
 
 /**
- * Worker secrets and variables for the contact form (set in Cloudflare, see MIGRATION.md).
+ * Worker secrets and variables for the contact form (set in Cloudflare, see wrangler.jsonc).
  * Without them the endpoint answers "unavailable" and the page points people to the email.
  */
 export interface ContactEnv {

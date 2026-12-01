@@ -12,6 +12,7 @@ import {
 import { MinistryEvent } from '../models/ministry-event';
 
 // TODO: replace with the API (httpResource)
+// TODO: store event photos somewhere other than public/images/events: they change with every event
 const EVENTS: MinistryEvent[] = [
   {
     id: 'spanish-conference-2026',
