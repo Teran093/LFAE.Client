@@ -158,6 +158,7 @@ Pick the tool by the kind of motion:
 ### Conventions
 
 - The CLI schematics put files in fixed places: components in `shared/components`, services, guards, interceptors and models in `core/`, directives and pipes in `shared/`. Page and layout components go under their feature folder (`public/`, `dashboard/`). Filenames have no `.component` suffix (`button.ts`, class `Button`). Components use external `.html`/`.css` files.
+- **One folder per component**, named like the component (`page-header/page-header.ts`). Never put a component inside another component's folder, even if they are always used together. To group related components, create a folder named after the group and give each component its own folder inside it (e.g. `shared/components/legal/legal-layout/` and `legal/legal-section/`).
 - Selector prefix is `app`: elements use kebab-case, directives use camelCase attributes.
 - ESLint enforces explicit member accessibility (`public`/`protected`/`private` on every member), `member-ordering` (fields → constructor → methods), `curly`, and the Angular template accessibility rules.
 - Prettier: `printWidth: 100`, Angular parser for HTML.
