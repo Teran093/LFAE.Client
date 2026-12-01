@@ -99,6 +99,14 @@ export const PUBLIC_ROUTES: Routes = [
         title: 'Programs | Life For All Europe',
       },
       {
+        path: 'kingdom-investors',
+        loadComponent: () =>
+          import('../public/pages/kingdom-investors-page/kingdom-investors-page').then(
+            (m) => m.KingdomInvestorsPage,
+          ),
+        title: 'Kingdom Investors | Life For All Europe',
+      },
+      {
         path: 'resources',
         loadComponent: () =>
           import('../public/pages/resources-page/resources-page').then((m) => m.ResourcesPage),
