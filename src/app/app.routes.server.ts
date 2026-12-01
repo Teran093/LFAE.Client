@@ -11,6 +11,7 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'ceape', renderMode: RenderMode.Prerender },
   { path: 'programs', renderMode: RenderMode.Prerender },
   { path: 'photo-gallery', renderMode: RenderMode.Prerender },
+  { path: 'kingdom-investors', renderMode: RenderMode.Prerender },
 
   // Public pages whose content comes from the API and changes frequently
   // Home shows the upcoming events, which a prerendered page would freeze at build time

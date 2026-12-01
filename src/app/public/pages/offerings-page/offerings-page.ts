@@ -1,5 +1,7 @@
 import { Component, inject } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { TextLink } from '../../../shared/components/text-link/text-link';
 import { GivingService } from '../../../core/services/giving.service';
 import { ButtonLink } from '../../../shared/components/button-link/button-link';
 import { CopyButton } from '../../../shared/components/copy-button/copy-button';
@@ -10,7 +12,16 @@ import { CONTACT_EMAIL } from '../../layout/site-links';
 
 /** How to make an offering: Stripe, MB WAY and bank transfer, who receives it, and questions. */
 @Component({
-  imports: [PageHeader, ButtonLink, CopyButton, Faq, IconDirective, RouterLink],
+  imports: [
+    NgOptimizedImage,
+    PageHeader,
+    ButtonLink,
+    CopyButton,
+    Faq,
+    IconDirective,
+    RouterLink,
+    TextLink,
+  ],
   selector: 'app-offerings-page',
   styleUrl: './offerings-page.css',
   templateUrl: './offerings-page.html',
