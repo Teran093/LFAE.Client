@@ -1,0 +1,33 @@
+<section
+  class="mx-auto flex max-w-5xl flex-col gap-10 px-6 py-24 md:px-12 md:py-36"
+  aria-labelledby="mission-title"
+>
+  <h2 id="mission-title" class="max-w-2xl">
+    <!-- TODO: i18n -->
+    Our mission is to fulfil what Jesus laid down in His Word:
+  </h2>
+
+  <figure class="flex flex-col items-center gap-6 text-center">
+    <blockquote>
+      <!--
+        The quote twice: a plain copy for screen readers, and the animated one (split into words)
+        hidden from them, so they always hear one sentence. TODO: i18n (both copies)
+      -->
+      <p class="sr-only">
+        “And this gospel of the kingdom shall be preached in all the world for a witness unto all
+        nations; and then shall the end come.”
+      </p>
+      <p
+        aria-hidden="true"
+        class="mission-quote font-display text-3xl font-bold text-primary text-balance md:text-5xl md:leading-tight"
+      >
+        “And this gospel of the kingdom shall be preached in all the world for a witness unto all
+        nations; and then shall the end come.”
+      </p>
+    </blockquote>
+    <figcaption class="text-lg font-semibold text-tertiary">
+      <!-- TODO: i18n -->
+      <cite class="not-italic">Matthew 24:14</cite>
+    </figcaption>
+  </figure>
+</section>

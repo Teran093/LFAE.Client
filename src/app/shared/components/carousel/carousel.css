@@ -1,0 +1,16 @@
+@reference "#styles.css";
+
+:host {
+  @apply block;
+}
+
+/* Negative margin + slide padding: Embla's recommended way to space slides */
+.carousel-track {
+  @apply -ml-6;
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Slides are projected content (ng-deep: they belong to the parent component) */
+:host ::ng-deep .carousel-track > * {
+  @apply min-w-0 shrink-0 grow-0 basis-[85%] pl-6 md:basis-1/2 lg:basis-1/3;
+}

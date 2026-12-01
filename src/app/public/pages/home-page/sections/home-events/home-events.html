@@ -1,0 +1,27 @@
+@if (events().length) {
+  <!-- Not a named region: the carousel below already is one, called "Upcoming events" -->
+  <section class="bg-primary">
+    <div class="page-container page-section flex flex-col gap-10">
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h2 class="text-surface">
+          <!-- TODO: i18n -->
+          Upcoming events
+        </h2>
+        <a
+          routerLink="/events"
+          class="focus-ring-on-dark inline-flex min-h-11 items-center text-lg font-semibold text-tertiary-light underline underline-offset-4 hover:text-surface"
+        >
+          <!-- TODO: i18n -->
+          See all events
+        </a>
+      </div>
+
+      <!-- TODO: i18n (label) -->
+      <app-carousel class="events-carousel" label="Upcoming events" [onDark]="true" staticFrom="lg">
+        @for (event of events(); track event.id) {
+          <app-event-card role="listitem" [event]="event"></app-event-card>
+        }
+      </app-carousel>
+    </div>
+  </section>
+}

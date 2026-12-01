@@ -1,0 +1,74 @@
+@reference "#styles.css";
+
+:host {
+  @apply block;
+}
+
+/*
+ * Expanding posters (large screens, mouse, motion allowed). The carousel is static here, so the
+ * cards are a plain flex row: the hovered or keyboard-focused card widens a little (flex-grow)
+ * and the others shrink. The card grows under the cursor, so the hover never flickers.
+ * Open, the veil sinks towards the bottom (lighter photo, text still covered) and the photo
+ * zooms out slightly. Both use transforms, so the browser animates them cheaply.
+ * Cards are styled through ::ng-deep because they belong to app-event-card.
+ */
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :host ::ng-deep .events-carousel .carousel-track > app-event-card {
+    flex: 1 1 0;
+    min-width: 0;
+    transition: flex-grow 0.5s cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  :host ::ng-deep .events-carousel .carousel-track > app-event-card:is(:hover, :focus-within) {
+    flex-grow: 1.4;
+  }
+
+  /* A fixed height instead of the aspect ratio, so cards don't change height as they widen */
+  :host ::ng-deep .events-carousel .event-card {
+    aspect-ratio: auto;
+    height: 28rem;
+  }
+
+  /* The text keeps the width of the narrowest card, so its lines never rewrap while resizing */
+  :host ::ng-deep .events-carousel .event-info {
+    @apply p-5;
+    width: min(15rem, 100%);
+  }
+  :host ::ng-deep .events-carousel .event-info h3 {
+    @apply text-xl;
+  }
+
+  /*
+   * Photos as wide as an open card, pinned to the card edge that stays still (left for the first
+   * card, right for the last, centre for the middle one), so they don't reframe while resizing.
+   */
+  :host ::ng-deep .events-carousel .event-photo {
+    right: auto;
+    width: max(100%, 28rem);
+  }
+  :host ::ng-deep .events-carousel app-event-card:last-child .event-photo {
+    right: 0;
+    left: auto;
+  }
+  :host ::ng-deep .events-carousel app-event-card:not(:first-child, :last-child) .event-photo {
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  /* Slightly zoomed in at rest, so the hover can zoom out */
+  :host ::ng-deep .events-carousel .event-photo img {
+    scale: 1.08;
+    transition: scale 0.7s cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  :host ::ng-deep .events-carousel .event-veil {
+    transform-origin: bottom;
+    transition: scale 0.5s cubic-bezier(0.33, 1, 0.68, 1);
+  }
+
+  :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-photo img {
+    scale: 1;
+  }
+  /* Shorter veil: the top of the photo clears up, the text below stays on dark navy */
+  :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-veil {
+    scale: 1 0.8;
+  }
+}

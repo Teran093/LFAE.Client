@@ -52,7 +52,8 @@
     @apply px-3 py-1.5 text-sm;
   }
   .ctrl-size-medium {
-    @apply px-4 py-2 text-base;
+    /* min-h-11: py-2 alone leaves it at 42px, under the 44px target */
+    @apply min-h-11 px-4 py-2 text-base;
   }
   .ctrl-size-large {
     @apply px-6 py-3 text-lg;

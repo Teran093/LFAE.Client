@@ -1,0 +1,48 @@
+<!--
+  Poster card: the photo fills the card, a navy gradient keeps the text readable, and the
+  fixed aspect ratio gives every card the same height. The title link covers the whole card.
+  The event-* classes let a parent restyle the layers (e.g. the home widens the card on hover
+  and pulls the veil back from the photo).
+-->
+<article
+  class="event-card group relative isolate flex aspect-3/4 flex-col justify-end overflow-hidden rounded-2xl bg-primary text-surface ring-1 ring-surface/15 focus-within:ring-4 focus-within:ring-tertiary-light md:aspect-4/5"
+>
+  <div class="event-photo absolute inset-0 -z-20 overflow-hidden">
+    <img
+      [ngSrc]="event().image"
+      fill
+      sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 85vw"
+      [alt]="event().imageAlt"
+      class="object-cover transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transition-none"
+    />
+  </div>
+  <div
+    class="event-veil absolute inset-0 -z-10 bg-linear-to-t from-primary from-30% via-primary/85 via-55% to-primary/0"
+  ></div>
+
+  <!-- Date badge: the start day, large, so the date reads at a glance -->
+  <p
+    class="event-badge absolute top-4 left-4 flex flex-col items-center rounded-xl bg-primary/90 px-4 py-2 leading-tight"
+  >
+    <span class="font-display text-3xl font-extrabold">{{ badge().day }}</span>
+    <span class="text-base font-bold text-tertiary-light">{{ badge().month }}</span>
+  </p>
+
+  <!-- Small gold text (status) goes last, on the solid navy at the bottom, for AA contrast -->
+  <div class="event-info flex flex-col gap-2 p-6">
+    <h3 class="line-clamp-2 text-xl text-balance text-surface md:text-2xl">
+      <a [routerLink]="['/events', event().id]" class="outline-none after:absolute after:inset-0">
+        {{ event().title }}
+      </a>
+    </h3>
+    <p class="flex items-center gap-2">
+      <span appIcon="phosphorCalendarBlank" [size]="20" class="shrink-0 text-tertiary-light"></span>
+      {{ dates() }}
+    </p>
+    <p class="flex items-center gap-2">
+      <span appIcon="phosphorMapPin" [size]="20" class="shrink-0 text-tertiary-light"></span>
+      {{ event().location }}
+    </p>
+    <p class="pt-1 font-bold text-tertiary-light">{{ status() }}</p>
+  </div>
+</article>

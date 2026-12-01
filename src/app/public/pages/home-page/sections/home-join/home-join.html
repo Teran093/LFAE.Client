@@ -1,0 +1,79 @@
+<section
+  class="join mx-auto grid max-w-6xl items-center gap-14 px-6 py-24 md:grid-cols-2 md:gap-16 md:px-12 md:py-32"
+  aria-labelledby="join-title"
+>
+  <!--
+    Photo album: three polaroids, slightly tilted (their final tilt is CSS, so it shows without
+    animation too). GSAP moves the outer slot: it drops into place (data-drop) and moves at its
+    own speed (data-depth). The inner polaroid keeps its CSS tilt, which straightens on hover.
+    The stacking is fixed (z-0, z-10, z-20), also on hover: third over second over first.
+  -->
+  <div class="relative h-112 md:h-144">
+    <div class="absolute inset-[12%] z-0 rounded-full bg-tertiary-light/30 blur-3xl"></div>
+
+    <div data-depth="-10" data-drop="-14" class="photo-slot absolute top-2 left-0 z-0 w-[72%]">
+      <figure class="polaroid -rotate-4">
+        <div class="relative aspect-16/10 overflow-hidden rounded-sm">
+          <!-- TODO: i18n (alt) -->
+          <img
+            ngSrc="/images/home/join-sisters-embracing.webp"
+            fill
+            sizes="(min-width: 768px) 34vw, 72vw"
+            alt="Two women embracing at a conference"
+            class="object-cover"
+          />
+        </div>
+      </figure>
+    </div>
+
+    <div data-depth="8" data-drop="16" class="photo-slot absolute top-[22%] right-0 z-10 w-[42%]">
+      <figure class="polaroid rotate-5">
+        <div class="relative aspect-3/4 overflow-hidden rounded-sm">
+          <!-- TODO: i18n (alt) -->
+          <img
+            ngSrc="/images/home/join-brothers-embracing.webp"
+            fill
+            sizes="(min-width: 768px) 20vw, 42vw"
+            alt="Two men embracing during a conference"
+            class="object-cover"
+          />
+        </div>
+      </figure>
+    </div>
+
+    <div
+      data-depth="-4"
+      data-drop="-10"
+      class="photo-slot absolute bottom-0 left-[6%] z-20 w-[62%]"
+    >
+      <figure class="polaroid -rotate-2">
+        <div class="relative aspect-16/10 overflow-hidden rounded-sm">
+          <!-- TODO: i18n (alt) -->
+          <img
+            ngSrc="/images/home/join-laughing.webp"
+            fill
+            sizes="(min-width: 768px) 30vw, 62vw"
+            alt="Church members laughing together at a conference"
+            class="object-cover"
+          />
+        </div>
+      </figure>
+    </div>
+  </div>
+
+  <div class="flex flex-col items-start gap-6">
+    <h2 id="join-title" class="text-3xl sm:text-4xl lg:text-5xl">
+      <!-- TODO: i18n -->
+      Join us in sharing God's love and transforming lives across Europe.
+    </h2>
+    <p class="max-w-prose">
+      <!-- TODO: i18n -->
+      Curious to know more about who we are and what we stand for? Learn about our story, our
+      values, and the vision God has placed in our hearts.
+    </p>
+    <app-button-link link="/about" size="large" rounded="medium">
+      <!-- TODO: i18n -->
+      About us
+    </app-button-link>
+  </div>
+</section>

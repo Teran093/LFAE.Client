@@ -1,0 +1,60 @@
+@reference "#styles.css";
+
+:host {
+  @apply block;
+}
+
+/* Navy with a soft blue-green light from the top corner, for depth */
+.give {
+  background:
+    radial-gradient(
+      ellipse at 0% 0%,
+      color-mix(in srgb, var(--color-secondary) 55%, transparent),
+      transparent 60%
+    ),
+    var(--color-primary);
+  /* The seam can fall on half a pixel, letting the light page show through: cover it */
+  box-shadow: 0 1px 0 var(--color-primary-active);
+}
+
+/*
+ * The bottom melts into the footer's darker navy (above the rings, below the text), so the band
+ * and the footer join without a visible edge.
+ */
+.give::after {
+  @apply pointer-events-none absolute inset-x-0 bottom-0 -z-1 h-2/5 content-[''];
+  background: linear-gradient(to bottom, transparent, var(--color-primary-active));
+}
+
+/* Gold glow plus thin rings around the crown, fading out towards the edges */
+.give-art {
+  background:
+    radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-tertiary-light) 24%, transparent),
+      transparent 38%
+    ),
+    repeating-radial-gradient(
+      circle,
+      transparent 0 3.9rem,
+      color-mix(in srgb, var(--color-tertiary-light) 22%, transparent) 3.9rem 4rem
+    );
+  mask-image: radial-gradient(circle, #000 15%, transparent 68%);
+}
+
+/* The crown in gold: the image only gives the shape, so it reads as the source of the light */
+.give-crown {
+  background-color: var(--color-tertiary-light);
+  mask: url("/images/brand/lfae-crown-white.webp") center / contain no-repeat;
+  opacity: 0.3;
+}
+
+/* The light grows a little while the offering button is hovered or focused */
+@media (prefers-reduced-motion: no-preference) {
+  .give-art {
+    transition: scale 0.8s cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  .give:has(.give-cta a:is(:hover, :focus-visible)) .give-art {
+    scale: 1.06;
+  }
+}

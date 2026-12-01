@@ -1,1 +1,177 @@
-<p>ceape-page works!</p>
+<!-- TODO: i18n (intro) -->
+<app-page-header
+  heading="CEAPE"
+  intro="Missionary training in Torres Vedras, Portugal."
+  [image]="headerImage"
+></app-page-header>
+
+<!--
+  Ministry copy: copied word for word from the old site (docs/audit/pages/ceape), same headings
+  and order (in sentence case). The only change: COE is written CODE (the colleague's decision).
+-->
+<!-- TODO: i18n -->
+<div class="page-container page-section grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
+  <div class="flex min-w-0 flex-col gap-16">
+    <section aria-labelledby="vision-title" class="prose">
+      <h2 id="vision-title">Vision and purpose</h2>
+      <p>
+        CEAPE (Center for the Advancement of Gospel Propagation) is a response to the urgent need to
+        prepare workers for the Lord’s great harvest. As it says in Matthew 9:37–38:
+      </p>
+      <blockquote>
+        <p>
+          “The harvest is plentiful but the workers are few. Ask the Lord of the harvest, therefore,
+          to send out workers into his harvest field.”
+        </p>
+        <p class="mt-2 font-sans text-base font-normal"><em>— Matthew 9:37–38 (NIV)</em></p>
+      </blockquote>
+      <p>
+        Our purpose is to train missionaries committed to fulfilling the Great Commission, according
+        to Mark 16:15:
+      </p>
+      <blockquote>
+        <p>“He said to them, ‘Go into all the world and preach the gospel to all creation.’”</p>
+        <p class="mt-2 font-sans text-base font-normal"><em>— Mark 16:15 (NIV)</em></p>
+      </blockquote>
+      <p>
+        Since 1998, CEAPE has been cooperating with this move of God—preparing, shaping, and sending
+        people transformed by the Word and by the Spirit.<br />
+        CEAPE is a place of consecration and growth, leading people to put the Word into practice.
+      </p>
+      <p>
+        Through the prophetic word—received as light and direction—we cultivate in each participant
+        a simple, humble, and reverent heart toward the Word, as taught in Isaiah 66:2:
+      </p>
+      <blockquote>
+        <p>
+          “These are the ones I look on with favor: those who are humble and contrite in spirit, and
+          who tremble at my word.”
+        </p>
+        <p class="mt-2 font-sans text-base font-normal"><em>— Isaiah 66:2 (NIV)</em></p>
+      </blockquote>
+      <p>
+        The process of refinement brings about a supernatural transformation, equipping missionaries
+        for every good work. With a solid foundation in the Bible, prayer, gospel preaching, and
+        close connection with local churches, we form faithful and useful laborers, ready to fulfill
+        their mission with excellence.
+      </p>
+    </section>
+
+    <section aria-labelledby="where-title" class="grid gap-8 md:grid-cols-2 md:items-center">
+      <div class="prose">
+        <h2 id="where-title">Where are we?</h2>
+        <p>
+          CEAPE is located at the
+          <strong>Life for All Europe Work Center (CODE)</strong>, situated at:
+        </p>
+        <p>
+          <strong>R. Simão 20, 2560-044 A dos Cunhados<br />Torres Vedras, Portugal.</strong>
+        </p>
+      </div>
+      <div class="relative aspect-4/3 overflow-hidden rounded-xl">
+        <!-- TODO: i18n (alt) -->
+        <img
+          ngSrc="/images/churches/torres-vedras.webp"
+          fill
+          sizes="(min-width: 768px) 30vw, 100vw"
+          alt="The CODE building in Torres Vedras, with a wide flight of steps at the entrance."
+          class="object-cover"
+        />
+      </div>
+    </section>
+
+    <section aria-labelledby="routine-title" class="routine flex flex-col gap-6">
+      <div class="prose">
+        <h2 id="routine-title">Our routine</h2>
+        <p>
+          We live intensely the practice of the Christian life, with spiritual disciplines that
+          shape our character and ministry:
+        </p>
+      </div>
+      <ul class="grid gap-3 sm:grid-cols-2">
+        @for (item of routine; track item) {
+          <li
+            class="routine-item card flex items-center gap-3 px-5 py-4 font-display text-lg font-bold"
+          >
+            <span appIcon="phosphorCheckCircle" [size]="24" class="shrink-0 text-tertiary"></span>
+            {{ item }}
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="facilities-title" class="prose">
+      <h2 id="facilities-title">Facilities and accommodations</h2>
+      <p>We offer a complete and welcoming structure to receive missionaries:</p>
+      <ul>
+        @for (item of facilities; track item) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    </section>
+
+    <section aria-labelledby="team-title" class="prose">
+      <h2 id="team-title">Coordination team</h2>
+      <p>We have a trained and dedicated team prepared to serve with excellence and love:</p>
+      <ul>
+        @for (member of team; track member.role) {
+          <li>
+            <strong>{{ member.role }}</strong> – {{ member.task }}
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <aside aria-label="CEAPE at a glance" class="lg:sticky lg:top-8 lg:self-start">
+    <div class="flex flex-col gap-6 rounded-xl bg-primary p-6 text-surface">
+      <p class="font-display text-4xl font-extrabold text-tertiary-light">Since 1998</p>
+      <div class="flex flex-col gap-1 border-t border-surface/25 pt-5">
+        <p class="font-bold text-tertiary-light">Location</p>
+        <p>Torres Vedras, Portugal</p>
+      </div>
+      <ul class="flex flex-col gap-1 border-t border-surface/25 pt-5">
+        @for (contact of contacts; track contact.href) {
+          <li>
+            <a
+              [href]="contact.href"
+              class="flex min-h-11 items-center gap-3 font-semibold wrap-anywhere underline underline-offset-4 hover:text-tertiary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tertiary-light"
+            >
+              <span
+                [appIcon]="contact.icon"
+                [size]="20"
+                class="shrink-0 text-tertiary-light"
+              ></span>
+              <span>
+                {{ contact.label }}
+                <span class="sr-only">({{ contact.action }})</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<section aria-labelledby="join-title" class="bg-primary text-surface">
+  <div class="page-container page-section flex flex-col gap-6">
+    <h2 id="join-title" class="text-surface">Join us</h2>
+    <p class="max-w-[60ch] text-xl">
+      If you feel called to be a last-hour worker, come and be equipped at CEAPE!
+    </p>
+    <p class="font-display text-2xl font-bold text-tertiary-light">
+      “The harvest is plentiful… then the end will come!”
+    </p>
+    <ul class="flex flex-wrap gap-3 pt-2">
+      @for (contact of contacts; track contact.href) {
+        <li>
+          <app-button-link [link]="contact.href" variant="surface" size="large" rounded="medium">
+            <span [appIcon]="contact.icon" [size]="20"></span>
+            {{ contact.action }}
+          </app-button-link>
+        </li>
+      }
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,6 @@
+@reference "#styles.css";
+
+/* The link looks like app-button: its colors and sizes come from styles/controls.css */
+:host {
+  @apply inline-flex;
+}

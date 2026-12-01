@@ -5,3 +5,52 @@
 .active-effect {
   @apply active:bg-linear-to-b active:from-black/15 active:to-black/15;
 }
+
+/*
+ * The home hero's slow zoom-out, for any main photo at the top of a page. CSS, not GSAP: GSAP
+ * loads after the first paint, so the photo would jump. Only transform moves, so the photo (the
+ * LCP) still paints right away.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .anim-photo-zoom {
+    animation: photo-zoom 8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* A short fade and grow for content that replaces other content (e.g. "Copy" → "Copied"). */
+@media (prefers-reduced-motion: no-preference) {
+  .anim-swap-in {
+    animation: swap-in 200ms ease-out;
+  }
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes photo-zoom {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+/*
+ * Focus ring for links and buttons that don't get one from .ctrl-base or .text-link: the
+ * browser's default is hard to see on navy. Same shape as the controls' ring.
+ */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+/* On navy (navbar, mobile menu, footer): light gold, like .text-link-on-dark */
+@utility focus-ring-on-dark {
+  &:focus-visible {
+    outline: 2px solid var(--color-tertiary-light);
+    outline-offset: 2px;
+  }
+}

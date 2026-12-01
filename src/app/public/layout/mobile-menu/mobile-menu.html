@@ -1,0 +1,127 @@
+<!-- TODO: i18n (all strings and aria-labels in this file) -->
+<dialog
+  #dialog
+  id="mobile-menu"
+  class="mobile-menu"
+  aria-labelledby="mobile-menu-title"
+  (close)="isOpen.set(false)"
+>
+  <div class="relative isolate flex min-h-full flex-col gap-8 overflow-hidden px-6 pt-4 pb-10">
+    <!-- The crown, large and faint, as in the hero and the give band -->
+    <img
+      ngSrc="/images/brand/lfae-crown-white.webp"
+      width="1024"
+      height="613"
+      alt=""
+      class="pointer-events-none absolute -right-32 -bottom-16 -z-10 w-md max-w-none opacity-[0.03]"
+    />
+
+    <div class="flex h-navbar shrink-0 items-center justify-between">
+      <h2 id="mobile-menu-title" class="text-2xl text-surface">Menu</h2>
+      <app-button
+        variant="surface"
+        [outline]="true"
+        rounded="large"
+        class="shrink-0"
+        (clicked)="close()"
+      >
+        <span appIcon="phosphorX" [size]="22"></span>
+        Close
+      </app-button>
+    </div>
+
+    <nav aria-label="Main navigation">
+      <ul class="flex flex-col">
+        @for (item of nav; track item.label) {
+          @if (item.kind === "group") {
+            <li class="border-b border-surface/15 py-4">
+              <p class="pb-1 text-base font-bold text-tertiary-light">{{ item.label }}</p>
+              <ul class="flex flex-col">
+                @for (child of item.children; track child.link) {
+                  <li>
+                    <ng-container
+                      [ngTemplateOutlet]="menuLink"
+                      [ngTemplateOutletContext]="{ $implicit: child, small: true }"
+                    ></ng-container>
+                  </li>
+                }
+              </ul>
+            </li>
+          } @else {
+            <li class="border-b border-surface/15">
+              <ng-container
+                [ngTemplateOutlet]="menuLink"
+                [ngTemplateOutletContext]="{ $implicit: item, small: false }"
+              ></ng-container>
+            </li>
+          }
+        }
+      </ul>
+    </nav>
+
+    <app-button-link
+      link="/offerings"
+      variant="tertiary"
+      size="large"
+      rounded="medium"
+      (click)="close()"
+    >
+      <span appIcon="phosphorHandHeart" [size]="24"></span>
+      <!-- TODO: i18n -->
+      Offerings
+    </app-button-link>
+
+    <section aria-labelledby="mobile-menu-languages" class="flex flex-col gap-3">
+      <h3 id="mobile-menu-languages" class="text-base font-bold text-tertiary-light">Language</h3>
+      <ul class="grid grid-cols-2 gap-2">
+        @for (language of languages; track language.code) {
+          <li>
+            <button
+              type="button"
+              class="focus-ring-on-dark flex min-h-12 w-full items-center justify-between rounded-lg px-4 text-left text-lg ring-1 ring-surface/30"
+              [class.bg-surface]="language.code === current()"
+              [class.text-primary]="language.code === current()"
+              [attr.lang]="language.code"
+              [attr.aria-pressed]="language.code === current()"
+              (click)="current.set(language.code)"
+            >
+              {{ language.name }}
+              @if (language.code === current()) {
+                <span appIcon="phosphorCheckBold" [size]="16"></span>
+              }
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  </div>
+</dialog>
+
+<!-- One menu row: big text and a full-width tap target -->
+<ng-template #menuLink let-link let-small="small">
+  @if (isExternal(link.link)) {
+    <a
+      [href]="link.link"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="menu-link"
+      [class.menu-link-small]="small"
+      (click)="close()"
+    >
+      {{ link.label }}
+      <span appIcon="phosphorArrowUpRight" [size]="20"></span>
+      <span class="sr-only">(opens in a new tab)</span>
+    </a>
+  } @else {
+    <a
+      [routerLink]="link.link"
+      routerLinkActive="is-current"
+      ariaCurrentWhenActive="page"
+      class="menu-link"
+      [class.menu-link-small]="small"
+      (click)="close()"
+    >
+      {{ link.label }}
+    </a>
+  }
+</ng-template>

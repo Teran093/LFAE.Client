@@ -1,0 +1,37 @@
+<button
+  type="button"
+  class="ctrl-base ctrl-outline ctrl-size-medium min-h-11 w-auto rounded-md font-semibold"
+  [class]="onDark() ? 'role-surface' : 'role-primary'"
+  (click)="copy()"
+>
+  <!-- Two blocks, so the new content fades in each time the state changes -->
+  @if (state() === "copied") {
+    <span class="inline-flex items-center gap-2" animate.enter="anim-swap-in">
+      <span appIcon="phosphorCheckBold" [size]="20"></span>
+      <!-- TODO: i18n -->
+      Copied
+    </span>
+  } @else {
+    <span class="inline-flex items-center gap-2" animate.enter="anim-swap-in">
+      <span appIcon="phosphorCopy" [size]="20"></span>
+      {{ label() }}
+    </span>
+  }
+</button>
+<!-- TODO: i18n -->
+<p class="sr-only" aria-live="polite">
+  @if (state() === "copied") {
+    Copied
+  }
+</p>
+@if (state() === "failed") {
+  <!-- TODO: show this message in a toast once there is a toast component -->
+  <!-- TODO: i18n -->
+  <p
+    class="mt-2 text-base font-semibold"
+    [class]="onDark() ? 'text-surface' : 'text-danger'"
+    role="alert"
+  >
+    Couldn't copy: select the text instead.
+  </p>
+}

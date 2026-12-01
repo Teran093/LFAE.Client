@@ -1,0 +1,178 @@
+<div class="flex flex-col gap-4 p-8 overflow-y-auto">
+  <div>
+    <h1>Demo Page</h1>
+    <p>This is a simple demo page for testing components and features.</p>
+  </div>
+
+  <div class="flex w-full flex-col gap-3">
+    <!-- Options that apply to every component below -->
+    <div class="flex w-fit items-center gap-2">
+      <app-button size="medium" (clicked)="disable.set(!disable())"> Disable </app-button>
+      <app-button [outline]="true" size="medium" (clicked)="outline.set(!outline())">
+        Outlines
+      </app-button>
+
+      <!-- Fixed width so the button does not change size when the label changes -->
+      <app-select class="block w-36" [(value)]="size">
+        <app-select-option label="Small" value="small"></app-select-option>
+        <app-select-option label="Medium" value="medium"></app-select-option>
+        <app-select-option label="Large" value="large"></app-select-option>
+      </app-select>
+
+      <app-select class="block w-36" [(value)]="variant">
+        <app-select-option label="Primary" value="primary"></app-select-option>
+        <app-select-option label="Secondary" value="secondary"></app-select-option>
+        <app-select-option label="Tertiary" value="tertiary"></app-select-option>
+        <app-select-option label="Surface" value="surface"></app-select-option>
+      </app-select>
+    </div>
+
+    <h2 class="text-xl font-bold">Button Components</h2>
+
+    <div class="flex w-fit items-center gap-2 py-2" [class]="previewClasses()">
+      <app-button
+        [variant]="variant()"
+        [disabled]="disable()"
+        [outline]="outline()"
+        [size]="size()"
+        class="w-36"
+      >
+        {{ variant() }}
+      </app-button>
+      <app-button-link link="/events" [variant]="variant()" [outline]="outline()" [size]="size()">
+        Internal link
+      </app-button-link>
+      <app-button-link
+        link="https://oquetemosvistoeouvido.com.br/category/imersao/imersao-ingles/"
+        [variant]="variant()"
+        [outline]="outline()"
+        [size]="size()"
+      >
+        External link
+      </app-button-link>
+    </div>
+
+    <h2 class="text-xl font-bold">Select Components</h2>
+
+    <div class="flex w-fit items-center gap-2 py-2" [class]="previewClasses()">
+      <app-select
+        class="block w-44"
+        placeholder="Choose a place"
+        [(value)]="place"
+        [variant]="variant()"
+        [disabled]="disable()"
+        [outline]="outline()"
+        [size]="size()"
+      >
+        <app-select-option label="Home" value="home" icon="lucideHome"></app-select-option>
+        <app-select-option label="Keys" value="keys" icon="lucideKey"></app-select-option>
+        <app-select-option label="Search" value="search" icon="tablerSearch"></app-select-option>
+        <app-select-option
+          label="Disabled"
+          value="closed"
+          icon="phosphorEmpty"
+          [disabled]="true"
+        ></app-select-option>
+      </app-select>
+    </div>
+
+    <h2 class="text-xl font-bold">Checkbox Components</h2>
+
+    <div class="flex w-fit items-center gap-2 py-2" [class]="previewClasses()">
+      <app-checkbox
+        [variant]="variant()"
+        [(checked)]="checkboxValue"
+        [disabled]="disable()"
+        [outline]="outline()"
+        [size]="size()"
+      ></app-checkbox>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="text-xl font-bold">Typography</h2>
+
+    <div class="flex flex-col gap-4 py-2">
+      <div>
+        <h1>Welcome home</h1>
+        <h2>Join us this Sunday</h2>
+        <h3>Youth meeting</h3>
+        <h4>Every Friday</h4>
+      </div>
+
+      <p class="max-w-prose">
+        This paragraph uses the text font at the base size. Open the browser DevTools, inspect it
+        and check that the rendered font is Fira Sans, while the headings above use Manrope.
+      </p>
+
+      <div class="flex flex-wrap gap-6">
+        <p class="font-display text-2xl font-light">Manrope 300</p>
+        <p class="font-display text-2xl font-bold">Manrope 700</p>
+        <p class="font-display text-2xl font-extrabold">Manrope 800</p>
+        <p class="text-2xl">Fira Sans 400</p>
+        <p class="text-2xl font-medium">Fira Sans 500</p>
+        <p class="text-2xl font-bold">Fira Sans 700</p>
+        <p class="text-2xl italic">Fira Sans italic</p>
+      </div>
+
+      <!-- Character coverage: every letter must be drawn with the page fonts, not a fallback -->
+      <div class="flex flex-col gap-2">
+        <p lang="ro">Ș ț ă î â · Ł ą ę ż · Ř ů ě · Ő ű · Ğ ı İ ş · ë ç · ß ä ö ü · ã õ ç ñ</p>
+        <p lang="uk">Ласкаво просимо · Ґанок, єдність, їжа, Київ</p>
+        <p lang="ru">Добро пожаловать</p>
+        <p lang="bg">Добре дошли · Българският език</p>
+        <p lang="sr">Добродошли · Ђ ђ Ћ ћ Џ џ</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared pieces for the inner pages of the public site -->
+  <section id="inner-pages" class="flex flex-col gap-8" aria-labelledby="inner-pages-title">
+    <h2 id="inner-pages-title" class="text-xl font-bold">Inner page pieces</h2>
+
+    <app-page-header
+      heading="Sample page"
+      intro="A short sample intro that sits under the heading of an inner page."
+      [crumbs]="sampleCrumbs"
+    ></app-page-header>
+
+    <app-page-header
+      heading="Sample page with a photo"
+      intro="The same header with a photo behind a navy veil."
+      [image]="sampleImage"
+    >
+      <div class="flex flex-wrap gap-3">
+        <app-button-link link="/" variant="surface" size="large" rounded="medium">
+          Sample action
+        </app-button-link>
+      </div>
+    </app-page-header>
+
+    <div class="prose">
+      <h2>Sample prose heading</h2>
+      <p>
+        Sample paragraph for long pages. It checks the line length, the spacing and
+        <a href="/">a link inside running text</a>.
+      </p>
+      <ul>
+        <li>First sample item</li>
+        <li>Second sample item with <strong>bold text</strong></li>
+      </ul>
+      <h3>Sample subheading</h3>
+      <ol>
+        <li>Numbered sample item</li>
+        <li>Another numbered sample item</li>
+      </ol>
+      <blockquote>A sample quotation.</blockquote>
+    </div>
+
+    <app-faq class="max-w-3xl" [items]="sampleFaq"></app-faq>
+
+    <app-empty-state
+      heading="Nothing here yet"
+      text="A sample line that explains why the list is empty and what to do next."
+    >
+      <app-button-link link="/" size="large" rounded="medium">Sample action</app-button-link>
+    </app-empty-state>
+  </section>
+</div>

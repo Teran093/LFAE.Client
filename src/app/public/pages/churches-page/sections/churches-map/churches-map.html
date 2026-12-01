@@ -1,0 +1,30 @@
+<div
+  class="map-frame relative overflow-hidden rounded-xl bg-white ring-1 ring-primary/10"
+  role="img"
+  [attr.aria-label]="label()"
+>
+  <img
+    ngSrc="/images/churches/overview-map.svg"
+    width="600"
+    height="450"
+    alt=""
+    class="block h-auto w-full"
+  />
+  <svg
+    [attr.viewBox]="viewBox"
+    class="absolute inset-0 size-full"
+    aria-hidden="true"
+    focusable="false"
+  >
+    @for (dot of dots(); track dot.id) {
+      <circle
+        class="map-dot fill-primary stroke-surface transition-opacity duration-300 motion-reduce:transition-none"
+        [attr.cx]="dot.x"
+        [attr.cy]="dot.y"
+        r="10"
+        stroke-width="3"
+        [style.opacity]="country() && country() !== dot.country ? 0.2 : 1"
+      />
+    }
+  </svg>
+</div>

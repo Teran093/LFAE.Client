@@ -1,4 +1,6 @@
 @reference "#styles.css";
+
+/* No scroll of its own: the layout scrolls the page and the footer together */
 :host {
-  @apply bg-surface flex size-full flex-col;
+  @apply block grow bg-surface;
 }

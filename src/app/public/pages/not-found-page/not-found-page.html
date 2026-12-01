@@ -1,5 +1,32 @@
-<section class="flex flex-col items-start gap-4 p-6">
-  <h1>Page not found</h1>
-  <p>The page you are looking for doesn't exist or has been moved.</p>
-  <a routerLink="/" class="inline-flex min-h-11 items-center underline">Go to the home page</a>
-</section>
+<!-- TODO: i18n (every text on this page) -->
+<app-page-header
+  heading="Page not found"
+  intro="The page you are looking for doesn't exist or has been moved."
+></app-page-header>
+
+<div class="page-container page-section flex flex-col gap-12">
+  <div class="flex flex-col items-start gap-5">
+    <p class="max-w-[60ch] text-xl">It may have moved, or the address may contain a mistake.</p>
+    <app-button-link link="/" size="large" rounded="medium">Go to the home page</app-button-link>
+  </div>
+
+  <nav aria-labelledby="sections-title" class="flex flex-col gap-6">
+    <h2 id="sections-title">Main sections</h2>
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      @for (section of sections; track section.link) {
+        <li>
+          <a
+            [routerLink]="section.link"
+            class="card flex min-h-20 items-center gap-4 p-3 font-display text-xl font-bold text-primary transition-shadow duration-200 hover:ring-primary/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+          >
+            <!-- The home's icon tile (resources section), smaller -->
+            <span class="icon-tile size-14">
+              <span [appIcon]="section.icon" [size]="26"></span>
+            </span>
+            {{ section.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+</div>

@@ -1,0 +1,25 @@
+<app-page-header [heading]="heading()" [intro]="intro()"></app-page-header>
+
+<div class="page-container page-section grid gap-12 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16">
+  <!-- TODO: i18n (aria-label, heading) -->
+  <nav aria-labelledby="toc-title" class="lg:sticky lg:top-8 lg:self-start">
+    <h2 id="toc-title" class="mb-3 text-lg">On this page</h2>
+    <ol class="flex flex-col border-l-2 border-primary/20">
+      @for (section of sections(); track section.id()) {
+        <li>
+          <a
+            [href]="path + '#' + section.id()"
+            (click)="goTo($event, section.id())"
+            class="-ml-0.5 flex min-h-11 items-center border-l-2 border-transparent py-1 pl-4 text-base text-primary hover:border-tertiary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            {{ section.heading() }}
+          </a>
+        </li>
+      }
+    </ol>
+  </nav>
+
+  <div class="prose min-w-0 [&_section]:scroll-mt-8">
+    <ng-content></ng-content>
+  </div>
+</div>

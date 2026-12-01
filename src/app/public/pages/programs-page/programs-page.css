@@ -1,0 +1,4 @@
+@reference "#styles.css";
+:host {
+  @apply flex grow flex-col bg-surface;
+}

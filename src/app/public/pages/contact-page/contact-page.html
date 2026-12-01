@@ -1,0 +1,51 @@
+<!-- Intro: the colleague's wording -->
+<!-- TODO: i18n (heading, intro) -->
+<app-page-header
+  heading="Contact us"
+  intro="If you are interested in getting to know us better, send us a message and we will contact you."
+></app-page-header>
+
+<div class="page-container page-section grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+  <app-contact-form class="min-w-0"></app-contact-form>
+
+  <!-- Translated from the colleague's project -->
+  <!-- TODO: i18n -->
+  <aside aria-label="Other ways to reach us" class="flex flex-col gap-8 lg:pt-2">
+    <section
+      aria-labelledby="email-title"
+      class="flex flex-col gap-3 rounded-xl bg-primary p-6 text-surface"
+    >
+      <h2 id="email-title" class="text-2xl text-surface">General email</h2>
+      <a
+        [href]="'mailto:' + email"
+        class="inline-flex min-h-11 items-center gap-2 font-semibold wrap-anywhere underline underline-offset-4 hover:text-tertiary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tertiary-light"
+      >
+        <span appIcon="phosphorEnvelope" [size]="22" class="shrink-0 text-tertiary-light"></span>
+        {{ email }}
+      </a>
+      <p>
+        Have questions or comments? Write to us at this address. You can also visit one of our
+        <a
+          routerLink="/churches"
+          class="focus-ring-on-dark font-semibold underline underline-offset-4 hover:text-tertiary-light"
+          >churches</a
+        >
+        on a Sunday.
+      </p>
+    </section>
+
+    <section aria-labelledby="follow-title" class="flex flex-col gap-3">
+      <h2 id="follow-title" class="text-2xl">Follow us</h2>
+      <ul class="flex flex-col gap-2">
+        @for (channel of channels; track channel.link) {
+          <li>
+            <app-text-link [link]="channel.link" class="gap-3 text-lg">
+              <span [appIcon]="channel.icon" [size]="22"></span>
+              {{ channel.label }}
+            </app-text-link>
+          </li>
+        }
+      </ul>
+    </section>
+  </aside>
+</div>

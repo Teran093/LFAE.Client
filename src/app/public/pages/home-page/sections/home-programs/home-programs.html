@@ -1,0 +1,96 @@
+<section class="page-container page-section flex flex-col gap-8" aria-labelledby="programs-title">
+  <h2 id="programs-title">
+    <!-- TODO: i18n -->
+    Training and tools
+  </h2>
+
+  <div class="grid gap-6 md:grid-cols-5">
+    <!-- Immersion is featured: navy, wider, and its photo beside the text on large screens -->
+    <article
+      class="group grid overflow-hidden rounded-xl bg-primary text-surface md:col-span-3 lg:grid-cols-2"
+    >
+      <div class="relative aspect-4/3 overflow-hidden lg:aspect-auto lg:min-h-88">
+        <!-- TODO: i18n (alt) -->
+        <img
+          ngSrc="/images/home/program-immersion.webp"
+          fill
+          sizes="(min-width: 1024px) 30vw, (min-width: 768px) 60vw, 100vw"
+          alt="A hand holding a printed daily devotional"
+          class="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
+        />
+      </div>
+      <div class="flex flex-col items-start gap-4 p-6 md:p-8">
+        <h3 class="text-surface">
+          <!-- TODO: i18n -->
+          Immersion
+        </h3>
+        <p class="text-xl font-bold text-tertiary-light">
+          <!-- TODO: i18n -->
+          Daily devotionals
+        </p>
+
+        <!-- One devotional per weekday: the row shows it at a glance, with today highlighted -->
+        <!-- TODO: i18n (aria-label) -->
+        <ul class="flex flex-wrap gap-2" aria-label="A devotional for every day of the week">
+          @for (day of weekdays; track day) {
+            <li
+              class="rounded-full px-3 py-1 text-base font-semibold"
+              [class]="
+                day === today
+                  ? 'bg-tertiary-light text-primary'
+                  : 'text-surface ring-1 ring-surface/40'
+              "
+            >
+              {{ day }}
+              @if (day === today) {
+                <!-- TODO: i18n -->
+                <span class="sr-only">(today)</span>
+              }
+            </li>
+          }
+        </ul>
+
+        <app-button-link class="mt-auto" [link]="immersionUrl" variant="surface" rounded="medium">
+          <!-- TODO: i18n -->
+          Read the devotionals
+        </app-button-link>
+      </div>
+    </article>
+
+    <article class="card group flex flex-col md:col-span-2">
+      <div class="relative aspect-4/3 overflow-hidden">
+        <!-- TODO: i18n (alt) -->
+        <img
+          ngSrc="/images/home/program-ceape.webp"
+          fill
+          sizes="(min-width: 768px) 40vw, 100vw"
+          alt="Students in a training session at CEAPE"
+          class="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none"
+        />
+      </div>
+      <div class="flex grow flex-col items-start gap-4 p-6 md:p-8">
+        <!--
+          The name and the founding year share one baseline and the same size, so they read as a
+          single, aligned line: decades of training, at a glance
+        -->
+        <div class="flex w-full flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h3 class="text-3xl leading-none sm:text-4xl">CEAPE</h3>
+          <p class="flex items-baseline gap-2 leading-none">
+            <!-- TODO: i18n -->
+            <span class="text-base font-semibold">Since</span>
+            <span class="font-display text-3xl font-extrabold text-tertiary sm:text-4xl">1998</span>
+          </p>
+        </div>
+        <p class="flex items-start gap-2">
+          <span appIcon="phosphorMapPin" [size]="20" class="mt-1 shrink-0 text-tertiary"></span>
+          <!-- TODO: i18n -->
+          Missionary training in Torres Vedras, Portugal.
+        </p>
+        <app-button-link class="mt-auto" link="/ceape" [outline]="true" rounded="medium">
+          <!-- TODO: i18n -->
+          Learn about CEAPE
+        </app-button-link>
+      </div>
+    </article>
+  </div>
+</section>

@@ -1,0 +1,5 @@
+<!-- tabindex="-1": the "On this page" links move focus here, so keyboard users land on it -->
+<section [id]="id()" tabindex="-1" [attr.aria-labelledby]="id() + '-title'">
+  <h2 [id]="id() + '-title'">{{ heading() }}</h2>
+  <ng-content></ng-content>
+</section>

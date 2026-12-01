@@ -1,0 +1,10 @@
+@reference "#styles.css";
+
+:host {
+  @apply block min-h-full;
+}
+
+/* The crown fades out towards the photo, so it never sits on top of the faces */
+.hero-crown {
+  mask-image: linear-gradient(to right, black 35%, transparent 85%);
+}

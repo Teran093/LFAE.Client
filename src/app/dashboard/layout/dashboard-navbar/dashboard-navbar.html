@@ -1,16 +1,19 @@
 <header
   class="shrink-0 grid grid-cols-[1fr_auto_1fr] items-center justify-between bg-tertiary p-2 grow"
 >
-  <!-- TODO: Replace the text wordmark with the real logo file once it's added to public/ -->
-  <a
-    routerLink="/"
-    class="inline-flex min-h-11 items-center justify-self-start font-display text-lg font-bold whitespace-nowrap text-white"
-    >Life for All | Europe</a
-  >
+  <a routerLink="/" aria-label="Navigate to home page" class="text-white">
+    <img
+      ngSrc="/images/brand/lfae-logo-horizontal-white.webp"
+      width="171"
+      height="40"
+      priority
+      alt="Life For All Europe"
+    />
+  </a>
 
   <nav aria-label="Main navigation" class="flex items-center">
     <ul class="grid grid-flow-col auto-cols-max list-none gap-5">
-      <li><app-nav-link navTitle="Demo" link="/demo"></app-nav-link></li>
+      <li><app-nav-link navTitle="Demo" link="/dashboard/demo"></app-nav-link></li>
     </ul>
   </nav>
 

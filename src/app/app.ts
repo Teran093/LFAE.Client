@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+/** Root component: only hosts the router, which loads the public site or the dashboard. */
 @Component({
   imports: [RouterOutlet],
   selector: 'app-root',

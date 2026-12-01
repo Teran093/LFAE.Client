@@ -2,24 +2,42 @@ import { afterNextRender, DestroyRef, ElementRef, inject } from '@angular/core';
 
 type Gsap = typeof import('gsap').gsap;
 type ScrollTriggerStatic = typeof import('gsap/ScrollTrigger').ScrollTrigger;
+type SplitTextStatic = typeof import('gsap/SplitText').SplitText;
 
 /** What a GSAP setup function receives. */
 export interface GsapTools {
   gsap: Gsap;
   ScrollTrigger: ScrollTriggerStatic;
+  /** Only present when requested with `{ splitText: true }`. */
+  SplitText?: SplitTextStatic;
+}
+
+/** Optional plugins, loaded only by the components that need them. */
+export interface GsapOptions {
+  /** Splits text into words or characters (e.g. to animate a quote word by word). */
+  splitText?: boolean;
 }
 
 let tools: Promise<GsapTools> | undefined;
+let splitText: Promise<SplitTextStatic> | undefined;
 
 /** Loads GSAP and ScrollTrigger once, on demand, so they stay out of the initial bundle. */
-export function loadGsap(): Promise<GsapTools> {
+export function loadGsap(options: GsapOptions = {}): Promise<GsapTools> {
   tools ??= Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(
     ([{ gsap }, { ScrollTrigger }]) => {
       gsap.registerPlugin(ScrollTrigger);
       return { gsap, ScrollTrigger };
     },
   );
-  return tools;
+  if (!options.splitText) {
+    return tools;
+  }
+
+  splitText ??= Promise.all([tools, import('gsap/SplitText')]).then(([{ gsap }, { SplitText }]) => {
+    gsap.registerPlugin(SplitText);
+    return SplitText;
+  });
+  return Promise.all([tools, splitText]).then(([base, SplitText]) => ({ ...base, SplitText }));
 }
 
 /**
@@ -29,14 +47,14 @@ export function loadGsap(): Promise<GsapTools> {
  * - Skipped entirely when the user prefers reduced motion, so content is shown as is.
  * - Selector strings (e.g. `'.card'`) only match elements inside this component.
  * - ScrollTriggers use the page's scroll container: in this app the window never scrolls.
- * - Every animation and ScrollTrigger is reverted when the component is destroyed.
+ * - Every animation, ScrollTrigger and SplitText is reverted when the component is destroyed.
  *
  * @example
  * injectGsap(({ gsap }) => {
  *   gsap.from('.card', { y: 40, opacity: 0, stagger: 0.15, scrollTrigger: { trigger: '.cards' } });
  * });
  */
-export function injectGsap(setup: (tools: GsapTools) => void): void {
+export function injectGsap(setup: (tools: GsapTools) => void, options: GsapOptions = {}): void {
   const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   let matchMedia: ReturnType<Gsap['matchMedia']> | undefined;
   let destroyed = false;
@@ -47,7 +65,7 @@ export function injectGsap(setup: (tools: GsapTools) => void): void {
   });
 
   afterNextRender(async () => {
-    const gsapTools = await loadGsap();
+    const gsapTools = await loadGsap(options);
     // The component may be gone while GSAP was loading
     if (destroyed) {
       return;

@@ -1,0 +1,214 @@
+<!-- TODO: i18n (every text in this form) -->
+<form
+  novalidate
+  class="flex flex-col gap-6"
+  aria-labelledby="contact-form-title"
+  (focusin)="startTurnstileOnce()"
+  (submit)="onSubmit($event)"
+>
+  <div class="flex flex-col gap-2">
+    <h2 id="contact-form-title">Send a message</h2>
+    <p>
+      Fields marked with <span aria-hidden="true">*</span
+      ><span class="sr-only">an asterisk</span> are required.
+    </p>
+  </div>
+
+  @if (showSummary() && errorList().length) {
+    <div
+      #summary
+      tabindex="-1"
+      role="alert"
+      class="flex flex-col gap-2 rounded-xl border-2 border-danger bg-danger-soft p-5 text-danger outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+    >
+      <p class="font-bold">
+        {{
+          errorList().length === 1
+            ? "There is 1 field to fix:"
+            : "There are " + errorList().length + " fields to fix:"
+        }}
+      </p>
+      <ul class="list-disc pl-6">
+        @for (error of errorList(); track error.id) {
+          <li>
+            <a
+              [href]="'#' + error.id"
+              class="underline underline-offset-4"
+              (click)="focusField($event, error.id)"
+            >
+              {{ error.message }}
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+
+  <div class="flex flex-col gap-2">
+    <label for="contact-name" class="font-bold">Name <span aria-hidden="true">*</span></label>
+    <input
+      id="contact-name"
+      type="text"
+      autocomplete="name"
+      class="form-input"
+      [formField]="contactForm.name"
+      [attr.aria-invalid]="contactForm.name().touched() && contactForm.name().invalid()"
+      [attr.aria-describedby]="
+        contactForm.name().touched() && contactForm.name().invalid() ? 'contact-name-error' : null
+      "
+    />
+    @if (contactForm.name().touched() && contactForm.name().errors().length) {
+      <p id="contact-name-error" class="font-semibold text-danger">
+        {{ contactForm.name().errors()[0].message }}
+      </p>
+    }
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="contact-email" class="font-bold">Email <span aria-hidden="true">*</span></label>
+    <input
+      id="contact-email"
+      type="email"
+      autocomplete="email"
+      spellcheck="false"
+      class="form-input"
+      [formField]="contactForm.email"
+      [attr.aria-invalid]="contactForm.email().touched() && contactForm.email().invalid()"
+      [attr.aria-describedby]="
+        contactForm.email().touched() && contactForm.email().invalid()
+          ? 'contact-email-error'
+          : null
+      "
+    />
+    @if (contactForm.email().touched() && contactForm.email().errors().length) {
+      <p id="contact-email-error" class="font-semibold text-danger">
+        {{ contactForm.email().errors()[0].message }}
+      </p>
+    }
+  </div>
+
+  <div class="grid gap-6 sm:grid-cols-2">
+    <div class="flex flex-col gap-2">
+      <label for="contact-language" class="font-bold">Preferred language for the reply</label>
+      <select id="contact-language" class="form-input" [formField]="contactForm.language">
+        @for (language of languages; track language.code) {
+          <option [value]="language.code">{{ language.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="flex flex-col gap-2">
+      <label for="contact-church" class="font-bold">Nearest church</label>
+      <select id="contact-church" class="form-input" [formField]="contactForm.church">
+        <option value="">I don't know yet</option>
+        @for (church of churches(); track church.id) {
+          <option [value]="church.id">{{ church.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <label for="contact-message" class="font-bold">Message <span aria-hidden="true">*</span></label>
+    <textarea
+      id="contact-message"
+      rows="7"
+      class="form-input"
+      [formField]="contactForm.message"
+      [attr.aria-invalid]="contactForm.message().touched() && contactForm.message().invalid()"
+      [attr.aria-describedby]="
+        contactForm.message().touched() && contactForm.message().invalid()
+          ? 'contact-message-error'
+          : null
+      "
+    ></textarea>
+    @if (contactForm.message().touched() && contactForm.message().errors().length) {
+      <p id="contact-message-error" class="font-semibold text-danger">
+        {{ contactForm.message().errors()[0].message }}
+      </p>
+    }
+  </div>
+
+  <div class="flex flex-col gap-2">
+    <!-- The label wraps the checkbox, so the gap between them is clickable too -->
+    <label class="flex cursor-pointer items-start gap-3">
+      <input
+        id="contact-consent"
+        type="checkbox"
+        class="focus-ring mt-1 size-6 shrink-0 cursor-pointer accent-primary"
+        [formField]="contactForm.consent"
+        [attr.aria-invalid]="contactForm.consent().touched() && contactForm.consent().invalid()"
+        [attr.aria-describedby]="
+          contactForm.consent().touched() && contactForm.consent().invalid()
+            ? 'contact-consent-error'
+            : null
+        "
+      />
+      <span>
+        I have read and accept the
+        <a
+          routerLink="/privacy"
+          class="focus-ring font-semibold text-primary underline decoration-tertiary underline-offset-4"
+          >privacy policy</a
+        >.
+        <span aria-hidden="true">*</span>
+      </span>
+    </label>
+    @if (contactForm.consent().touched() && contactForm.consent().errors().length) {
+      <p id="contact-consent-error" class="font-semibold text-danger">
+        {{ contactForm.consent().errors()[0].message }}
+      </p>
+    }
+  </div>
+
+  <!-- Honeypot: off-screen and skipped by keyboards and screen readers; only bots fill it in -->
+  <div aria-hidden="true" class="absolute left-[-9999px] h-px w-px overflow-hidden">
+    <label for="contact-website">Leave this field empty</label>
+    <input
+      id="contact-website"
+      type="text"
+      tabindex="-1"
+      autocomplete="off"
+      [formField]="contactForm.website"
+    />
+  </div>
+
+  <!-- Cloudflare Turnstile draws its check here once the visitor moves into the form -->
+  <div #turnstile class="min-h-16.25"></div>
+
+  <div class="flex flex-col items-start gap-4">
+    <app-button type="submit" size="large" rounded="medium" [disabled]="status() === 'sending'">
+      {{ status() === "sending" ? "Sending…" : "Send message" }}
+    </app-button>
+
+    <div aria-live="polite" class="w-full">
+      @switch (status()) {
+        @case ("sent") {
+          <p class="rounded-xl bg-success-soft p-5 font-semibold text-success">
+            Thank you! Your message has been sent. We will reply by email as soon as possible.
+          </p>
+        }
+        @case ("unavailable") {
+          <p class="rounded-xl bg-danger-soft p-5 font-semibold text-danger">
+            The form can't send messages yet. Please write to
+            <a [href]="'mailto:' + email" class="underline underline-offset-4">{{ email }}</a
+            >.
+          </p>
+        }
+        @case ("captcha") {
+          <p class="rounded-xl bg-danger-soft p-5 font-semibold text-danger">
+            We couldn't confirm the security check. Please try again, or write to
+            <a [href]="'mailto:' + email" class="underline underline-offset-4">{{ email }}</a
+            >.
+          </p>
+        }
+        @case ("failed") {
+          <p class="rounded-xl bg-danger-soft p-5 font-semibold text-danger">
+            Your message couldn't be sent. Please try again later, or write to
+            <a [href]="'mailto:' + email" class="underline underline-offset-4">{{ email }}</a
+            >.
+          </p>
+        }
+      }
+    </div>
+  </div>
+</form>

@@ -17,9 +17,12 @@ export class Button extends VariantBase {
   protected readonly prefix = 'ctrl';
 
   public active = input<boolean>(false);
+  /** "button" by default: a bare <button> inside a <form> would submit it. */
+  public type = input<'button' | 'submit' | 'reset'>('button');
   /** Horizontal alignment of the content. */
   public align = input<Align>('center');
-  public tabindex = input<number>(-1);
+  /** Keep 0 so keyboard users can reach the button; -1 removes it from the Tab order. */
+  public tabindex = input<number>(0);
   /** Options of the dropdown menu. Without options, it's a plain button. */
   public menuOptions = input<MenuOption[]>();
   public menuPlaceholder = input<string>();

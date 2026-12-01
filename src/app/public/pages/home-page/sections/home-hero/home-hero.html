@@ -1,0 +1,54 @@
+<section
+  class="hero relative isolate flex min-h-[calc(100dvh-var(--spacing-navbar))] items-end overflow-hidden bg-primary"
+>
+  <!-- TODO: i18n (alt) -->
+  <img
+    ngSrc="/images/home/hero-worship.webp"
+    fill
+    priority
+    sizes="100vw"
+    alt="Young people worshipping together at a conference"
+    class="anim-photo-zoom -z-20 object-cover object-[70%_30%]"
+  />
+
+  <!-- Navy veil behind the text: from the bottom on phones, from the left on wider screens -->
+  <div
+    class="-z-10 absolute inset-0 bg-linear-to-t from-primary via-primary/92 to-primary/25 md:bg-linear-to-r md:via-primary/70 md:to-primary/0"
+  ></div>
+
+  <!-- Large crown on the left, over the navy veil and away from the faces -->
+  <img
+    ngSrc="/images/brand/lfae-crown-white.webp"
+    width="1024"
+    height="613"
+    alt=""
+    class="hero-crown pointer-events-none absolute top-1/2 -left-40 -z-10 w-208 max-w-none -translate-y-1/2 opacity-[0.07]"
+  />
+
+  <div class="flex w-full max-w-6xl flex-col gap-6 px-6 pt-32 pb-16 md:px-12 md:pb-24">
+    <h1 class="max-w-3xl text-surface">
+      <!-- TODO: i18n -->
+      The place to find the words that make you feel the presence of God
+    </h1>
+    <p class="text-xl font-bold text-tertiary-light md:text-2xl">
+      <!-- TODO: i18n -->
+      Follow the path of God
+    </p>
+    <div class="flex flex-wrap gap-3 pt-2">
+      <app-button-link link="/churches" variant="surface" size="large" rounded="medium">
+        <!-- TODO: i18n -->
+        Find a church
+      </app-button-link>
+      <app-button-link
+        link="/events"
+        variant="surface"
+        [outline]="true"
+        size="large"
+        rounded="medium"
+      >
+        <!-- TODO: i18n -->
+        Upcoming events
+      </app-button-link>
+    </div>
+  </div>
+</section>

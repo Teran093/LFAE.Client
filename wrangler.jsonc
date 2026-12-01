@@ -4,21 +4,27 @@
   "main": "./dist/LFAE.Client/server/server.mjs",
   "compatibility_date": "2026-11-27",
   "compatibility_flags": ["nodejs_compat"],
+  // Secrets live in Cloudflare (Workers → lfae-client → Settings → Variables and Secrets, type
+  // Secret), never here. Locally, put test values in .dev.vars (ignored by git).
+  // TODO: set the contact form secrets in production: TURNSTILE_SECRET_KEY, RESEND_API_KEY,
+  // CONTACT_TO and CONTACT_FROM (see ContactEnv in src/server/contact.ts)
   "observability": {
     "logs": {
       "enabled": true,
       "head_sampling_rate": 1,
       "invocation_logs": true,
-      "persist": true
+      "persist": true,
     },
     "traces": {
       "enabled": false,
       "head_sampling_rate": 1,
-      "persist": true
-    }
+      "persist": true,
+    },
   },
   "assets": {
     "directory": "./dist/LFAE.Client/browser",
-    "binding": "ASSETS"
-  }
+    "binding": "ASSETS",
+    // Serve prerendered pages (about/index.html) at /about, without a redirect to /about/
+    "html_handling": "drop-trailing-slash",
+  },
 }

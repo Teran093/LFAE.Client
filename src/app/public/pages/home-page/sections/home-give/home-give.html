@@ -1,0 +1,48 @@
+<section class="give relative isolate overflow-hidden" aria-labelledby="give-title">
+  <!--
+    Light spreading from the crown: a gold glow and rings that fade outwards (the gospel reaching
+    every nation). Low on the right on phones, beside the text on large screens.
+  -->
+  <div
+    class="give-art pointer-events-none absolute top-[75%] left-full -z-10 size-224 -translate-1/2 lg:top-1/2 lg:left-[76%]"
+    aria-hidden="true"
+  >
+    <div
+      class="give-crown absolute top-1/2 left-1/2 aspect-1024/613 w-[20rem] -translate-1/2"
+    ></div>
+  </div>
+
+  <div class="mx-auto flex max-w-6xl flex-col items-start gap-6 px-6 pt-20 pb-40 md:px-12 md:py-28">
+    <h2 id="give-title" class="max-w-lg text-4xl text-surface sm:text-5xl">
+      <!-- TODO: i18n -->
+      Support this work
+    </h2>
+    <p class="max-w-md text-xl text-surface">
+      <!-- TODO: i18n -->
+      Your offering helps us preach the gospel and care for the churches across Europe.
+    </p>
+
+    <div class="flex flex-col items-start gap-5 pt-2">
+      <app-button-link
+        class="give-cta"
+        link="/offerings"
+        variant="tertiary"
+        size="large"
+        rounded="medium"
+      >
+        <span appIcon="phosphorHandHeart" [size]="24"></span>
+        <!-- TODO: i18n -->
+        Make an offering
+      </app-button-link>
+      <!-- TODO: i18n -->
+      <p class="text-base text-surface">
+        Questions about offerings? Write to
+        <a
+          href="mailto:staff@lifeforall-europe.org"
+          class="focus-ring-on-dark font-semibold text-surface underline decoration-tertiary-light underline-offset-4 hover:decoration-2"
+          >staff&#64;lifeforall-europe.org</a
+        >
+      </p>
+    </div>
+  </div>
+</section>

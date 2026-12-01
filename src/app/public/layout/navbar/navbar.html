@@ -1,56 +1,191 @@
-<header
-  class="shrink-0 grid grid-cols-[1fr_auto_1fr] items-center justify-between bg-primary p-2 grow"
->
-  <!-- TODO: Replace the text wordmark with the real logo file once it's added to public/ -->
-  <a
-    routerLink="/"
-    class="inline-flex min-h-11 items-center justify-self-start font-display text-lg font-bold whitespace-nowrap text-white"
-    >Life for All | Europe</a
-  >
+<header class="bg-primary text-surface">
+  <div class="mx-auto flex h-navbar max-w-6xl items-center gap-3 px-4 sm:px-6 md:px-12">
+    <!-- TODO: i18n (aria-label) -->
+    <a
+      routerLink="/"
+      aria-label="Life For All Europe, home page"
+      class="focus-ring-on-dark mr-auto flex min-h-11 shrink-0 items-center rounded"
+    >
+      <img
+        ngSrc="/images/brand/lfae-logo-horizontal-white.webp"
+        width="171"
+        height="40"
+        priority
+        alt=""
+        class="h-8 w-auto sm:h-10"
+      />
+    </a>
 
-  <nav aria-label="Main navigation" class="flex items-center">
-    <ul class="grid grid-flow-col auto-cols-max list-none gap-5">
-      <li><app-nav-link navTitle="Events" link="/events"></app-nav-link></li>
-      <li><app-nav-link navTitle="Churches" link="/churches"></app-nav-link></li>
-      <li>
-        <app-nav-link
-          navTitle="Immersion"
-          link="https://oquetemosvistoeouvido.com.br/category/imersao/imersao-ingles/"
-        ></app-nav-link>
-      </li>
-      <li><app-nav-link navTitle="CEAPE" link="/ceape"></app-nav-link></li>
-      <li><app-nav-link navTitle="About Us" link="/about"></app-nav-link></li>
-      <li>
-        <app-nav-link navTitle="More">
-          <app-nav-link navTitle="Photo Gallery" link="/photos"></app-nav-link>
-          <app-nav-link navTitle="Resources" link="/resources"></app-nav-link>
-        </app-nav-link>
-      </li>
-    </ul>
-  </nav>
+    <!-- Desktop links. On smaller screens the same links live in the mobile menu -->
+    <!-- TODO: i18n (aria-label) -->
+    <nav aria-label="Main navigation" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        @for (item of nav; track item.label) {
+          <li>
+            @if (item.kind === "group") {
+              <button
+                #groupTrigger="appOverlay"
+                type="button"
+                class="nav-link"
+                [class.is-current]="isGroupActive(item.children)"
+                [appOverlay]="groupPanel"
+                orientation="start"
+                [overlayOffset]="12"
+                overlayClasses="rounded-2xl"
+                [panelInTabOrder]="true"
+              >
+                {{ item.label }}
+                <span
+                  appIcon="phosphorCaretDown"
+                  [size]="16"
+                  class="transition-transform duration-200 motion-reduce:transition-none"
+                  [class.rotate-180]="groupTrigger.isOpen()"
+                ></span>
+              </button>
+              <!-- CDK renders panels at the end of <body>: a named nav keeps them in a landmark -->
+              <ng-template #groupPanel>
+                <nav [attr.aria-label]="item.label">
+                  <ul
+                    class="flex w-80 flex-col gap-1 rounded-2xl bg-surface p-2 text-primary shadow-2xl"
+                  >
+                    @for (child of item.children; track child.link) {
+                      <li>
+                        <ng-container
+                          [ngTemplateOutlet]="panelLink"
+                          [ngTemplateOutletContext]="{ $implicit: child }"
+                        ></ng-container>
+                      </li>
+                    }
+                  </ul>
+                </nav>
+              </ng-template>
+            } @else {
+              <a
+                class="nav-link"
+                [routerLink]="item.link"
+                routerLinkActive="is-current"
+                ariaCurrentWhenActive="page"
+              >
+                {{ item.label }}
+              </a>
+            }
+          </li>
+        }
+      </ul>
+    </nav>
 
-  <div class="flex items-center justify-self-end gap-2">
-    <app-select variant="surface" [outline]="true" [menuOffset]="4">
-      <app-select-option label="EN"></app-select-option>
-      <app-select-option label="ES"></app-select-option>
-      <app-select-option label="PT"></app-select-option>
-    </app-select>
-    <app-button variant="surface" [outline]="true">Donate</app-button>
+    <!--
+      Language: the code in the bar, each language by its own name in the list. Wrapped because
+      .nav-link sets its own display, which would win over `hidden`. In the mobile menu below lg.
+    -->
+    <div class="hidden lg:block">
+      <!-- TODO: i18n (aria-label) -->
+      <button
+        #langTrigger="appOverlay"
+        type="button"
+        class="nav-link"
+        [appOverlay]="languagePanel"
+        orientation="end"
+        [overlayOffset]="12"
+        overlayClasses="rounded-2xl"
+        [panelInTabOrder]="true"
+      >
+        <span appIcon="phosphorGlobe" [size]="20"></span>
+        <!-- The name must contain the visible code, so voice control users can say "EN" (WCAG 2.5.3) -->
+        <span class="sr-only">Language: {{ currentLanguage().name }},</span>
+        <span class="uppercase">{{ currentLanguage().code }}</span>
+        <span
+          appIcon="phosphorCaretDown"
+          [size]="16"
+          class="transition-transform duration-200 motion-reduce:transition-none"
+          [class.rotate-180]="langTrigger.isOpen()"
+        ></span>
+      </button>
+    </div>
+
+    <!--
+      Offerings stays in the bar from tablets up; on phones it heads the mobile menu. The wrapper hides
+      it because the component's own display style would win over a `hidden` class on its host.
+    -->
+    <div class="hidden sm:block">
+      <app-button-link link="/offerings" variant="tertiary" rounded="medium">
+        <span appIcon="phosphorHandHeart" [size]="20"></span>
+        <!-- TODO: i18n -->
+        Offerings
+      </app-button-link>
+    </div>
+
+    <!-- A visible "Menu" label, not just the icon: clearer for older visitors -->
+    <button
+      type="button"
+      class="ctrl-base role-surface ctrl-outline ctrl-size-medium w-auto shrink-0 gap-2 rounded-lg lg:hidden"
+      aria-haspopup="dialog"
+      aria-controls="mobile-menu"
+      [attr.aria-expanded]="mobileMenu.isOpen()"
+      (click)="mobileMenu.open()"
+    >
+      <span appIcon="phosphorList" [size]="22"></span>
+      <!-- TODO: i18n -->
+      Menu
+    </button>
   </div>
-
-  <!-- <button
-    type="button"
-    class="md:hidden"
-    aria-label="Open navigation menu"
-    [attr.aria-expanded]="mobileMenuOpen()"
-    aria-controls="mobile-nav"
-    (click)="mobileMenuOpen.set(!mobileMenuOpen())"
-  > -->
-  <!-- Hamburger icon -->
-  <!-- </button> -->
 </header>
 
-<!-- TODO: Mobile navigation menu, toggled by the hamburger button above -->
-<!-- <nav id="mobile-nav" aria-label="Mobile navigation"> -->
-<!-- Navigation buttons, mobile version -->
-<!-- </nav> -->
+<app-mobile-menu #mobileMenu></app-mobile-menu>
+
+<!-- A link in a dropdown panel: name, short description and a mark for other sites -->
+<ng-template #panelLink let-child>
+  @if (isExternal(child.link)) {
+    <a
+      [href]="child.link"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="panel-link"
+      (click)="closePanels()"
+    >
+      <span class="flex items-center gap-1 font-display font-bold">
+        {{ child.label }}
+        <span appIcon="phosphorArrowUpRight" [size]="16"></span>
+      </span>
+      <span class="text-base text-primary/80">{{ child.description }}</span>
+      <!-- TODO: i18n -->
+      <span class="sr-only">(opens in a new tab)</span>
+    </a>
+  } @else {
+    <a
+      [routerLink]="child.link"
+      routerLinkActive="bg-primary/5"
+      ariaCurrentWhenActive="page"
+      class="panel-link"
+      (click)="closePanels()"
+    >
+      <span class="font-display font-bold">{{ child.label }}</span>
+      <span class="text-base text-primary/80">{{ child.description }}</span>
+    </a>
+  }
+</ng-template>
+
+<ng-template #languagePanel>
+  <!-- A named nav, like the link panels, so the panel is inside a landmark -->
+  <!-- TODO: i18n (aria-label) -->
+  <nav aria-label="Languages">
+    <ul class="flex w-56 flex-col gap-1 rounded-2xl bg-surface p-2 text-primary shadow-2xl">
+      @for (language of languages; track language.code) {
+        <li>
+          <button
+            type="button"
+            class="focus-ring flex min-h-12 w-full cursor-pointer items-center justify-between rounded-xl px-4 text-lg hover:bg-primary/5"
+            [attr.lang]="language.code"
+            [attr.aria-current]="language.code === currentLanguage().code ? 'true' : null"
+            (click)="chooseLanguage(language.code)"
+          >
+            {{ language.name }}
+            @if (language.code === currentLanguage().code) {
+              <span appIcon="phosphorCheckBold" [size]="16" class="text-tertiary"></span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  </nav>
+</ng-template>

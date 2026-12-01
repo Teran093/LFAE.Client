@@ -7,22 +7,25 @@ The application has two areas:
 - **Public site**: lets visitors find a church, see upcoming events, give an offering, download resources and learn about the ministry.
 - **Dashboard**: a private area where the ministry team manages events, churches, languages, countries and event invitation letters.
 
-> **Status:** early development. The architecture, shared UI components and design tokens are in place. Most pages are still placeholders.
+> **Status:** the public site is built. Its content still comes from static data in services until the API is ready, and the site is in English only until there is an i18n system. Open tasks before launch are in [PENDING.md](PENDING.md).
 
 ## Features
 
 ### Public site
 
-| Page          | Route        | Description                                           |
-| ------------- | ------------ | ----------------------------------------------------- |
-| Home          | `/`          | Ministry landing page                                 |
-| Churches      | `/churches`  | Church directory with an interactive map (Leaflet)    |
-| Events        | `/events`    | Events organized by the ministry and its churches     |
-| Offerings     | _planned_    | How to give to the ministry                           |
-| Resources     | `/resources` | Downloadable material, such as the brand identity kit |
-| About Us      | `/about`     | The ministry's story and mission                      |
-| CEAPE         | `/ceape`     | A ministry project (coming later)                     |
-| Photo Gallery | `/photos`    | Photo albums from the ministry's Google Drive         |
+| Page          | Route                        | Description                                               |
+| ------------- | ---------------------------- | --------------------------------------------------------- |
+| Home          | `/`                          | Ministry landing page                                     |
+| Churches      | `/churches`, `/churches/:id` | Church directory with a map, directions and meeting times |
+| Events        | `/events`, `/events/:id`     | Upcoming events of the ministry and its churches          |
+| Programs      | `/programs`                  | The programs of the Instituto Vida Para Todos             |
+| CEAPE         | `/ceape`                     | The ministry's missionary training centre                 |
+| Resources     | `/resources`                 | Downloadable material in Google Drive                     |
+| Offerings     | `/offerings`                 | How to make an offering (online, MB WAY or bank transfer) |
+| About us      | `/about`, `/about/beliefs`   | Who the ministry is and its statement of faith            |
+| Contact us    | `/contact-us`                | Contact form                                              |
+| Photo gallery | `/photo-gallery`             | Conference photo albums in the ministry's Google Drive    |
+| Legal         | `/privacy`, `/terms`         | Privacy policy and terms of service                       |
 
 ### Dashboard (`/dashboard`)
 

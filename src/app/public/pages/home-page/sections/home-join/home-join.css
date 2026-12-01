@@ -1,0 +1,6 @@
+@reference "#styles.css";
+
+:host {
+  /* Clip the photos while they drop in from the sides; clip (unlike hidden) keeps the page scroll */
+  @apply block overflow-x-clip bg-white;
+}

@@ -1,1 +1,54 @@
-<p>photo-gallery-page works!</p>
+<!-- TODO: i18n (heading) -->
+<app-page-header heading="Photo gallery"></app-page-header>
+
+<div class="page-container page-section">
+  <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    @for (album of albums(); track album.id) {
+      <li>
+        <a
+          [href]="album.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="card group flex h-full flex-col transition-shadow duration-200 hover:shadow-md hover:ring-primary/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-reduce:transition-none"
+        >
+          <!-- The banner repeats the title below, so it is decorative -->
+          <div class="relative aspect-video overflow-hidden bg-primary">
+            @if (album.image) {
+              <img
+                [ngSrc]="album.image"
+                fill
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                alt=""
+                class="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+              />
+            } @else {
+              <img
+                ngSrc="/images/brand/lfae-crown-white.webp"
+                width="1024"
+                height="613"
+                alt=""
+                class="absolute top-1/2 left-1/2 w-2/5 -translate-x-1/2 -translate-y-1/2 opacity-90"
+              />
+            }
+          </div>
+          <div class="flex grow items-start justify-between gap-4 p-5">
+            <h2 class="text-xl md:text-2xl">{{ album.title }}</h2>
+            <span
+              appIcon="phosphorArrowUpRight"
+              [size]="24"
+              class="mt-1 shrink-0 text-tertiary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+            ></span>
+            <!-- TODO: i18n -->
+            <span class="sr-only">(Google Drive, opens in a new tab)</span>
+          </div>
+        </a>
+      </li>
+    } @empty {
+      <li class="sm:col-span-2 lg:col-span-3">
+        <!-- TODO: i18n (heading) -->
+        <app-empty-state heading="Photo albums are coming soon" icon="phosphorFolderOpen">
+        </app-empty-state>
+      </li>
+    }
+  </ul>
+</div>

@@ -1,0 +1,50 @@
+@reference "#styles.css";
+
+/* Full screen on phones, a sheet on the right from tablets up */
+.mobile-menu {
+  /* outline-none: the dialog gets focus when it opens, but only its links and buttons need a ring */
+  @apply m-0 ml-auto h-dvh max-h-none w-full max-w-none overflow-y-auto bg-primary p-0 text-surface outline-none sm:w-md;
+}
+.mobile-menu::backdrop {
+  @apply bg-primary/60;
+}
+
+/* Slides in from the right; @starting-style gives the first frame of the opening */
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-menu,
+  .mobile-menu::backdrop {
+    transition:
+      translate 0.35s cubic-bezier(0.33, 1, 0.68, 1),
+      opacity 0.35s ease,
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+  .mobile-menu:not([open]) {
+    translate: 100% 0;
+  }
+  .mobile-menu:not([open])::backdrop {
+    opacity: 0;
+  }
+  @starting-style {
+    .mobile-menu[open] {
+      translate: 100% 0;
+    }
+    .mobile-menu[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+.menu-link {
+  @apply focus-ring-on-dark flex min-h-14 items-center gap-2 py-3 font-display text-2xl font-semibold text-surface;
+}
+.menu-link-small {
+  @apply min-h-12 py-2 text-xl;
+}
+/* Current page: a gold bar before the name */
+.menu-link.is-current {
+  @apply text-tertiary-light;
+}
+.menu-link.is-current::before {
+  @apply h-6 w-1 rounded-full bg-tertiary-light content-[''];
+}

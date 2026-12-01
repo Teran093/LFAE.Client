@@ -26,7 +26,7 @@ Create the folder `src/app/<area>/pages/<name>-page/` with three files. Follow t
   ```css
   @reference "#styles.css";
   :host {
-    @apply bg-surface flex size-full flex-col;
+    @apply flex grow flex-col bg-surface;
   }
   ```
 
