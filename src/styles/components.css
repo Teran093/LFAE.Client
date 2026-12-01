@@ -80,11 +80,11 @@
     & :where(h3) {
       margin-top: 1.75em;
     }
-    /* Legal pages wrap each numbered part in a <section> */
-    & > section > :where(* + *) {
+    /* Legal pages: each numbered part is an app-legal-section that renders a <section> */
+    & > app-legal-section > section > :where(* + *) {
       margin-top: 1.25em;
     }
-    & > section > :where(h2 + *, h3 + *) {
+    & > app-legal-section > section > :where(h2 + *, h3 + *) {
       margin-top: 0.75em;
     }
     & > :where(:first-child) {
