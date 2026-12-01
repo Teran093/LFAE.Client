@@ -12,8 +12,10 @@
 <!--
   The only scrolling element: the window never scrolls (see CLAUDE.md). <main> and the footer are
   siblings inside it, so the footer stays the site's footer landmark (not part of <main>).
+  `relative` keeps absolute elements (e.g. sr-only text) inside it: otherwise they make the whole
+  document taller and scrollIntoView() scrolls the window, leaving a blank band below the footer.
 -->
-<div #scroller class="min-h-0 grow overflow-y-auto">
+<div #scroller class="relative min-h-0 grow overflow-y-auto">
   <main #main id="main-content" tabindex="-1" class="flex min-h-full flex-col outline-none">
     <router-outlet (activate)="scrollToTop()"></router-outlet>
   </main>
