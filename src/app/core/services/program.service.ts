@@ -163,6 +163,19 @@ const PROGRAMS: Program[] = [
       'The publications, originally written in Portuguese, are translated into several languages, including Spanish, English, French, Italian, Korean, German, Romanian, and Hungarian. Arvore da Vida Publishing House has released around 1,000 titles and reached approximately 25 million books sold.',
     ],
   },
+  // Two sentences from IVPT's own Kingdom Investors page; the full text is on /kingdom-investors.
+  // Its logo (the mark) comes from the project's visual identity, not from the IVPT site
+  // TODO: i18n (link label)
+  {
+    id: 'kingdom-investors',
+    title: 'Kingdom Investors',
+    logo: { src: `${LOGOS}/kingdom-investors.webp`, width: 240, height: 349 },
+    paragraphs: [
+      'To support this wonderful work, the KINGDOM INVESTORS project was created, consisting of continuous, monthly, or even one-time offerings dedicated to our missions.',
+      'The main focus is to have a financial basis that can sustain the propagation of the gospel of the kingdom throughout the earth.',
+    ],
+    link: { label: 'Learn about Kingdom Investors', url: '/kingdom-investors' },
+  },
   {
     id: 'retreat-center',
     title: 'Arvore da Vida Retreat Center (EAV)',
