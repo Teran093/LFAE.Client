@@ -46,4 +46,17 @@
     --role-accent: var(--color-surface);
     --role-on-accent: var(--color-primary);
   }
+
+  /* Dark mode: a navy button would vanish on the dark page, so the main action turns gold (7:1) */
+  @media (prefers-color-scheme: dark) {
+    .theme-system .role-primary {
+      --role-bg: var(--color-tertiary-light);
+      --role-bg-hover: color-mix(in oklch, var(--color-tertiary-light), white 12%);
+      --role-bg-active: color-mix(in oklch, var(--color-tertiary-light), white 22%);
+      --role-text: var(--color-primary-active);
+      --role-border: var(--color-tertiary-light);
+      --role-accent: var(--color-tertiary-light);
+      --role-on-accent: var(--color-primary-active);
+    }
+  }
 }

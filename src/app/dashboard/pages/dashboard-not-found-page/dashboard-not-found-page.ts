@@ -9,7 +9,6 @@ import { RouterLink } from '@angular/router';
 @Component({
   imports: [RouterLink],
   selector: 'app-dashboard-not-found-page',
-  styleUrl: './dashboard-not-found-page.css',
   templateUrl: './dashboard-not-found-page.html',
 })
 export class DashboardNotFoundPage {}

@@ -1,6 +1,20 @@
 import { Routes } from '@angular/router';
 import { DashboardLayout } from './layout/dashboard-layout/dashboard-layout';
 
+/** A section that isn't built yet: a stand-in page with the section's name. */
+function comingSoon(path: string, heading: string): Routes[number] {
+  return {
+    path,
+    loadComponent: () =>
+      import('./pages/dashboard-coming-soon-page/dashboard-coming-soon-page').then(
+        (m) => m.DashboardComingSoonPage,
+      ),
+    data: { heading },
+    title: `${heading} • Dashboard | LFAE`,
+  };
+}
+
+// TODO: i18n (titles and headings)
 export const DASHBOARD_ROUTES: Routes = [
   {
     path: '',
@@ -9,15 +23,29 @@ export const DASHBOARD_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import('../dashboard/pages/dashboard-home-page/dashboard-home-page').then(
+          import('./pages/dashboard-home-page/dashboard-home-page').then(
             (m) => m.DashboardHomePage,
           ),
         title: 'Home • Dashboard | LFAE',
       },
+      {
+        path: 'languages',
+        loadComponent: () =>
+          import('./pages/dashboard-languages-page/dashboard-languages-page').then(
+            (m) => m.DashboardLanguagesPage,
+          ),
+        title: 'Languages and countries • Dashboard | LFAE',
+      },
+      comingSoon('events', 'Events'),
+      comingSoon('churches', 'Churches'),
+      comingSoon('invitation-letters', 'Invitation letters'),
+      comingSoon('users', 'Users'),
+      comingSoon('activity', 'Activity'),
+
       // Dev-only playground to try the shared components; not part of the product
       {
         path: 'demo',
-        loadComponent: () => import('../dashboard/pages/demo/demo').then((m) => m.Demo),
+        loadComponent: () => import('./pages/demo/demo').then((m) => m.Demo),
         title: 'Demo • Dashboard | LFAE',
       },
 
@@ -26,7 +54,7 @@ export const DASHBOARD_ROUTES: Routes = [
       {
         path: '**',
         loadComponent: () =>
-          import('../dashboard/pages/dashboard-not-found-page/dashboard-not-found-page').then(
+          import('./pages/dashboard-not-found-page/dashboard-not-found-page').then(
             (m) => m.DashboardNotFoundPage,
           ),
         title: 'Page not found • Dashboard | LFAE',

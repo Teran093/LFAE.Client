@@ -194,11 +194,21 @@ manual override (system, light, dark). It is rolled out in phases:
 1. **Semantic tokens first.** Components read `page`, `panel`, `ink`, `muted`, `line`, `select`
    and `accent`, never `bg-white` or `text-primary` directly. Each mode only redefines those
    tokens.
-2. **Dashboard first.** Dark mode is switched on for the dashboard layout only. The public layout
-   sets `color-scheme: light` and keeps its current colors until each section has its own dark
-   design (the navy and light band rhythm, the veils over photos, the logos, and `tertiary`, which
-   fails on dark backgrounds).
+2. **Dashboard first.** Dark mode is switched on for the dashboard layout only. The public site
+   keeps its current colors until each section has its own dark design (the navy and light band
+   rhythm, the veils over photos, the logos, and `tertiary`, which fails on dark backgrounds).
 3. **Public site, page by page**, each one checked with AXE in both modes.
+
+**Where it stands (Dec 2026):** steps 1 and 2 are done for the dashboard, following the system
+only. The semantic tokens are in `token.css` (`bg-page`, `bg-panel`, `text-muted`, `border-line`,
+`bg-select`, `text-accent`, `text-danger-text`, `text-success-text`). Their dark values apply
+inside `.theme-system`, a class on the dashboard layout's host. In dark mode, `roles.css` turns
+`role-primary` gold and `dashboard.css` recolors `.text-link`. The manual override (the inline
+script and the variant below) is still to do.
+
+**Two traps with `color-mix(in oklch, …)`:** a color with hue 0 (as `oklch(100% 0 0)`) drags
+every mix toward red, so plain white is written `#fff`. Mixing two far-apart hues (red into navy)
+goes round the hue circle and comes out purple: mix those in `oklab`.
 
 **How it switches (no flash with SSR):** with no choice stored, CSS alone follows the system
 through the media query, so the server's HTML is already right. A stored choice (`localStorage`)
@@ -232,26 +242,27 @@ before the first paint. The Tailwind variant becomes:
 | Primary button       | `primary` fill, white text               | `tertiary-light` fill, `primary-active` text |
 | Sidebar              | `primary-active` `#072533`               | the same                                     |
 
-All mixes are `color-mix(in oklch, …)`.
+All mixes are `color-mix(in oklch, …)`, except the dark alert backgrounds: `danger-soft` and
+`success-soft` are their color 25% into `panel`, in `oklab` (ink on them: 11.2).
 
-| Pair                          | Light | Dark |
-| ----------------------------- | ----- | ---- |
-| ink on panel                  | 13.4  | 13.7 |
-| ink on page                   | 12.6  | 15.3 |
-| muted on panel                | 5.5   | 6.6  |
-| muted on page                 | 5.2   | 7.4  |
-| muted on select               | 4.7   | 5.4  |
-| accent on panel               | 4.9   | 6.8  |
-| primary button text           | 13.4  | 7.1  |
-| sidebar text `#DCE6EA`        | 12.5  | 12.5 |
-| sidebar group label `#9FB4BD` | 7.4   | 7.4  |
-| gold icon on the active link  | 5.8   | 5.8  |
+| Pair                         | Light | Dark |
+| ---------------------------- | ----- | ---- |
+| ink on panel                 | 13.4  | 13.7 |
+| ink on page                  | 12.6  | 15.3 |
+| muted on panel               | 5.5   | 6.6  |
+| muted on page                | 5.2   | 7.4  |
+| muted on select              | 4.7   | 5.4  |
+| accent on panel              | 4.9   | 6.8  |
+| primary button text          | 13.4  | 7.1  |
+| sidebar text (`surface` 85%) | 12.5  | 12.5 |
+| sidebar group label (70%)    | 7.4   | 7.4  |
+| gold icon on the active link | 5.8   | 5.8  |
 
-**Open before building dark mode** (each one needs Isaac's approval, since they are new colors):
+**Status colors and the rest:**
 
-- `danger` and `success` fail on the dark panel (2.5 and 2.7). Proposal: lighter versions for
-  dark mode, `danger` 55% into white (`#E48F86`, 6.2) and `success` 55% into white
-  (`#89B390`, 6.5).
+- `danger` and `success` fail as text on the dark panel (2.5 and 2.7), so dark mode uses
+  `danger-light` (`#E48F86`, 6.2) and `success-light` (`#89B390`, 6.5), approved by Isaac in
+  Dec 2026. Use them through `text-danger-text` / `text-success-text`, which switch by mode.
 - Input borders must reach 3:1 against the panel: about `ink` 55% in light mode and 40% in dark
   mode (12% is only for decorative dividers).
 - Focus rings: navy on light surfaces (12.6), `tertiary-light` on dark ones (6.8).

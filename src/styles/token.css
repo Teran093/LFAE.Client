@@ -29,6 +29,28 @@
   /* Text color of the page. It is a token of its own so dark mode can change it. */
   --color-ink: var(--color-primary);
 
+  /*
+   * Semantic tokens: what a color is for, not which one it is. Dark mode only redefines these
+   * (see .theme-system below). For now only the dashboard uses them.
+   */
+  --color-page: var(--color-surface);
+  /* Hex on purpose: a hue of 0 (red) in oklch(100% 0 0) would tint every color-mix with it */
+  --color-panel: #fff;
+  /* Secondary text: 5.2:1 on page */
+  --color-muted: color-mix(in oklch, var(--color-primary) 68%, var(--color-surface)); /* #576C77 */
+  /* Dividers only: too faint for the border of a control (3:1 needed) */
+  --color-line: color-mix(in oklch, var(--color-primary) 12%, transparent);
+  /* Hovered or selected rows */
+  --color-select: color-mix(in oklch, var(--color-secondary) 10%, var(--color-panel)); /* #E8EDEF */
+  /* Gold text and icons */
+  --color-accent: var(--color-tertiary);
+  --color-danger-text: var(--color-danger);
+  --color-success-text: var(--color-success);
+
+  /* Status colors as text on dark backgrounds (6.2:1 and 6.5:1 on the dark panel) */
+  --color-danger-light: oklch(73.5% 0.105 26.4); /* #E48F86 */
+  --color-success-light: oklch(72.7% 0.068 149.4); /* #89B390 */
+
   /*  Hover */
   --color-primary-hover: oklch(27.5% 0.043 231.5); /* #0E2B39 */
   --color-secondary-hover: oklch(38% 0.055 220); /* #1A4957 */
@@ -50,4 +72,32 @@
   --color-surface: oklch(22.4% 0.028 228.8); /* #0C1E26 */
   /* Light text on the dark background */
   --color-ink: oklch(95% 0.008 220);
+}
+
+/*
+ * Areas that follow the system theme (only the dashboard for now; the public site stays light
+ * until each section has a dark design). Contrast of every pair is in DESIGN_SYSTEM.md.
+ */
+.theme-system {
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  .theme-system {
+    --color-page: oklch(22.4% 0.028 228.8); /* #0C1E26 */
+    --color-panel: oklch(26.3% 0.036 230.1); /* #102833 */
+    --color-ink: oklch(96.1% 0.006 220); /* #EEF3F5 */
+    --color-muted: color-mix(in oklch, var(--color-ink) 70%, var(--color-page)); /* #A3ACB1 */
+    --color-line: color-mix(in oklch, var(--color-ink) 12%, transparent);
+    --color-select: color-mix(
+      in oklch,
+      var(--color-secondary) 35%,
+      var(--color-panel)
+    ); /* #193844 */
+    --color-accent: var(--color-tertiary-light);
+    --color-danger-text: var(--color-danger-light);
+    --color-success-text: var(--color-success-light);
+    /* Alert backgrounds: dark tints, so the light ink stays readable. oklab: oklch would turn the hue purple */
+    --color-danger-soft: color-mix(in oklab, var(--color-danger) 25%, var(--color-panel));
+    --color-success-soft: color-mix(in oklab, var(--color-success) 25%, var(--color-panel));
+  }
 }

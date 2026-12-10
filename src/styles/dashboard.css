@@ -1,0 +1,53 @@
+/*
+ * Dashboard look (option A in DESIGN_SYSTEM.md). Colors come from the semantic tokens
+ * (page, panel, ink, muted, line...), so every class here works in light and dark mode.
+ */
+@layer components {
+  /* Page body: the layout's <main> scrolls, so pages only set the spacing */
+  .dash-page {
+    @apply mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-8 lg:py-10;
+  }
+
+  /* Title row: heading and description on the left, the main action on the right */
+  .dash-head {
+    @apply flex flex-wrap items-end justify-between gap-4;
+  }
+  .dash-title {
+    @apply font-display text-3xl font-extrabold tracking-[-0.02em] sm:text-[2.125rem];
+  }
+  .dash-lead {
+    @apply mt-2 max-w-2xl text-base text-muted;
+  }
+
+  .dash-panel {
+    @apply rounded-2xl border border-line bg-panel;
+  }
+
+  /* Rows inside a panel, split by a divider (a list, not one card per item) */
+  .dash-rows > * + * {
+    @apply border-t border-line;
+  }
+
+  /* Sidebar links: navy in both modes, so they use the on-dark colors */
+  .dash-nav-link {
+    @apply focus-ring-on-dark relative flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-base text-surface/85 transition-colors duration-150 hover:bg-white/6 hover:text-white motion-reduce:transition-none;
+  }
+  .dash-nav-link.is-active {
+    @apply bg-white/7 font-semibold text-white;
+  }
+  /* The one bold element of the dashboard: a glowing gold bar on the current section */
+  .dash-nav-link.is-active::before {
+    @apply absolute top-2.5 bottom-2.5 -left-3.5 w-1 rounded-r-full bg-tertiary-light content-[''];
+    box-shadow: 0 0 14px 2px color-mix(in oklch, var(--color-tertiary-light) 55%, transparent);
+  }
+  .dash-nav-link.is-active .dash-nav-icon {
+    @apply text-tertiary-light;
+  }
+}
+
+/* Navy links would vanish on the dark page: in dark mode they take the page's ink and gold */
+@media (prefers-color-scheme: dark) {
+  .theme-system .text-link {
+    @apply text-ink decoration-tertiary-light focus-visible:outline-tertiary-light;
+  }
+}

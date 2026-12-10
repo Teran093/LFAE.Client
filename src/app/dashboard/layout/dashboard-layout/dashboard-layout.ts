@@ -1,12 +1,36 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { DashboardNavbar } from '../dashboard-navbar/dashboard-navbar';
+import { Component, ElementRef, viewChild } from '@angular/core';
+import { NgOptimizedImage } from '@angular/common';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { IconDirective } from '../../../shared/directives/icon.directive';
+import { DashboardSidebar } from '../dashboard-sidebar/dashboard-sidebar';
+import { DashboardDrawer } from '../dashboard-drawer/dashboard-drawer';
 
-/** Shell of the dashboard: navbar on top and the current page below. */
+/** Shell of the dashboard: the sidebar (a drawer on small screens) and the current page. */
 @Component({
-  imports: [RouterOutlet, DashboardNavbar],
+  imports: [
+    NgOptimizedImage,
+    RouterLink,
+    RouterOutlet,
+    IconDirective,
+    DashboardSidebar,
+    DashboardDrawer,
+  ],
   selector: 'app-dashboard-layout',
-  styleUrl: './dashboard-layout.css',
   templateUrl: './dashboard-layout.html',
+  // theme-system: the dashboard follows the system's light or dark theme (see token.css)
+  host: { class: 'theme-system flex size-full bg-page text-ink' },
 })
-export class DashboardLayout {}
+export class DashboardLayout {
+  private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+
+  /** <main> is the scroll area, so a new page would otherwise open scrolled down. */
+  protected scrollToTop(): void {
+    this.main().nativeElement.scrollTo?.({ top: 0 });
+  }
+
+  /** A plain "#dashboard-main" link would go through the router (base href) and reload home. */
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    this.main().nativeElement.focus();
+  }
+}
