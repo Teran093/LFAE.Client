@@ -47,7 +47,7 @@
 
 /* Navy links would vanish on the dark page: in dark mode they take the page's ink and gold */
 @media (prefers-color-scheme: dark) {
-  .theme-system .text-link {
+  .theme-system .text-link:not(.theme-light *) {
     @apply text-ink decoration-tertiary-light focus-visible:outline-tertiary-light;
   }
 }

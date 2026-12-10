@@ -100,4 +100,23 @@
     --color-danger-soft: color-mix(in oklab, var(--color-danger) 25%, var(--color-panel));
     --color-success-soft: color-mix(in oklab, var(--color-success) 25%, var(--color-panel));
   }
+
+  /*
+   * A light island inside a dark area, for pieces that only exist in light (e.g. the public site
+   * pieces on /dashboard/demo). Same values as in @theme above: keep both in step.
+   */
+  .theme-system .theme-light {
+    color-scheme: light;
+    --color-page: var(--color-surface);
+    --color-panel: #fff;
+    --color-ink: var(--color-primary);
+    --color-muted: color-mix(in oklch, var(--color-primary) 68%, var(--color-surface));
+    --color-line: color-mix(in oklch, var(--color-primary) 12%, transparent);
+    --color-select: color-mix(in oklch, var(--color-secondary) 10%, var(--color-panel));
+    --color-accent: var(--color-tertiary);
+    --color-danger-text: var(--color-danger);
+    --color-success-text: var(--color-success);
+    --color-danger-soft: oklch(97% 0.02 27);
+    --color-success-soft: oklch(97% 0.03 150);
+  }
 }

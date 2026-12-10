@@ -206,6 +206,10 @@ inside `.theme-system`, a class on the dashboard layout's host. In dark mode, `r
 `role-primary` gold and `dashboard.css` recolors `.text-link`. The manual override (the inline
 script and the variant below) is still to do.
 
+Public site pieces shown inside the dashboard (the "Inner page pieces" on `/dashboard/demo`) go in
+a `.theme-light` island: it puts the light token values back, and the dark overrides above skip
+it (`:not(.theme-light *)`).
+
 **Two traps with `color-mix(in oklch, …)`:** a color with hue 0 (as `oklch(100% 0 0)`) drags
 every mix toward red, so plain white is written `#fff`. Mixing two far-apart hues (red into navy)
 goes round the hue circle and comes out purple: mix those in `oklab`.

@@ -17,7 +17,6 @@ import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 @Component({
   imports: [Button, ButtonLink, Select, SelectOption, Checkbox, PageHeader, Faq, EmptyState],
   selector: 'app-demo',
-  styleUrl: './demo.css',
   templateUrl: './demo.html',
 })
 export class Demo {
@@ -27,6 +26,8 @@ export class Demo {
   protected variant = signal<VariantStyle>('primary');
 
   protected checkboxValue = signal<boolean>(false);
+  /** Shows the inner-page header with its photo or without it. */
+  protected headerPhoto = signal<boolean>(false);
   protected place = signal<string | undefined>(undefined);
 
   protected readonly sampleCrumbs: Crumb[] = [{ label: 'Parent page', link: '/' }];
