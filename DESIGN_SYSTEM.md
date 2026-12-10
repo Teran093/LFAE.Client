@@ -204,7 +204,7 @@ only. The semantic tokens are in `token.css` (`bg-page`, `bg-panel`, `text-muted
 `bg-select`, `text-accent`, `text-danger-text`, `text-success-text`). Their dark values apply
 inside `.theme-system`, a class on the dashboard layout's host. In dark mode, `roles.css` turns
 `role-primary` gold and `dashboard.css` recolors `.text-link`. The manual override (the inline
-script and the variant below) is still to do.
+script and the variant below) is still to do: it is listed in [PENDING.md](PENDING.md).
 
 Public site pieces shown inside the dashboard (the "Inner page pieces" on `/dashboard/demo`) go in
 a `.theme-light` island: it puts the light token values back, and the dark overrides above skip
