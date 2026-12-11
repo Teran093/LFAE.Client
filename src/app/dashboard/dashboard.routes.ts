@@ -1,10 +1,18 @@
 import { Routes } from '@angular/router';
 import { DashboardLayout } from './layout/dashboard-layout/dashboard-layout';
+import { authGuard } from '../core/guards/auth.guard';
 
 export const DASHBOARD_ROUTES: Routes = [
+  // Outside the layout and its guard: it's where signed-out people are sent
+  {
+    path: 'login',
+    loadComponent: () => import('./pages/login-page/login-page').then((m) => m.LoginPage),
+    title: 'Sign in • Dashboard | LFAE',
+  },
   {
     path: '',
     component: DashboardLayout,
+    canActivate: [authGuard],
     children: [
       {
         path: '',

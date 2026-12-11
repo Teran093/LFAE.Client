@@ -1,3 +1,5 @@
+import { HttpErrorResponse } from '@angular/common/http';
+
 /** The app's standard error. HTTP errors are converted to it by errorInterceptor. */
 export class AppError extends Error {
   /** Indicates if the error was handled to prevent duplicate notifications or logs. */
@@ -20,6 +22,11 @@ export class AppError extends Error {
   /** Returns whether the error has been processed. */
   public get isHandled(): boolean {
     return this.handled;
+  }
+
+  /** HTTP status of the failed request, or undefined if the error didn't come from one. */
+  public get httpStatus(): number | undefined {
+    return this.cause instanceof HttpErrorResponse ? this.cause.status : undefined;
   }
 
   /** Flags the error as processed. */
@@ -49,7 +56,14 @@ export type KnownErrorCode =
   | 'EVENT_INVALID_TIME_ZONE'
   | 'EVENT_DEFAULT_TRANSLATION_REQUIRED'
   | 'UNKNOWN_LANGUAGE'
-  | 'UNKNOWN_COUNTRY';
+  | 'UNKNOWN_COUNTRY'
+  | 'ACCESS_DENIED'
+  | 'CSRF_TOKEN_INVALID'
+  | 'USER_EMAIL_TAKEN'
+  | 'EMAIL_MANAGED_BY_GOOGLE'
+  | 'OWNER_ROLE_IS_PERMANENT'
+  | 'CANNOT_DEACTIVATE_SELF'
+  | 'LAST_ACTIVE_OWNER';
 
 /** Known error code autocomplete with support for dynamic backend codes. */
 export type AppErrorCode = KnownErrorCode | (string & {});
@@ -78,4 +92,13 @@ export const ERROR_I18N_KEYS: Record<string, string> = {
   EVENT_DEFAULT_TRANSLATION_REQUIRED: 'ERRORS.EVENT_DEFAULT_TRANSLATION_REQUIRED',
   UNKNOWN_LANGUAGE: 'ERRORS.UNKNOWN_LANGUAGE',
   UNKNOWN_COUNTRY: 'ERRORS.UNKNOWN_COUNTRY',
+  BAD_REQUEST: 'ERRORS.BAD_REQUEST',
+  // Sign-in and dashboard users (LFAE.Api's SecurityConfig and UserService)
+  ACCESS_DENIED: 'ERRORS.FORBIDDEN',
+  CSRF_TOKEN_INVALID: 'ERRORS.CSRF_TOKEN_INVALID',
+  USER_EMAIL_TAKEN: 'ERRORS.USER_EMAIL_TAKEN',
+  EMAIL_MANAGED_BY_GOOGLE: 'ERRORS.EMAIL_MANAGED_BY_GOOGLE',
+  OWNER_ROLE_IS_PERMANENT: 'ERRORS.OWNER_ROLE_IS_PERMANENT',
+  CANNOT_DEACTIVATE_SELF: 'ERRORS.CANNOT_DEACTIVATE_SELF',
+  LAST_ACTIVE_OWNER: 'ERRORS.LAST_ACTIVE_OWNER',
 };

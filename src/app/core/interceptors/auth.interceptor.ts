@@ -1,0 +1,39 @@
+import { HttpInterceptorFn } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+import { AppError } from '../errors/app-error';
+import { AuthService, SKIP_AUTH_REDIRECT } from '../services/auth.service';
+
+/**
+ * When the session ends while someone uses the dashboard (the API answers 401), sends them to
+ * the login page and remembers the page they were on. Must run before errorInterceptor in the
+ * list, so the error it sees is already an AppError.
+ */
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  return next(req).pipe(
+    catchError((error: unknown) => {
+      if (
+        error instanceof AppError &&
+        error.httpStatus === 401 &&
+        !req.context.get(SKIP_AUTH_REDIRECT) &&
+        isSignedInDashboardPage(router.url)
+      ) {
+        // The login page tells the person what happened: no second message
+        error.markAsHandled();
+        auth.clearUser();
+        auth.rememberReturnPath(router.url);
+        void router.navigate(['/dashboard/login'], { queryParams: { error: 'expired' } });
+      }
+      return throwError(() => error);
+    }),
+  );
+};
+
+/** Public pages never need a session, so a 401 there isn't about signing in. */
+function isSignedInDashboardPage(url: string): boolean {
+  return /^\/dashboard(?:[/?#]|$)/.test(url) && !/^\/dashboard\/login(?:[/?#]|$)/.test(url);
+}
