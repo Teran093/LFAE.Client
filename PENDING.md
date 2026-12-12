@@ -58,7 +58,8 @@ keyboard). Still to do: look at each one in the browser, read its code and adjus
 - [ ] CEAPE
 - [ ] Programs
 - [ ] Resources
-- [ ] Offerings
+- [ ] Offerings: the button of the "Card, Multibanco and more" card looks odd. Fix it in its own
+      branch (seen while working on dev-dashboard-users).
 - [ ] Contact us (with `contact-form`)
 - [ ] Photo gallery
 - [ ] 404
