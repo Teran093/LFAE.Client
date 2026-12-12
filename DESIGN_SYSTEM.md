@@ -202,6 +202,9 @@ never a large background.
   dialog with a form that waits for "Save changes": they get their own, as a list of rows with an
   icon, a title, one sentence and an outline button at the right (under the text on phones). The
   one that takes access away goes last, with its icon in `text-danger-text`.
+- **Sign in with Google:** `.google-button` follows Google's branding rules, not our tokens:
+  the four-color "G" (`googleLogo`), white with a gray border (dark: `#131314`), pill-shaped.
+  It is the only place Google's colors appear.
 - **Toasts:** what a finished action did ("Ana's changes were saved.") and errors that belong to
   no form appear as a toast at the bottom right (full width on phones): a panel with a colored left
   border and an icon (check or warning), so color is never the only sign. Errors inside a dialog

@@ -42,11 +42,9 @@
 
       @if (auth.isAvailable) {
         <!-- A plain link, not routerLink: the API starts the Google sign-in -->
-        <a
-          [href]="auth.googleSignInUrl"
-          class="ctrl-base role-primary ctrl-size-large justify-center rounded-lg font-semibold"
-        >
-          <span appIcon="simpleGoogle" [size]="20" aria-hidden="true"></span>
+        <!-- Styled as Google's own button (its branding rules), not as one of ours -->
+        <a [href]="auth.googleSignInUrl" class="google-button">
+          <span appIcon="googleLogo" [size]="20"></span>
           Sign in with Google
         </a>
       } @else {
