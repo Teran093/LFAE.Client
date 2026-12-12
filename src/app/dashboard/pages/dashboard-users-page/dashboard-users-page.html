@@ -12,6 +12,7 @@
   </header>
 
   <app-user-form-dialog #userDialog></app-user-form-dialog>
+  <app-user-access-dialog #accessDialog></app-user-access-dialog>
 
   <div class="flex flex-col gap-6">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -67,7 +68,7 @@
         <ul class="dash-panel dash-rows">
           @for (user of visibleUsers(); track user.id) {
             <li
-              class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-4 md:grid-cols-[auto_minmax(0,1fr)_7.5rem_8rem_12rem_auto]"
+              class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-4 xl:grid-cols-[auto_minmax(0,1fr)_7.5rem_8rem_12rem_auto]"
             >
               <span
                 aria-hidden="true"
@@ -86,9 +87,9 @@
                 <p class="truncate text-muted">{{ user.email }}</p>
               </div>
 
-              <!-- One wrapped line under the name on phones; three columns from md up -->
+              <!-- One wrapped line under the name; three columns from xl up (they need ~650px) -->
               <div
-                class="col-span-2 col-start-2 row-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 md:contents"
+                class="col-span-2 col-start-2 row-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 xl:contents"
               >
                 <span class="dash-pill w-fit" [class]="'dash-pill-' + user.role">
                   {{ roleLabels[user.role] }}
@@ -108,7 +109,7 @@
                   }
                 </span>
 
-                <span class="text-sm text-muted md:text-right">
+                <span class="text-sm text-muted xl:text-right">
                   @if (user.lastLoginAt) {
                     Last signed in {{ user.lastLoginAt | date: "d MMM y" }}
                   } @else {
@@ -117,15 +118,17 @@
                 </span>
               </div>
 
-              <!-- Top right on phones (the details wrap under the name), last column from md up -->
-              <button
-                type="button"
-                class="dash-icon-button col-start-3 row-start-1 md:col-start-auto md:row-start-auto"
-                (click)="userDialog.open(user)"
-              >
-                <span appIcon="tablerPencil" [size]="20"></span>
-                <span class="sr-only">Edit {{ user.displayName }}</span>
-              </button>
+              <!-- Top right below xl (the details wrap under the name), last column from xl up -->
+              <div class="col-start-3 row-start-1 flex gap-1 xl:col-start-auto xl:row-start-auto">
+                <button type="button" class="dash-icon-button" (click)="userDialog.open(user)">
+                  <span appIcon="tablerPencil" [size]="20"></span>
+                  <span class="sr-only">Edit {{ user.displayName }}</span>
+                </button>
+                <button type="button" class="dash-icon-button" (click)="accessDialog.open(user)">
+                  <span appIcon="tablerShieldLock" [size]="20"></span>
+                  <span class="sr-only">Access for {{ user.displayName }}</span>
+                </button>
+              </div>
             </li>
           }
         </ul>

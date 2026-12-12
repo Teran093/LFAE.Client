@@ -1,9 +1,7 @@
-import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { UserFormDialog } from './user-form-dialog';
 import { UserService } from '../../../core/services/user.service';
-import { AuthService } from '../../../core/services/auth.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AppError } from '../../../core/errors/app-error';
 import { CreateUserRequest, DashboardUser } from '../../../core/models/dashboard-user';
@@ -19,7 +17,8 @@ const NEW_USER: DashboardUser = {
   createdAt: '2026-12-12T10:00:00Z',
 };
 
-const ME: DashboardUser = {
+/** An owner, whose role can't change. */
+const OWNER: DashboardUser = {
   ...NEW_USER,
   id: '1',
   displayName: 'Test Owner',
@@ -34,8 +33,6 @@ describe('UserFormDialog', () => {
   let host: HTMLElement;
   let create: ReturnType<typeof vi.fn>;
   let update: ReturnType<typeof vi.fn>;
-  let revokeSessions: ReturnType<typeof vi.fn>;
-  let unlinkGoogle: ReturnType<typeof vi.fn>;
   let success: ReturnType<typeof vi.fn>;
 
   beforeAll(() => {
@@ -51,14 +48,10 @@ describe('UserFormDialog', () => {
   beforeEach(async () => {
     create = vi.fn();
     update = vi.fn();
-    revokeSessions = vi.fn();
-    unlinkGoogle = vi.fn();
     success = vi.fn();
     TestBed.configureTestingModule({
       providers: [
-        { provide: UserService, useValue: { create, update, revokeSessions, unlinkGoogle } },
-        // The signed-in owner, to tell their own account apart
-        { provide: AuthService, useValue: { user: signal({ id: ME.id }) } },
+        { provide: UserService, useValue: { create, update } },
         { provide: NotificationService, useValue: { success } },
       ],
     });
@@ -180,17 +173,7 @@ describe('UserFormDialog', () => {
       await fixture.whenStable();
     }
 
-    function button(text: string): HTMLButtonElement {
-      return [...host.querySelectorAll('button')].find((b) => b.textContent!.trim() === text)!;
-    }
-
-    function confirmDialog(): HTMLDialogElement {
-      return host.querySelector('app-confirm-dialog dialog')!;
-    }
-
-    beforeEach(async () => {
-      await edit(ANA);
-    });
+    beforeEach(() => edit(ANA));
 
     it("opens with the user's values and locks what can't change", async () => {
       expect(host.querySelector('h2')!.textContent).toContain('Edit user');
@@ -199,7 +182,7 @@ describe('UserFormDialog', () => {
       expect(input('user-email').disabled).toBe(true);
       expect(input('user-email').getAttribute('aria-describedby')).toBe('user-email-hint');
 
-      await edit(ME);
+      await edit(OWNER);
       // An owner stays an owner
       const radios = [...host.querySelectorAll<HTMLInputElement>('input[type=radio]')];
       expect(radios.every((r) => r.disabled)).toBe(true);
@@ -237,73 +220,6 @@ describe('UserFormDialog', () => {
       );
       expect(error.isHandled).toBe(true);
       expect(dialog().open).toBe(true);
-    });
-
-    it('deactivates after the confirmation and closes both dialogs', async () => {
-      update.mockReturnValue(of({ ...ANA, active: false }));
-
-      button('Deactivate').click();
-      await fixture.whenStable();
-      expect(confirmDialog().open).toBe(true);
-      expect(update).not.toHaveBeenCalled();
-
-      [...confirmDialog().querySelectorAll('button')].at(-1)!.click();
-      await fixture.whenStable();
-
-      expect(update).toHaveBeenCalledWith('2', { active: false });
-      expect(success).toHaveBeenCalledWith('Ana Ruiz was deactivated.');
-      expect(confirmDialog().open).toBe(false);
-      expect(dialog().open).toBe(false);
-    });
-
-    it('calls the right endpoint for each action', async () => {
-      revokeSessions.mockReturnValue(of(null));
-      unlinkGoogle.mockReturnValue(of(null));
-
-      for (const [label, call] of [
-        ['Sign out everywhere', revokeSessions],
-        ['Unlink Google', unlinkGoogle],
-      ] as const) {
-        await edit(ANA);
-        button(label).click();
-        await fixture.whenStable();
-        [...confirmDialog().querySelectorAll('button')].at(-1)!.click();
-        await fixture.whenStable();
-        expect(call).toHaveBeenCalledWith('2');
-      }
-    });
-
-    it('keeps the confirmation open with the reason when the action fails', async () => {
-      const error = new AppError('Last owner', 'LAST_ACTIVE_OWNER');
-      update.mockReturnValue(throwError(() => error));
-
-      button('Deactivate').click();
-      await fixture.whenStable();
-      [...confirmDialog().querySelectorAll('button')].at(-1)!.click();
-      await fixture.whenStable();
-
-      expect(confirmDialog().querySelector('[role=alert]')!.textContent).toContain(
-        'At least one owner has to stay active.',
-      );
-      expect(confirmDialog().open).toBe(true);
-      expect(error.isHandled).toBe(true);
-      expect(success).not.toHaveBeenCalled();
-    });
-
-    it('disables the actions while there are unsaved changes', async () => {
-      expect(button('Deactivate').disabled).toBe(false);
-
-      type('user-name', 'Ana R.');
-      await fixture.whenStable();
-
-      expect(button('Deactivate').disabled).toBe(true);
-    });
-
-    it('offers no access actions on your own account', async () => {
-      await edit(ME);
-
-      expect(button('Deactivate')).toBeUndefined();
-      expect(host.textContent).toContain("You can't change your own access.");
     });
   });
 });

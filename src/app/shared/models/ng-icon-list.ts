@@ -44,7 +44,15 @@ import {
   phosphorCaretRightBold,
   phosphorCheckBold,
 } from '@ng-icons/phosphor-icons/bold';
-import { tablerPencil, tablerSearch } from '@ng-icons/tabler-icons';
+import {
+  tablerLogout,
+  tablerPencil,
+  tablerSearch,
+  tablerShieldLock,
+  tablerUnlink,
+  tablerUserCheck,
+  tablerUserOff,
+} from '@ng-icons/tabler-icons';
 import { lucideKey } from '@ng-icons/lucide';
 import { lucideHome } from '@ng-icons/lucide';
 
@@ -100,6 +108,11 @@ export const NG_ICON_LIST = {
   lucideKey,
   lucideHome,
   // Tabler icons
+  tablerLogout,
   tablerPencil,
   tablerSearch,
+  tablerShieldLock,
+  tablerUnlink,
+  tablerUserCheck,
+  tablerUserOff,
 };

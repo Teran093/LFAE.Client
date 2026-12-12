@@ -9,6 +9,7 @@ import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { ROLE_LABELS } from '../../role-labels';
 import { UserFormDialog } from '../../components/user-form-dialog/user-form-dialog';
+import { UserAccessDialog } from '../../components/user-access-dialog/user-access-dialog';
 
 /** What the filter chips show: everyone, one role, or the deactivated users. */
 export type UserFilter = 'all' | UserRole | 'deactivated';
@@ -25,7 +26,7 @@ const FILTERS: { value: UserFilter; label: string }[] = [
 
 /** Users page (owners only): who can sign in to the dashboard and with which role. */
 @Component({
-  imports: [DatePipe, Button, EmptyState, IconDirective, UserFormDialog],
+  imports: [DatePipe, Button, EmptyState, IconDirective, UserAccessDialog, UserFormDialog],
   selector: 'app-dashboard-users-page',
   templateUrl: './dashboard-users-page.html',
 })

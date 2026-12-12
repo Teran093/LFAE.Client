@@ -1,0 +1,82 @@
+<!-- TODO: i18n (all strings in this file) -->
+<dialog #dialog class="dash-dialog" aria-labelledby="user-access-title">
+  @if (user(); as user) {
+    <div class="flex flex-col gap-6 p-6 sm:p-8">
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <h2 id="user-access-title" class="font-display text-2xl font-bold">Access</h2>
+          <p class="mt-1 truncate text-muted">{{ user.displayName }}, {{ user.email }}</p>
+        </div>
+        <button type="button" class="dash-icon-button -mt-1 -mr-2" (click)="close()">
+          <span appIcon="phosphorX" [size]="20"></span>
+          <span class="sr-only">Close</span>
+        </button>
+      </div>
+
+      <!-- A dot or an icon next to each word: the color is never the only sign -->
+      <ul aria-label="Status" class="flex flex-wrap gap-2">
+        <li class="dash-pill gap-2 border-line py-1">
+          @if (user.active) {
+            <span aria-hidden="true" class="size-2.5 rounded-full bg-success"></span>
+            Active
+          } @else {
+            <span aria-hidden="true" class="size-2.5 rounded-full border-2 border-muted"></span>
+            Deactivated
+          }
+        </li>
+        <li class="dash-pill gap-2 border-line py-1">
+          <span appIcon="simpleGoogle" [size]="14" class="text-muted"></span>
+          {{ user.linkedToGoogle ? "Linked to Google" : "Not linked to Google yet" }}
+        </li>
+      </ul>
+
+      @if (isMe()) {
+        <p class="rounded-r-lg border-l-4 border-line bg-select p-3">
+          You can't change your own access. Another owner can.
+        </p>
+      } @else {
+        <ul class="dash-rows flex flex-col">
+          @for (action of actions(); track action) {
+            <li
+              class="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center"
+            >
+              <span
+                class="grid size-10 place-items-center rounded-lg bg-select"
+                [class]="copy[action].danger ? 'text-danger-text' : 'text-ink'"
+              >
+                <span [appIcon]="copy[action].icon" [size]="20"></span>
+              </span>
+              <div>
+                <h3 class="font-sans text-base font-semibold">{{ copy[action].title }}</h3>
+                <p class="text-sm text-muted">
+                  {{ copy[action].description }}
+                </p>
+              </div>
+              <!-- Under the text on phones, at the right from sm up -->
+              <app-button
+                class="col-start-2 w-fit sm:col-start-3"
+                [outline]="true"
+                (clicked)="ask(action)"
+              >
+                {{ copy[action].button }}
+              </app-button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  <!-- Inside the dialog, so it opens on top of it -->
+  <app-confirm-dialog
+    [heading]="confirmCopy()?.heading ?? ''"
+    [confirmLabel]="confirmCopy()?.confirmLabel ?? ''"
+    [busyLabel]="confirmCopy()?.busyLabel ?? ''"
+    [danger]="confirmCopy()?.danger ?? false"
+    [busy]="busy()"
+    [error]="error()"
+    (confirmed)="run()"
+  >
+    {{ confirmCopy()?.text }}
+  </app-confirm-dialog>
+</dialog>

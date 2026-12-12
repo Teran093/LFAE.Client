@@ -196,8 +196,12 @@ never a large background.
   Cancel (outline) and the main action sit at the bottom right.
 - **Confirmations:** `app-confirm-dialog` (a smaller `.dash-dialog`, `role="alertdialog"`) opens
   with the focus on Cancel. Actions that take access away confirm with a red
-  `.dash-button-danger`; the rest with the primary button. Rows open their edit dialog from a
-  pencil `.dash-icon-button` in the last column.
+  `.dash-button-danger`; the rest with the primary button.
+- **Row actions:** icon-only `.dash-icon-button`s in the last column, each for one dialog (pencil:
+  edit the data; shield: access). Actions that run at once (sign out, deactivate…) never share a
+  dialog with a form that waits for "Save changes": they get their own, as a list of rows with an
+  icon, a title, one sentence and an outline button at the right (under the text on phones). The
+  one that takes access away goes last, with its icon in `text-danger-text`.
 - **Toasts:** what a finished action did ("Ana's changes were saved.") and errors that belong to
   no form appear as a toast at the bottom right (full width on phones): a panel with a colored left
   border and an icon (check or warning), so color is never the only sign. Errors inside a dialog

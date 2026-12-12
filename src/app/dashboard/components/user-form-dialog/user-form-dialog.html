@@ -62,7 +62,7 @@
         />
         @if (emailLocked()) {
           <p id="user-email-hint" class="text-sm text-muted">
-            It comes from their Google account. To change it, unlink Google first.
+            It comes from their Google account. To change it, unlink Google in their access first.
           </p>
         }
         @if (userForm.email().touched() && userForm.email().errors().length) {
@@ -118,78 +118,5 @@
         </app-button>
       </div>
     </form>
-
-    @if (editing(); as user) {
-      <section
-        aria-labelledby="user-access-title"
-        class="flex flex-col gap-4 border-t border-line pt-6"
-      >
-        <div>
-          <h3 id="user-access-title" class="font-display text-lg font-bold">Access</h3>
-          <p class="mt-1 text-muted">
-            {{ user.active ? "Active" : "Deactivated" }},
-            {{ user.linkedToGoogle ? "linked to Google" : "not linked to Google yet" }}.
-          </p>
-        </div>
-
-        @if (isMe()) {
-          <p class="text-muted">You can't change your own access. Another owner can.</p>
-        } @else {
-          @if (userForm().dirty()) {
-            <p id="user-access-hint" class="text-sm text-muted">
-              These take effect right away: save or cancel your changes first.
-            </p>
-          }
-          <div class="flex flex-wrap gap-3">
-            @if (user.active) {
-              <app-button
-                [outline]="true"
-                [disabled]="userForm().dirty()"
-                (clicked)="ask('revokeSessions')"
-              >
-                Sign out everywhere
-              </app-button>
-              <app-button
-                [outline]="true"
-                [disabled]="userForm().dirty()"
-                (clicked)="ask('deactivate')"
-              >
-                Deactivate
-              </app-button>
-            } @else {
-              <app-button
-                [outline]="true"
-                [disabled]="userForm().dirty()"
-                (clicked)="ask('reactivate')"
-              >
-                Reactivate
-              </app-button>
-            }
-            @if (user.linkedToGoogle) {
-              <app-button
-                [outline]="true"
-                [disabled]="userForm().dirty()"
-                (clicked)="ask('unlinkGoogle')"
-              >
-                Unlink Google
-              </app-button>
-            }
-          </div>
-        }
-      </section>
-    }
   </div>
-
-  <!-- Inside the dialog, so it opens on top of it -->
-  <app-confirm-dialog
-    [heading]="actionCopy()?.heading ?? ''"
-    [confirmLabel]="actionCopy()?.confirmLabel ?? ''"
-    [busyLabel]="actionCopy()?.busyLabel ?? ''"
-    [danger]="actionCopy()?.danger ?? false"
-    [busy]="actionBusy()"
-    [error]="actionError()"
-    (confirmed)="runAction()"
-  >
-    {{ actionCopy()?.text }}
-  </app-confirm-dialog>
 </dialog>
