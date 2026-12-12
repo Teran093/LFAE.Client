@@ -5,7 +5,6 @@ import {
   simpleYoutube,
 } from '@ng-icons/simple-icons';
 import {
-  phosphorArrowLeft,
   phosphorArrowUpRight,
   phosphorBrowser,
   phosphorCalendarBlank,
@@ -41,6 +40,7 @@ import {
 } from '@ng-icons/phosphor-icons/regular';
 import { phosphorCaretDownFill, phosphorMapPinFill } from '@ng-icons/phosphor-icons/fill';
 import {
+  phosphorArrowLeftBold,
   phosphorCaretLeftBold,
   phosphorCaretRightBold,
   phosphorCheckBold,
@@ -50,7 +50,7 @@ import {
   tablerLock,
   tablerPencil,
   tablerSearch,
-  tablerShieldLock,
+  tablerKey,
   tablerUnlink,
   tablerUserCheck,
   tablerUserOff,
@@ -70,7 +70,6 @@ export const NG_ICON_LIST = {
   phosphorFolderOpen,
   phosphorGlobe,
   phosphorHandHeart,
-  phosphorArrowLeft,
   phosphorArrowUpRight,
   phosphorBrowser,
   phosphorCalendarBlank,
@@ -99,6 +98,7 @@ export const NG_ICON_LIST = {
   phosphorX,
   phosphorCaretDownFill,
   phosphorMapPinFill,
+  phosphorArrowLeftBold,
   phosphorCaretLeftBold,
   phosphorCaretRightBold,
   phosphorCheckBold,
@@ -115,7 +115,7 @@ export const NG_ICON_LIST = {
   tablerLock,
   tablerPencil,
   tablerSearch,
-  tablerShieldLock,
+  tablerKey,
   tablerUnlink,
   tablerUserCheck,
   tablerUserOff,

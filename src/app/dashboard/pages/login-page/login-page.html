@@ -44,9 +44,12 @@
         </p>
       }
 
-      <a routerLink="/" class="text-link inline-flex min-h-11 items-center gap-2 self-start">
-        <span appIcon="phosphorArrowLeft" [size]="18"></span>
-        Back to the website
+      <a routerLink="/" class="text-link inline-flex min-h-11 items-center self-start no-underline">
+        <!-- A border, not text-decoration: the underline never runs under an SVG icon -->
+        <span class="back-line">
+          <span appIcon="phosphorArrowLeftBold" [size]="18"></span>
+          Back to the website
+        </span>
       </a>
     </div>
   </section>
