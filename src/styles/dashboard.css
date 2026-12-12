@@ -78,8 +78,8 @@
   }
 
   /*
-   * "Sign in with Google", in the colors Google's branding rules ask for (light and dark). These
-   * are Google's, not our tokens: use them only here. 44px tall for the touch target.
+   * "Sign in with Google", in the colors of Google's branding rules: not our tokens, so use
+   * them only here. Light in both modes (Google allows it on dark backgrounds). 44px tall.
    */
   .google-button {
     @apply flex min-h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-full border border-[#747775] bg-white px-4 font-medium text-[#1f1f1f] transition-colors duration-150 hover:bg-[#f2f2f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transition-none;
@@ -134,9 +134,5 @@
 @media (prefers-color-scheme: dark) {
   .theme-system .text-link:not(.theme-light *) {
     @apply text-ink decoration-tertiary-light focus-visible:outline-tertiary-light;
-  }
-  /* Google's dark button */
-  .theme-system .google-button {
-    @apply border-[#8e918f] bg-[#131314] text-[#e3e3e3] hover:bg-[#2a2a2b];
   }
 }

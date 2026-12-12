@@ -52,9 +52,9 @@
                   {{ copy[action].description }}
                 </p>
               </div>
-              <!-- Under the text on phones, at the right from sm up -->
+              <!-- Under the text on phones, at the right from sm up; min-w-32 lines the buttons up -->
               <app-button
-                class="col-start-2 w-fit sm:col-start-3"
+                class="col-start-2 w-fit min-w-32 sm:col-start-3"
                 [outline]="true"
                 (clicked)="ask(action)"
               >

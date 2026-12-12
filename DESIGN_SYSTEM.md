@@ -200,10 +200,10 @@ never a large background.
 - **Row actions:** icon-only `.dash-icon-button`s in the last column, each for one dialog (pencil:
   edit the data; shield: access). Actions that run at once (sign out, deactivate…) never share a
   dialog with a form that waits for "Save changes": they get their own, as a list of rows with an
-  icon, a title, one sentence and an outline button at the right (under the text on phones). The
+  icon, a title, one sentence and an outline button at the right (all as wide, `min-w-32`) (under the text on phones). The
   one that takes access away goes last, with its icon in `text-danger-text`.
 - **Sign in with Google:** `.google-button` follows Google's branding rules, not our tokens:
-  the four-color "G" (`googleLogo`), white with a gray border (dark: `#131314`), pill-shaped.
+  the four-color "G" (`googleLogo`), white with a gray border in both modes, pill-shaped.
   It is the only place Google's colors appear.
 - **Toasts:** what a finished action did ("Ana's changes were saved.") and errors that belong to
   no form appear as a toast at the bottom right (full width on phones): a panel with a colored left
