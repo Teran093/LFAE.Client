@@ -4,6 +4,7 @@ import { of, Subject, throwError } from 'rxjs';
 import { UserFormDialog } from './user-form-dialog';
 import { UserService } from '../../../core/services/user.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { AppError } from '../../../core/errors/app-error';
 import { CreateUserRequest, DashboardUser } from '../../../core/models/dashboard-user';
 
@@ -35,6 +36,7 @@ describe('UserFormDialog', () => {
   let update: ReturnType<typeof vi.fn>;
   let revokeSessions: ReturnType<typeof vi.fn>;
   let unlinkGoogle: ReturnType<typeof vi.fn>;
+  let success: ReturnType<typeof vi.fn>;
 
   beforeAll(() => {
     // jsdom has no showModal() or close(): just toggle the open attribute
@@ -51,11 +53,13 @@ describe('UserFormDialog', () => {
     update = vi.fn();
     revokeSessions = vi.fn();
     unlinkGoogle = vi.fn();
+    success = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         { provide: UserService, useValue: { create, update, revokeSessions, unlinkGoogle } },
         // The signed-in owner, to tell their own account apart
         { provide: AuthService, useValue: { user: signal({ id: ME.id }) } },
+        { provide: NotificationService, useValue: { success } },
       ],
     });
     fixture = TestBed.createComponent(UserFormDialog);
@@ -118,8 +122,6 @@ describe('UserFormDialog', () => {
 
   it('sends the form, says who was added and closes', async () => {
     create.mockReturnValue(new Subject<DashboardUser>());
-    const done = vi.fn();
-    fixture.componentInstance.done.subscribe(done);
     fillValidForm();
     host.querySelector<HTMLInputElement>('input[value=contributor]')!.click();
     await submitForm();
@@ -136,7 +138,7 @@ describe('UserFormDialog', () => {
     pending.complete();
     await fixture.whenStable();
 
-    expect(done).toHaveBeenCalledWith(
+    expect(success).toHaveBeenCalledWith(
       'Ana Ruiz was added. They can sign in with their Google account now.',
     );
     expect(dialog().open).toBe(false);
@@ -171,8 +173,6 @@ describe('UserFormDialog', () => {
   });
 
   describe('editing', () => {
-    let done = vi.fn<(message: string) => void>();
-
     /** Reopens the dialog to edit `user`. */
     async function edit(user: DashboardUser): Promise<void> {
       fixture.componentInstance.close();
@@ -189,8 +189,6 @@ describe('UserFormDialog', () => {
     }
 
     beforeEach(async () => {
-      done = vi.fn<(message: string) => void>();
-      fixture.componentInstance.done.subscribe(done);
       await edit(ANA);
     });
 
@@ -215,7 +213,7 @@ describe('UserFormDialog', () => {
       await submitForm();
 
       expect(update).toHaveBeenCalledWith('2', { displayName: 'Ana R.', role: 'contributor' });
-      expect(done).toHaveBeenCalledWith("Ana R.'s changes were saved.");
+      expect(success).toHaveBeenCalledWith("Ana R.'s changes were saved.");
       expect(dialog().open).toBe(false);
     });
 
@@ -223,7 +221,7 @@ describe('UserFormDialog', () => {
       await submitForm();
 
       expect(update).not.toHaveBeenCalled();
-      expect(done).not.toHaveBeenCalled();
+      expect(success).not.toHaveBeenCalled();
       expect(dialog().open).toBe(false);
     });
 
@@ -253,7 +251,7 @@ describe('UserFormDialog', () => {
       await fixture.whenStable();
 
       expect(update).toHaveBeenCalledWith('2', { active: false });
-      expect(done).toHaveBeenCalledWith('Ana Ruiz was deactivated.');
+      expect(success).toHaveBeenCalledWith('Ana Ruiz was deactivated.');
       expect(confirmDialog().open).toBe(false);
       expect(dialog().open).toBe(false);
     });
@@ -289,7 +287,7 @@ describe('UserFormDialog', () => {
       );
       expect(confirmDialog().open).toBe(true);
       expect(error.isHandled).toBe(true);
-      expect(done).not.toHaveBeenCalled();
+      expect(success).not.toHaveBeenCalled();
     });
 
     it('disables the actions while there are unsaved changes', async () => {

@@ -117,7 +117,8 @@ Code runs on the server too. Guard browser-only APIs (`window`, `document`, `ale
 
 - [error.interceptor.ts](src/app/core/interceptors/error.interceptor.ts) turns every `HttpErrorResponse` into an `AppError` ([app-error.ts](src/app/core/errors/app-error.ts)). It reads Spring Boot `ProblemDetail` bodies (`code`, `detail`, `fieldErrors`), falls back to HTTP status codes, and uses `NETWORK_ERROR` for status 0.
 - [GlobalErrorHandler](src/app/core/errors/global-error-handler.ts) logs through `LoggerService` and notifies through `NotificationService`, skipping errors already `markAsHandled()`. If a component handles an `AppError` itself, call `markAsHandled()` so the user isn't notified twice.
-- To add an error code, map it in `ERROR_I18N_KEYS`. i18n and toasts are still mocks: `NotificationService` only logs to the console (never `alert()`) and uses hard-coded strings.
+- To add an error code, map it in `ERROR_I18N_KEYS`. i18n is still a mock: `NotificationService` uses hard-coded strings. Never `alert()`.
+- **Toasts:** `NotificationService.success()` / `showError()` show a toast in `app-toaster` (bottom right, only in the dashboard layout for now: on the public site they are only logged). A success closes itself after 6s (paused on hover or focus); an error waits for its close button. Messages about a form inside a modal `<dialog>` stay in the dialog: the page behind a modal is inert, so a toast there couldn't be closed.
 
 ### Data access
 

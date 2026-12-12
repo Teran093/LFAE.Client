@@ -1,0 +1,28 @@
+<!-- The live regions are always in the page, so screen readers announce what is added to them.
+     Errors interrupt (alert); confirmations wait for a pause (status). -->
+<div
+  class="pointer-events-none fixed inset-x-4 bottom-4 z-40 flex flex-col gap-3 sm:left-auto sm:w-96"
+>
+  <div role="alert" class="flex flex-col gap-3 empty:absolute">
+    @for (toast of errors(); track toast.id) {
+      <app-toast
+        class="pointer-events-auto"
+        animate.enter="anim-toast-in"
+        animate.leave="anim-toast-out"
+        [toast]="toast"
+        (dismissed)="notifications.dismiss(toast.id)"
+      ></app-toast>
+    }
+  </div>
+  <div role="status" class="flex flex-col gap-3 empty:absolute">
+    @for (toast of successes(); track toast.id) {
+      <app-toast
+        class="pointer-events-auto"
+        animate.enter="anim-toast-in"
+        animate.leave="anim-toast-out"
+        [toast]="toast"
+        (dismissed)="notifications.dismiss(toast.id)"
+      ></app-toast>
+    }
+  </div>
+</div>

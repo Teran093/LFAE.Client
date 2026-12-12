@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, inject, output, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import {
   disabled,
   email,
@@ -17,6 +17,7 @@ import {
   UpdateUserRequest,
 } from '../../../core/models/dashboard-user';
 import { AuthService } from '../../../core/services/auth.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { UserService } from '../../../core/services/user.service';
 import { Button } from '../../../shared/components/button/button';
 import { IconDirective } from '../../../shared/directives/icon.directive';
@@ -30,7 +31,7 @@ const EMPTY_USER: CreateUserRequest = { email: '', displayName: '', role: 'edito
 /** Changes to someone's access. They run at once, after a confirmation, not with "Save changes". */
 export type AccessAction = 'deactivate' | 'reactivate' | 'revokeSessions' | 'unlinkGoogle';
 
-/** What the confirmation says for each action, and the message shown on the page once done. */
+/** What the confirmation says for each action, and the toast shown once it's done. */
 // TODO: i18n
 const ACCESS_COPY: Record<
   AccessAction,
@@ -92,14 +93,12 @@ const ACCESS_COPY: Record<
   host: { class: 'absolute' },
 })
 export class UserFormDialog {
-  /** Emitted with the sentence to show on the page once a change is saved; the dialog has closed. */
-  public readonly done = output<string>();
-
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly nameInput = viewChild.required<ElementRef<HTMLInputElement>>('nameInput');
   private readonly confirmDialog = viewChild.required(ConfirmDialog);
   private readonly userService = inject(UserService);
   private readonly auth = inject(AuthService);
+  private readonly notifications = inject(NotificationService);
   private readonly model = signal<CreateUserRequest>({ ...EMPTY_USER });
 
   protected readonly roles = ROLE_OPTIONS;
@@ -190,7 +189,7 @@ export class UserFormDialog {
       // The confirmation first, so the browser returns focus to the row's edit button
       this.confirmDialog().close();
       this.close();
-      this.done.emit(ACCESS_COPY[action].done(user.displayName));
+      this.notifications.success(ACCESS_COPY[action].done(user.displayName));
     } catch (error) {
       if (error instanceof AppError) {
         // The confirmation shows the error itself: the global handler must not notify again
@@ -216,12 +215,12 @@ export class UserFormDialog {
           if (Object.keys(changes).length) {
             const saved = await firstValueFrom(this.userService.update(user.id, changes));
             // TODO: i18n
-            this.done.emit(`${saved.displayName}'s changes were saved.`);
+            this.notifications.success(`${saved.displayName}'s changes were saved.`);
           }
         } else {
           const newUser = await firstValueFrom(this.userService.create(this.model()));
           // TODO: i18n
-          this.done.emit(
+          this.notifications.success(
             `${newUser.displayName} was added. They can sign in with their Google account now.`,
           );
         }

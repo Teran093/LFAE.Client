@@ -35,6 +35,7 @@ import {
   phosphorToolbox,
   phosphorTranslate,
   phosphorUsers,
+  phosphorWarningCircle,
   phosphorX,
 } from '@ng-icons/phosphor-icons/regular';
 import { phosphorCaretDownFill, phosphorMapPinFill } from '@ng-icons/phosphor-icons/fill';
@@ -83,6 +84,7 @@ export const NG_ICON_LIST = {
   phosphorToolbox,
   phosphorTranslate,
   phosphorUsers,
+  phosphorWarningCircle,
   phosphorX,
   phosphorCaretDownFill,
   phosphorMapPinFill,

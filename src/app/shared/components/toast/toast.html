@@ -1,0 +1,25 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div
+  class="flex items-start gap-3 rounded-xl border border-l-4 border-line bg-panel py-3 pr-2 pl-4 text-ink shadow-lg"
+  [class]="toast().kind === 'error' ? 'border-l-danger' : 'border-l-success'"
+>
+  @if (toast().kind === "error") {
+    <span
+      appIcon="phosphorWarningCircle"
+      [size]="22"
+      class="mt-0.5 shrink-0 text-danger-text"
+    ></span>
+    <p class="grow py-0.5"><span class="sr-only">Error: </span>{{ toast().text }}</p>
+  } @else {
+    <span
+      appIcon="phosphorCheckCircle"
+      [size]="22"
+      class="mt-0.5 shrink-0 text-success-text"
+    ></span>
+    <p class="grow py-0.5">{{ toast().text }}</p>
+  }
+  <button type="button" class="dash-icon-button -my-1.5" (click)="dismissed.emit()">
+    <span appIcon="phosphorX" [size]="18"></span>
+    <span class="sr-only">Close message</span>
+  </button>
+</div>

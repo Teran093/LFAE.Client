@@ -198,6 +198,10 @@ never a large background.
   with the focus on Cancel. Actions that take access away confirm with a red
   `.dash-button-danger`; the rest with the primary button. Rows open their edit dialog from a
   pencil `.dash-icon-button` in the last column.
+- **Toasts:** what a finished action did ("Ana's changes were saved.") and errors that belong to
+  no form appear as a toast at the bottom right (full width on phones): a panel with a colored left
+  border and an icon (check or warning), so color is never the only sign. Errors inside a dialog
+  stay in the dialog.
 
 ## Dark mode (plan)
 

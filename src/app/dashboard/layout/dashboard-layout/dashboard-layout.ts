@@ -4,6 +4,7 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { DashboardSidebar } from '../dashboard-sidebar/dashboard-sidebar';
 import { DashboardDrawer } from '../dashboard-drawer/dashboard-drawer';
+import { Toaster } from '../../../shared/components/toaster/toaster';
 
 /** Shell of the dashboard: the sidebar (a drawer on small screens) and the current page. */
 @Component({
@@ -14,6 +15,7 @@ import { DashboardDrawer } from '../dashboard-drawer/dashboard-drawer';
     IconDirective,
     DashboardSidebar,
     DashboardDrawer,
+    Toaster,
   ],
   selector: 'app-dashboard-layout',
   templateUrl: './dashboard-layout.html',
