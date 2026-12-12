@@ -46,7 +46,7 @@ Dashboard (`dashboard/`, routes under `/dashboard`, auth required):
 - Manage languages and countries.
 - Manage the invitation letters for events.
 
-Current status: the public site is built. The dashboard has its shell (sidebar, a drawer on small screens, dark mode that follows the system), a Google sign-in page and a languages page; the other sections are "coming soon" stand-ins. Only the languages and sign-in APIs (`LanguageService`, `AuthService`) are wired up: churches, events and the other content come from static data in services (see [Data access](#data-access)). Open tasks before launch (João) and the pages still to review (Isaac) are in [PENDING.md](PENDING.md). The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
+Current status: the public site is built. The dashboard has its shell (sidebar, a drawer on small screens, dark mode that follows the system), a Google sign-in page, a languages page and the Users list (owners only); the other sections are "coming soon" stand-ins. Only the languages, sign-in and users APIs (`LanguageService`, `AuthService`, `UserService`) are wired up: churches, events and the other content come from static data in services (see [Data access](#data-access)). Open tasks before launch (João) and the pages still to review (Isaac) are in [PENDING.md](PENDING.md). The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
 
 ### Audience and design direction
 

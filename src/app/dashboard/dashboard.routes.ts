@@ -53,7 +53,16 @@ export const DASHBOARD_ROUTES: Routes = [
       comingSoon('events', 'Events'),
       comingSoon('churches', 'Churches'),
       comingSoon('invitation-letters', 'Invitation letters'),
-      comingSoon('users', 'Users', ['owner']),
+      {
+        path: 'users',
+        loadComponent: () =>
+          import('./pages/dashboard-users-page/dashboard-users-page').then(
+            (m) => m.DashboardUsersPage,
+          ),
+        title: 'Users • Dashboard | LFAE',
+        data: { roles: ['owner'] },
+        canActivate: [roleGuard],
+      },
       comingSoon('activity', 'Activity', ['owner']),
 
       // Dev-only playground to try the shared components; not part of the product

@@ -4,15 +4,8 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { AuthService } from '../../../core/services/auth.service';
 import { AppError } from '../../../core/errors/app-error';
-import { UserRole } from '../../../core/models/current-user';
 import { DASHBOARD_DEV_LINK, DASHBOARD_NAV, visibleGroups } from '../dashboard-links';
-
-// TODO: i18n
-const ROLE_LABELS: Record<UserRole, string> = {
-  owner: 'Owner',
-  editor: 'Editor',
-  contributor: 'Contributor',
-};
+import { ROLE_LABELS } from '../../role-labels';
 
 /** Brand, section links and the signed-in user. Shown fixed on desktop and in the drawer. */
 @Component({

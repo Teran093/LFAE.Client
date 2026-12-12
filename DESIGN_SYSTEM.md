@@ -180,13 +180,15 @@ never a large background.
   The glow is the only decoration in the shell; keep everything else quiet.
 - **Content area:** the page `<h1>` in Manrope 800, 34 px, letter spacing -0.02em, a one-line
   description and the main action (primary button) on the same row. Filters are chips with a
-  count ("Everyone 6", "Owners 2"), plus a search box. Lists sit in one panel (radius 16 px) with
-  1 px dividers between rows, not one card per item.
+  count ("Everyone 6", "Owners 2", `.dash-chip`), plus a search box (`.dash-input`). Lists sit in
+  one panel (`.dash-panel .dash-rows`, radius 16 px) with 1 px dividers between rows, not one
+  card per item.
 - **Rows:** avatar initials, name over email, a role pill, the status with a dot **and** a word
-  (never color alone), and the secondary date on the right. A deactivated row gets a
-  "Deactivated" badge; don't fade the row (faded text fails AA).
+  (never color alone), and the secondary date on the right. A deactivated user shows a hollow dot
+  and the word "Deactivated"; don't fade the row (faded text fails AA).
 - **Role pills:** owner = `tertiary` text and 1 px `tertiary` border on the panel (a gold tint
   behind gold text drops below 4.5:1); editor = ink on `secondary` 14%; contributor = outline.
+  Classes: `.dash-pill .dash-pill-<role>`.
 
 ## Dark mode (plan)
 

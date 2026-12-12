@@ -1,0 +1,124 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="dash-page">
+  <header class="dash-head">
+    <div>
+      <h1 class="dash-title">Users</h1>
+      <p class="dash-lead">Decide who can sign in to the dashboard and what they can do.</p>
+    </div>
+    <!-- TODO: "Add user" button that opens the form (step 3) -->
+  </header>
+
+  <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div role="group" aria-label="Show" class="flex flex-wrap gap-2">
+        @for (option of filters; track option.value) {
+          <button
+            type="button"
+            class="dash-chip"
+            [attr.aria-pressed]="filter() === option.value"
+            (click)="filter.set(option.value)"
+          >
+            {{ option.label }}
+            <span class="dash-chip-count">{{ counts()[option.value] }}</span>
+          </button>
+        }
+      </div>
+
+      <div class="relative lg:w-80">
+        <label for="user-search" class="sr-only">Search by name or email</label>
+        <span
+          appIcon="phosphorMagnifyingGlass"
+          [size]="18"
+          class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
+        ></span>
+        <input
+          id="user-search"
+          type="search"
+          autocomplete="off"
+          placeholder="Search by name or email"
+          class="dash-input pl-10"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </div>
+    </div>
+
+    @if (users.error()) {
+      <div
+        class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+      >
+        <p>The users couldn't be loaded. Check your connection and try again.</p>
+        <app-button (clicked)="users.reload()">Try again</app-button>
+      </div>
+    } @else if (users.isLoading() && !list().length) {
+      <p role="status" class="dash-panel px-5 py-8 text-muted">Loading users…</p>
+    } @else {
+      <!-- Tells screen readers what a chip or the search left on screen -->
+      <p role="status" class="sr-only">
+        Showing {{ visibleUsers().length }} of {{ list().length }} users
+      </p>
+
+      @if (visibleUsers().length) {
+        <ul class="dash-panel dash-rows">
+          @for (user of visibleUsers(); track user.id) {
+            <li
+              class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-5 py-4 md:grid-cols-[auto_minmax(0,1fr)_7.5rem_8rem_12rem]"
+            >
+              <span
+                aria-hidden="true"
+                class="grid size-10 place-items-center rounded-full bg-select font-display font-bold text-ink uppercase"
+              >
+                {{ user.displayName.charAt(0) }}
+              </span>
+
+              <div class="min-w-0">
+                <p class="truncate font-semibold">
+                  {{ user.displayName }}
+                  @if (user.id === myId()) {
+                    <span class="font-normal text-muted">(you)</span>
+                  }
+                </p>
+                <p class="truncate text-muted">{{ user.email }}</p>
+              </div>
+
+              <!-- One wrapped line under the name on phones; three columns from md up -->
+              <div class="col-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 md:contents">
+                <span class="dash-pill w-fit" [class]="'dash-pill-' + user.role">
+                  {{ roleLabels[user.role] }}
+                </span>
+
+                <!-- A dot and a word: the color is never the only sign -->
+                <span class="inline-flex items-center gap-2">
+                  @if (user.active) {
+                    <span aria-hidden="true" class="size-2.5 rounded-full bg-success"></span>
+                    Active
+                  } @else {
+                    <span
+                      aria-hidden="true"
+                      class="size-2.5 rounded-full border-2 border-muted"
+                    ></span>
+                    Deactivated
+                  }
+                </span>
+
+                <span class="text-sm text-muted md:text-right">
+                  @if (user.lastLoginAt) {
+                    Last signed in {{ user.lastLoginAt | date: "d MMM y" }}
+                  } @else {
+                    Hasn't signed in yet
+                  }
+                </span>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-empty-state
+          heading="No users match"
+          text="Try another filter, or search for part of a name or email."
+          icon="phosphorUsers"
+        ></app-empty-state>
+      }
+    }
+  </div>
+</div>

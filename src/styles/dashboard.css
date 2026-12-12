@@ -28,6 +28,37 @@
     @apply border-t border-line;
   }
 
+  /* Filter toggle with a count ("Owners 2"); the pressed one is filled. Public: .filter-chip */
+  .dash-chip {
+    @apply inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-muted px-4 font-semibold text-ink transition-colors duration-150 hover:bg-select focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transition-none;
+
+    &[aria-pressed="true"] {
+      @apply border-ink bg-ink text-page hover:bg-ink;
+    }
+  }
+  .dash-chip-count {
+    @apply text-sm font-medium opacity-85;
+  }
+
+  /* Text box. The border uses muted, not line: a field's edge needs 3:1 (WCAG 1.4.11) */
+  .dash-input {
+    @apply min-h-11 w-full rounded-lg border border-muted bg-panel px-3.5 text-base text-ink placeholder:text-muted focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink;
+  }
+
+  /* Role pill. Owner: gold text and border, never a gold tint behind gold text (it drops under 4.5:1) */
+  .dash-pill {
+    @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap;
+  }
+  .dash-pill-owner {
+    @apply border-accent text-accent;
+  }
+  .dash-pill-editor {
+    @apply border-transparent bg-secondary/14 text-ink;
+  }
+  .dash-pill-contributor {
+    @apply border-muted text-ink;
+  }
+
   /* Sidebar links: navy in both modes, so they use the on-dark colors */
   .dash-nav-link {
     @apply focus-ring-on-dark relative flex min-h-11 items-center gap-3 rounded-[10px] px-3 text-base text-surface/85 transition-colors duration-150 hover:bg-white/6 hover:text-white motion-reduce:transition-none;
