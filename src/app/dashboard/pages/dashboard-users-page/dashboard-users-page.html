@@ -119,11 +119,12 @@
                   }
                 </span>
 
-                <!-- Google links the account on the first sign-in, so both facts share a line -->
+                <!-- Signing in links the account to Google, so both facts share a line. No "yet":
+                     an owner can unlink someone who has already signed in -->
                 <span class="inline-flex items-center gap-2 text-sm text-muted">
                   @if (!user.linkedToGoogle) {
                     <span appIcon="tablerUnlink" [size]="16"></span>
-                    Not linked to Google yet
+                    Not linked to Google
                   } @else {
                     <span appIcon="googleLogo" [size]="16"></span>
                     @if (user.lastLoginAt) {

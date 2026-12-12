@@ -187,7 +187,7 @@ never a large background.
   card per item.
 - **Rows:** avatar initials, name over email, a role pill, the status with a dot **and** a word
   (never color alone), and the secondary date after it, led by an icon when it says more
-  (the Google logo by "Last signed in", a broken link for "Not linked to Google yet").
+  (the Google logo by "Last signed in", a broken link for "Not linked to Google").
   A deactivated user shows a hollow dot and the word "Deactivated"; don't fade the row (faded
   text fails AA).
 - **Role pills:** owner = `tertiary` text and 1 px `tertiary` border on the panel (a gold tint
