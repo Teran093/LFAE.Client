@@ -93,7 +93,7 @@ describe('DashboardUsersPage', () => {
 
   it('lists everyone and counts each chip', () => {
     expect(names()).toHaveLength(5);
-    expect(chips()).toEqual(['Everyone 5', 'Active 4', 'Deactivated 1', 'Not linked to Google 1']);
+    expect(chips()).toEqual(['Everyone 5', 'Active 4', 'Deactivated 1', 'Not linked 1']);
   });
 
   it('shows the users of the pressed chip', async () => {
@@ -110,7 +110,7 @@ describe('DashboardUsersPage', () => {
   it('combines the role with the chips, and counts within that role', async () => {
     await pickRole('editor');
     expect(names()).toEqual(['Ana Ruiz', 'Marta Gómez']);
-    expect(chips()).toEqual(['Everyone 2', 'Active 1', 'Deactivated 1', 'Not linked to Google 0']);
+    expect(chips()).toEqual(['Everyone 2', 'Active 1', 'Deactivated 1', 'Not linked 0']);
 
     chip('Active').click();
     await fixture.whenStable();
@@ -128,7 +128,7 @@ describe('DashboardUsersPage', () => {
   it('counts only the users that match the search', async () => {
     await type('i');
     // Every name but "Marta Gómez" has an "i" (and "example.com" has none)
-    expect(chips()).toEqual(['Everyone 4', 'Active 4', 'Deactivated 0', 'Not linked to Google 1']);
+    expect(chips()).toEqual(['Everyone 4', 'Active 4', 'Deactivated 0', 'Not linked 1']);
   });
 
   it('says so when nothing matches', async () => {

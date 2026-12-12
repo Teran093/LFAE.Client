@@ -186,8 +186,10 @@ never a large background.
   one panel (`.dash-panel .dash-rows`, radius 16 px) with 1 px dividers between rows, not one
   card per item.
 - **Rows:** avatar initials, name over email, a role pill, the status with a dot **and** a word
-  (never color alone), and the secondary date on the right. A deactivated user shows a hollow dot
-  and the word "Deactivated"; don't fade the row (faded text fails AA).
+  (never color alone), and the secondary date after it, led by an icon when it says more
+  (the Google logo by "Last signed in", a broken link for "Not linked to Google yet").
+  A deactivated user shows a hollow dot and the word "Deactivated"; don't fade the row (faded
+  text fails AA).
 - **Role pills:** owner = `tertiary` text and 1 px `tertiary` border on the panel (a gold tint
   behind gold text drops below 4.5:1); editor = ink text and an ink border on `select`;
   contributor = ink text and a `muted` border. Classes: `.dash-pill .dash-pill-<role>`.

@@ -21,7 +21,8 @@ const FILTERS: ChipOption<UserFilter>[] = [
   { value: 'all', label: 'Everyone' },
   { value: 'active', label: 'Active' },
   { value: 'deactivated', label: 'Deactivated' },
-  { value: 'unlinked', label: 'Not linked to Google' },
+  // Short, so the chips, the role and the search fit on one line at 1280 px
+  { value: 'unlinked', label: 'Not linked' },
 ];
 
 /** The role select's options, in order. */

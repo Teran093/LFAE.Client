@@ -5,6 +5,7 @@ import {
   simpleYoutube,
 } from '@ng-icons/simple-icons';
 import {
+  phosphorArrowLeft,
   phosphorArrowUpRight,
   phosphorBrowser,
   phosphorCalendarBlank,
@@ -69,6 +70,7 @@ export const NG_ICON_LIST = {
   phosphorFolderOpen,
   phosphorGlobe,
   phosphorHandHeart,
+  phosphorArrowLeft,
   phosphorArrowUpRight,
   phosphorBrowser,
   phosphorCalendarBlank,
