@@ -45,23 +45,34 @@
 
       <div class="flex flex-col gap-2">
         <label for="user-email" class="font-semibold">Email address</label>
-        <input
-          id="user-email"
-          type="email"
-          autocomplete="off"
-          class="dash-input disabled:cursor-not-allowed disabled:bg-select"
-          [formField]="userForm.email"
-          [attr.aria-invalid]="userForm.email().touched() && userForm.email().invalid()"
-          [attr.aria-describedby]="
-            emailLocked()
-              ? 'user-email-hint'
-              : userForm.email().touched() && userForm.email().invalid()
-                ? 'user-email-error'
-                : null
-          "
-        />
+        <!-- Locked fields: a gray, dashed box with a lock, plus a hint that says why -->
+        <div class="relative">
+          <input
+            id="user-email"
+            type="email"
+            autocomplete="off"
+            class="dash-input disabled:cursor-not-allowed disabled:border-dashed disabled:bg-select disabled:pr-11"
+            [formField]="userForm.email"
+            [attr.aria-invalid]="userForm.email().touched() && userForm.email().invalid()"
+            [attr.aria-describedby]="
+              emailLocked()
+                ? 'user-email-hint'
+                : userForm.email().touched() && userForm.email().invalid()
+                  ? 'user-email-error'
+                  : null
+            "
+          />
+          @if (emailLocked()) {
+            <span
+              appIcon="tablerLock"
+              [size]="18"
+              class="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-muted"
+            ></span>
+          }
+        </div>
         @if (emailLocked()) {
-          <p id="user-email-hint" class="text-sm text-muted">
+          <p id="user-email-hint" class="flex gap-2 text-sm text-muted">
+            <span appIcon="tablerLock" [size]="16" class="mt-0.5 shrink-0"></span>
             It comes from their Google account. To change it, unlink Google in their access first.
           </p>
         }
@@ -78,13 +89,14 @@
       >
         <legend class="mb-2 font-semibold">Role</legend>
         @if (roleLocked()) {
-          <p id="user-role-hint" class="-mt-1 mb-1 text-sm text-muted">
+          <p id="user-role-hint" class="-mt-1 mb-1 flex gap-2 text-sm text-muted">
+            <span appIcon="tablerLock" [size]="16" class="mt-0.5 shrink-0"></span>
             The owner role can't be taken away.
           </p>
         }
         @for (option of roles; track option.value) {
           <label
-            class="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 has-checked:border-ink has-checked:bg-select has-disabled:cursor-not-allowed"
+            class="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 has-checked:border-ink has-checked:bg-select has-disabled:cursor-not-allowed has-disabled:not-has-checked:border-dashed has-disabled:not-has-checked:text-muted"
           >
             <input
               type="radio"
@@ -96,6 +108,13 @@
               <span class="block font-semibold">{{ option.label }}</span>
               <span class="block text-sm text-muted">{{ option.description }}</span>
             </span>
+            @if (roleLocked() && option.value === "owner") {
+              <span
+                appIcon="tablerLock"
+                [size]="18"
+                class="mt-0.5 ml-auto shrink-0 text-muted"
+              ></span>
+            }
           </label>
         }
       </fieldset>

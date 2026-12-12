@@ -46,6 +46,7 @@ import {
 } from '@ng-icons/phosphor-icons/bold';
 import {
   tablerLogout,
+  tablerLock,
   tablerPencil,
   tablerSearch,
   tablerShieldLock,
@@ -109,6 +110,7 @@ export const NG_ICON_LIST = {
   lucideHome,
   // Tabler icons
   tablerLogout,
+  tablerLock,
   tablerPencil,
   tablerSearch,
   tablerShieldLock,

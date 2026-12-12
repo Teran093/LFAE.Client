@@ -194,6 +194,9 @@ never a large background.
   the top, a close button (`.dash-icon-button`), then the fields: a bold label, `.dash-input`, and
   the error under the field in `text-danger-text`. Choices with a description are radio cards.
   Cancel (outline) and the main action sit at the bottom right.
+- **Locked fields** (a value that can't change here): gray, dashed box with a lock icon at the
+  right, and a hint with a lock that says why. Locked radio cards: the chosen one keeps its fill and
+  shows the lock; the others get a dashed border and muted text.
 - **Confirmations:** `app-confirm-dialog` (a smaller `.dash-dialog`, `role="alertdialog"`) opens
   with the focus on Cancel. Actions that take access away confirm with a red
   `.dash-button-danger`; the rest with the primary button.
