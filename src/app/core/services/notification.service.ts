@@ -46,6 +46,14 @@ export class NotificationService {
         'Add the event name in the default language before saving.',
       'ERRORS.UNKNOWN_LANGUAGE': 'One of the languages is not available.',
       'ERRORS.UNKNOWN_COUNTRY': 'Choose a country from the list.',
+      'ERRORS.BAD_REQUEST': 'The request could not be read. Reload the page and try again.',
+      'ERRORS.CSRF_TOKEN_INVALID': 'Your session needs refreshing. Reload the page and try again.',
+      'ERRORS.USER_EMAIL_TAKEN': 'Another user already has this email.',
+      'ERRORS.EMAIL_MANAGED_BY_GOOGLE':
+        "This user's email comes from their Google account and can't be changed here.",
+      'ERRORS.OWNER_ROLE_IS_PERMANENT': "The owner role can't be taken away.",
+      'ERRORS.CANNOT_DEACTIVATE_SELF': "You can't deactivate your own account.",
+      'ERRORS.LAST_ACTIVE_OWNER': 'There must always be at least one active owner.',
     };
     return mockTranslations[key] || fallback || 'Unknown error';
   }

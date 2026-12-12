@@ -44,12 +44,35 @@
   }
 </nav>
 
-<!-- TODO: replace with the signed-in user's card (avatar, name, role, sign out) -->
-<div class="border-t border-white/10 px-3.5 py-4">
+<div class="grid grid-cols-[minmax(0,1fr)] gap-0.5 border-t border-white/10 px-3.5 py-4">
+  @if (user(); as user) {
+    <div class="flex items-center gap-3 px-3 pb-3">
+      <span
+        aria-hidden="true"
+        class="grid size-9 shrink-0 place-items-center rounded-full bg-tertiary-light font-display font-bold text-primary-active uppercase"
+      >
+        {{ initial() }}
+      </span>
+      <p class="min-w-0 leading-tight">
+        <span class="block truncate font-semibold text-white">{{ user.displayName }}</span>
+        <span class="block text-sm text-surface/70">{{ roleLabel() }}</span>
+      </p>
+    </div>
+  }
   <a routerLink="/" class="dash-nav-link" (click)="navigated.emit()">
     <span appIcon="phosphorBrowser" [size]="20" class="dash-nav-icon"></span>
     View the website
   </a>
+  <button type="button" class="dash-nav-link w-full text-left" (click)="signOut()">
+    <span appIcon="phosphorSignOut" [size]="20" class="dash-nav-icon"></span>
+    {{ signingOut() ? "Signing out…" : "Sign out" }}
+  </button>
+  <!-- Always in the page, so screen readers announce the error when it appears -->
+  <p role="alert" class="px-3 text-sm text-danger-light" [class.sr-only]="!signOutFailed()">
+    @if (signOutFailed()) {
+      Couldn't sign out. Try again.
+    }
+  </p>
 </div>
 
 <ng-template #navLink let-item>

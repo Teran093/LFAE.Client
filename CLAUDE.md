@@ -46,7 +46,7 @@ Dashboard (`dashboard/`, routes under `/dashboard`, auth required):
 - Manage languages and countries.
 - Manage the invitation letters for events.
 
-Current status: the public site is built. The dashboard has its shell (sidebar, a drawer on small screens, dark mode that follows the system) and a languages page; the other sections are "coming soon" stand-ins, and there is no sign-in yet. Only the languages API (`LanguageService`) is wired up: churches, events and the other content come from static data in services (see [Data access](#data-access)). Open tasks before launch (João) and the pages still to review (Isaac) are in [PENDING.md](PENDING.md). The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
+Current status: the public site is built. The dashboard has its shell (sidebar, a drawer on small screens, dark mode that follows the system), a Google sign-in page and a languages page; the other sections are "coming soon" stand-ins. Only the languages and sign-in APIs (`LanguageService`, `AuthService`) are wired up: churches, events and the other content come from static data in services (see [Data access](#data-access)). Open tasks before launch (João) and the pages still to review (Isaac) are in [PENDING.md](PENDING.md). The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
 
 ### Audience and design direction
 
@@ -68,7 +68,7 @@ Package manager is **pnpm** (`packageManager: pnpm@12`).
 - `pnpm serve:ssr:LFAE.Client`: run the built app locally with `wrangler dev` (Workers runtime, http://localhost:8787). Build first.
 - `pnpm deploy`: build and `wrangler deploy`. Production deploys run automatically through Workers Builds (config in [wrangler.jsonc](wrangler.jsonc)); allowed SSR hosts are in `security.allowedHosts` in angular.json.
 - `pnpm lint`: ESLint over `src/**/*.ts` and `src/**/*.html`.
-- `pnpm test`: Vitest through `@angular/build:unit-test` (jsdom). There are no spec files yet; schematics are set to `skipTests: true`.
+- `pnpm test`: Vitest through `@angular/build:unit-test` (jsdom). Schematics are set to `skipTests: true`, so write specs by hand; the sign-in specs (`auth.guard.spec.ts`, `auth.interceptor.spec.ts`) are the reference.
 - `start:lan` and `build:test` call configurations `lan` and `test`, which do **not** exist in [angular.json](angular.json) yet. They fail until those configurations are added.
 
 Production budgets: initial bundle 500kB warning / 1MB error; **component styles 4kB warning / 8kB error**. Put shared styles in `src/styles/`, not in component CSS.
@@ -85,7 +85,7 @@ src/
     app.routes.server.ts     per-route render mode (Prerender / Server / Client)
     core/                    app-wide singletons: errors/, interceptors/, services/ (+ guards/, models/ by schematic)
     public/                  public site: layout/ (PublicLayout, Navbar) + pages/*-page
-    dashboard/               private area: layout/ (DashboardLayout, DashboardNavbar) + pages/
+    dashboard/               private area: layout/ (DashboardLayout, DashboardSidebar, DashboardDrawer) + pages/
     shared/                  reusable UI: components/, directives/, bases/, models/, utils/, icons/
   styles.css + styles/       global Tailwind layers and design tokens
 ```
@@ -96,7 +96,17 @@ src/
 - **When you add a route, also add it to [app.routes.server.ts](src/app/app.routes.server.ts)**: `Prerender` for static pages, `Server` for pages whose content comes from the API, `Client` for the dashboard and auth-only pages.
 - Each area ends its children with its own `'**'` 404 route (`NotFoundPage` in public, `DashboardNotFoundPage` in dashboard), so a 404 keeps that area's layout. Keep `'dashboard'` before `''` in [app.routes.ts](src/app/app.routes.ts).
 - `/dashboard/demo` is a dev-only playground for shared components, reachable only from the dashboard. It is not part of the product.
-- The dashboard `authGuard` is still a TODO in [app.routes.ts](src/app/app.routes.ts).
+- `/dashboard/login` sits outside `DashboardLayout`; every other dashboard route is under the layout, which has `authGuard`. New dashboard pages go in the layout's `children`.
+
+### Sign-in
+
+The API (LFAE.Api) owns sign-in: Google proves who the person is, and its `users` table decides who gets in and with which role (`owner`, `editor`, `contributor`). Sessions are an `HttpOnly` cookie, so the client never sees a token.
+
+- [AuthService](src/app/core/services/auth.service.ts): `GET /api/me` (who is signed in), `POST /api/logout`, and the page to reopen after signing in (`sessionStorage`; the API always lands on `/dashboard` and takes no "return to" address, which would be an open redirect).
+- [authGuard](src/app/core/guards/auth.guard.ts) only decides what to show; the API checks the session and the role on every request. [authInterceptor](src/app/core/interceptors/auth.interceptor.ts) sends a 401 on a dashboard page to `/dashboard/login?error=expired`. A request whose caller handles 401 itself sets the `SKIP_AUTH_REDIRECT` context token.
+- The sign-in button is a plain `href` to `/api/oauth2/authorization/google` (a full page load), never `routerLink`. The API sends refused sign-ins back to `/dashboard/login?error=no_access|failed`.
+- Writes need Spring's CSRF token: Angular copies the `XSRF-TOKEN` cookie into `X-XSRF-TOKEN` by itself, but never for URLs on another origin, so the API must stay on the site's origin (the Worker forwards `/api/**`).
+- Locally, the dev proxy needs `"xfwd": true` (already in [proxy.conf.json](proxy.conf.json)) so Google returns to `localhost:4200`. LFAE.Api's README has the `.env` it needs.
 
 ### SSR caveats
 

@@ -3,7 +3,13 @@ import { provideRouter, withViewTransitions } from '@angular/router';
 import { routes } from './app.routes';
 import { provideClientHydration } from '@angular/platform-browser';
 import { GlobalErrorHandler } from './core/errors/global-error-handler';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import {
+  provideHttpClient,
+  withFetch,
+  withInterceptors,
+  withXsrfConfiguration,
+} from '@angular/common/http';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 
 export const appConfig: ApplicationConfig = {
@@ -12,8 +18,14 @@ export const appConfig: ApplicationConfig = {
     // Cross-fades between pages where the browser supports the View Transitions API
     provideRouter(routes, withViewTransitions()),
     provideClientHydration(),
-    // fetch works natively on the Workers runtime, so SSR doesn't need the XHR polyfill
-    provideHttpClient(withFetch(), withInterceptors([errorInterceptor])),
+    provideHttpClient(
+      // fetch works natively on the Workers runtime, so SSR doesn't need the XHR polyfill
+      withFetch(),
+      // Errors travel back up the list: errorInterceptor turns them into AppErrors first
+      withInterceptors([authInterceptor, errorInterceptor]),
+      // The names Spring Security's CSRF protection uses (Angular's defaults, written out on purpose)
+      withXsrfConfiguration({ cookieName: 'XSRF-TOKEN', headerName: 'X-XSRF-TOKEN' }),
+    ),
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
   ],
 };

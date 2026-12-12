@@ -1,4 +1,9 @@
-import { simpleInstagram, simpleSpotify, simpleYoutube } from '@ng-icons/simple-icons';
+import {
+  simpleGoogle,
+  simpleInstagram,
+  simpleSpotify,
+  simpleYoutube,
+} from '@ng-icons/simple-icons';
 import {
   phosphorArrowUpRight,
   phosphorBrowser,
@@ -24,6 +29,7 @@ import {
   phosphorPalette,
   phosphorPhone,
   phosphorPresentationChart,
+  phosphorSignOut,
   phosphorToolbox,
   phosphorTranslate,
   phosphorUsers,
@@ -69,6 +75,7 @@ export const NG_ICON_LIST = {
   phosphorPalette,
   phosphorPhone,
   phosphorPresentationChart,
+  phosphorSignOut,
   phosphorToolbox,
   phosphorTranslate,
   phosphorUsers,
@@ -79,6 +86,7 @@ export const NG_ICON_LIST = {
   phosphorCaretRightBold,
   phosphorCheckBold,
   // Simple icons
+  simpleGoogle,
   simpleInstagram,
   simpleSpotify,
   simpleYoutube,
