@@ -85,3 +85,9 @@ tokens and the measured contrast are in "Dark mode (plan)" in [DESIGN_SYSTEM.md]
 - [ ] **Dark design for the public site, page by page**, before the switch is offered there: the
       navy and light bands, the veils over photos, the logos and `tertiary` (fails on dark
       backgrounds). Check each page with AXE in both modes.
+
+## Dashboard
+
+- [ ] **Extract `dash-text-field` and `dash-radio-group` when building the events form.** The
+      "Add user" dialog (`user-form-dialog`) writes its label, input, error and radio cards by
+      hand. Once the events form needs the same pieces, move them to shared components.

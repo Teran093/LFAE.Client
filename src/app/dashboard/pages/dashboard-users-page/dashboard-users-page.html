@@ -5,8 +5,22 @@
       <h1 class="dash-title">Users</h1>
       <p class="dash-lead">Decide who can sign in to the dashboard and what they can do.</p>
     </div>
-    <!-- TODO: "Add user" button that opens the form (step 3) -->
+    <app-button (clicked)="added.set(null); addDialog.open()">
+      <span appIcon="phosphorPlus" [size]="20"></span>
+      Add user
+    </app-button>
   </header>
+
+  <app-user-form-dialog #addDialog (saved)="added.set($event)"></app-user-form-dialog>
+
+  <!-- Always in the page, so screen readers announce it; while empty it takes no gap (absolute) -->
+  <div role="status" class="empty:absolute">
+    @if (added(); as user) {
+      <p class="rounded-r-lg border-l-4 border-success bg-success-soft p-3">
+        {{ user.displayName }} was added. They can sign in with their Google account now.
+      </p>
+    }
+  </div>
 
   <div class="flex flex-col gap-6">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

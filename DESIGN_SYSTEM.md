@@ -187,8 +187,13 @@ never a large background.
   (never color alone), and the secondary date on the right. A deactivated user shows a hollow dot
   and the word "Deactivated"; don't fade the row (faded text fails AA).
 - **Role pills:** owner = `tertiary` text and 1 px `tertiary` border on the panel (a gold tint
-  behind gold text drops below 4.5:1); editor = ink on `secondary` 14%; contributor = outline.
-  Classes: `.dash-pill .dash-pill-<role>`.
+  behind gold text drops below 4.5:1); editor = ink text and an ink border on `select`;
+  contributor = ink text and a `muted` border. Classes: `.dash-pill .dash-pill-<role>`.
+- **Forms in a dialog:** a native `<dialog>` opened with `showModal()` (`.dash-dialog`, a navy
+  backdrop, a short fade and scale only without reduced motion), the title and a one-line hint at
+  the top, a close button (`.dash-icon-button`), then the fields: a bold label, `.dash-input`, and
+  the error under the field in `text-danger-text`. Choices with a description are radio cards.
+  Cancel (outline) and the main action sit at the bottom right.
 
 ## Dark mode (plan)
 

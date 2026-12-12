@@ -53,10 +53,23 @@
     @apply border-accent text-accent;
   }
   .dash-pill-editor {
-    @apply border-transparent bg-secondary/14 text-ink;
+    @apply border-ink bg-select text-ink;
   }
   .dash-pill-contributor {
     @apply border-muted text-ink;
+  }
+
+  /* Modal <dialog> on the page (forms, confirmations). outline-none: only its controls need a ring */
+  .dash-dialog {
+    @apply m-auto max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100%-2rem))] overflow-y-auto rounded-2xl border border-line bg-panel p-0 text-ink shadow-xl outline-none;
+  }
+  .dash-dialog::backdrop {
+    @apply bg-primary-active/60;
+  }
+
+  /* Small square button with only an icon (close); give it an sr-only label */
+  .dash-icon-button {
+    @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-muted transition-colors duration-150 hover:bg-select hover:text-ink focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none;
   }
 
   /* Sidebar links: navy in both modes, so they use the on-dark colors */
@@ -73,6 +86,34 @@
   }
   .dash-nav-link.is-active .dash-nav-icon {
     @apply text-tertiary-light;
+  }
+}
+
+/* Dialogs fade and grow a little as they open; @starting-style gives the first frame */
+@media (prefers-reduced-motion: no-preference) {
+  .dash-dialog,
+  .dash-dialog::backdrop {
+    transition:
+      opacity 0.2s ease,
+      scale 0.2s ease,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  .dash-dialog:not([open]),
+  .dash-dialog:not([open])::backdrop {
+    opacity: 0;
+  }
+  .dash-dialog:not([open]) {
+    scale: 0.97;
+  }
+  @starting-style {
+    .dash-dialog[open],
+    .dash-dialog[open]::backdrop {
+      opacity: 0;
+    }
+    .dash-dialog[open] {
+      scale: 0.97;
+    }
   }
 }
 
