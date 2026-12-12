@@ -194,6 +194,10 @@ never a large background.
   the top, a close button (`.dash-icon-button`), then the fields: a bold label, `.dash-input`, and
   the error under the field in `text-danger-text`. Choices with a description are radio cards.
   Cancel (outline) and the main action sit at the bottom right.
+- **Confirmations:** `app-confirm-dialog` (a smaller `.dash-dialog`, `role="alertdialog"`) opens
+  with the focus on Cancel. Actions that take access away confirm with a red
+  `.dash-button-danger`; the rest with the primary button. Rows open their edit dialog from a
+  pencil `.dash-icon-button` in the last column.
 
 ## Dark mode (plan)
 

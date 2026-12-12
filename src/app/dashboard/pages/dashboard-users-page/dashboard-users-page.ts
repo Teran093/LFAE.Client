@@ -43,8 +43,8 @@ export class DashboardUsersPage {
 
   protected readonly filter = signal<UserFilter>('all');
   protected readonly search = signal('');
-  /** The last user added, for the confirmation above the list. */
-  protected readonly added = signal<DashboardUser | null>(null);
+  /** What the last change did ("Ana was added."), shown above the list. */
+  protected readonly notice = signal<string | null>(null);
 
   /** Users whose name or email contains the search, ignoring case and accents ("joao": "João"). */
   protected readonly searched = computed(() => {

@@ -1,13 +1,16 @@
 <!-- TODO: i18n (all strings in this file) -->
 <dialog #dialog class="dash-dialog" aria-labelledby="user-form-title">
-  <!-- novalidate: the form shows its own messages instead of the browser's bubbles -->
-  <form novalidate class="flex flex-col gap-6 p-6 sm:p-8" (submit)="save($event)">
+  <div class="flex flex-col gap-6 p-6 sm:p-8">
     <div class="flex items-start justify-between gap-4">
       <div>
-        <h2 id="user-form-title" class="font-display text-2xl font-bold">Add a user</h2>
-        <p class="mt-1 text-muted">
-          They sign in with the Google account that uses this email address.
-        </p>
+        <h2 id="user-form-title" class="font-display text-2xl font-bold">
+          {{ editing() ? "Edit user" : "Add a user" }}
+        </h2>
+        @if (!editing()) {
+          <p class="mt-1 text-muted">
+            They sign in with the Google account that uses this email address.
+          </p>
+        }
       </div>
       <button type="button" class="dash-icon-button -mt-1 -mr-2" (click)="close()">
         <span appIcon="phosphorX" [size]="20"></span>
@@ -15,79 +18,178 @@
       </button>
     </div>
 
-    <div class="flex flex-col gap-2">
-      <label for="user-name" class="font-semibold">Name</label>
-      <input
-        #nameInput
-        id="user-name"
-        type="text"
-        autocomplete="off"
-        class="dash-input"
-        [formField]="userForm.displayName"
-        [attr.aria-invalid]="userForm.displayName().touched() && userForm.displayName().invalid()"
-        [attr.aria-describedby]="
-          userForm.displayName().touched() && userForm.displayName().invalid()
-            ? 'user-name-error'
-            : null
-        "
-      />
-      @if (userForm.displayName().touched() && userForm.displayName().errors().length) {
-        <p id="user-name-error" class="font-semibold text-danger-text">
-          {{ userForm.displayName().errors()[0].message }}
-        </p>
-      }
-    </div>
+    <!-- novalidate: the form shows its own messages instead of the browser's bubbles -->
+    <form novalidate class="flex flex-col gap-6" (submit)="save($event)">
+      <div class="flex flex-col gap-2">
+        <label for="user-name" class="font-semibold">Name</label>
+        <input
+          #nameInput
+          id="user-name"
+          type="text"
+          autocomplete="off"
+          class="dash-input"
+          [formField]="userForm.displayName"
+          [attr.aria-invalid]="userForm.displayName().touched() && userForm.displayName().invalid()"
+          [attr.aria-describedby]="
+            userForm.displayName().touched() && userForm.displayName().invalid()
+              ? 'user-name-error'
+              : null
+          "
+        />
+        @if (userForm.displayName().touched() && userForm.displayName().errors().length) {
+          <p id="user-name-error" class="font-semibold text-danger-text">
+            {{ userForm.displayName().errors()[0].message }}
+          </p>
+        }
+      </div>
 
-    <div class="flex flex-col gap-2">
-      <label for="user-email" class="font-semibold">Email address</label>
-      <input
-        id="user-email"
-        type="email"
-        autocomplete="off"
-        class="dash-input"
-        [formField]="userForm.email"
-        [attr.aria-invalid]="userForm.email().touched() && userForm.email().invalid()"
-        [attr.aria-describedby]="
-          userForm.email().touched() && userForm.email().invalid() ? 'user-email-error' : null
-        "
-      />
-      @if (userForm.email().touched() && userForm.email().errors().length) {
-        <p id="user-email-error" class="font-semibold text-danger-text">
-          {{ userForm.email().errors()[0].message }}
-        </p>
-      }
-    </div>
+      <div class="flex flex-col gap-2">
+        <label for="user-email" class="font-semibold">Email address</label>
+        <input
+          id="user-email"
+          type="email"
+          autocomplete="off"
+          class="dash-input disabled:cursor-not-allowed disabled:bg-select"
+          [formField]="userForm.email"
+          [attr.aria-invalid]="userForm.email().touched() && userForm.email().invalid()"
+          [attr.aria-describedby]="
+            emailLocked()
+              ? 'user-email-hint'
+              : userForm.email().touched() && userForm.email().invalid()
+                ? 'user-email-error'
+                : null
+          "
+        />
+        @if (emailLocked()) {
+          <p id="user-email-hint" class="text-sm text-muted">
+            It comes from their Google account. To change it, unlink Google first.
+          </p>
+        }
+        @if (userForm.email().touched() && userForm.email().errors().length) {
+          <p id="user-email-error" class="font-semibold text-danger-text">
+            {{ userForm.email().errors()[0].message }}
+          </p>
+        }
+      </div>
 
-    <fieldset class="flex flex-col gap-2">
-      <legend class="mb-2 font-semibold">Role</legend>
-      @for (option of roles; track option.value) {
-        <label
-          class="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 has-checked:border-ink has-checked:bg-select"
-        >
-          <input
-            type="radio"
-            class="mt-1 size-4 shrink-0 accent-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-            [value]="option.value"
-            [formField]="userForm.role"
-          />
-          <span>
-            <span class="block font-semibold">{{ option.label }}</span>
-            <span class="block text-sm text-muted">{{ option.description }}</span>
-          </span>
-        </label>
-      }
-    </fieldset>
+      <fieldset
+        class="flex flex-col gap-2"
+        [attr.aria-describedby]="roleLocked() ? 'user-role-hint' : null"
+      >
+        <legend class="mb-2 font-semibold">Role</legend>
+        @if (roleLocked()) {
+          <p id="user-role-hint" class="-mt-1 mb-1 text-sm text-muted">
+            The owner role can't be taken away.
+          </p>
+        }
+        @for (option of roles; track option.value) {
+          <label
+            class="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 has-checked:border-ink has-checked:bg-select has-disabled:cursor-not-allowed"
+          >
+            <input
+              type="radio"
+              class="mt-1 size-4 shrink-0 accent-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              [value]="option.value"
+              [formField]="userForm.role"
+            />
+            <span>
+              <span class="block font-semibold">{{ option.label }}</span>
+              <span class="block text-sm text-muted">{{ option.description }}</span>
+            </span>
+          </label>
+        }
+      </fieldset>
 
-    <!-- Always in the page, so screen readers announce the message when it appears -->
-    <div role="alert">
-      @if (formError(); as message) {
-        <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">{{ message }}</p>
-      }
-    </div>
+      <!-- Always in the page, so screen readers announce the message when it appears -->
+      <div role="alert">
+        @if (formError(); as message) {
+          <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">{{ message }}</p>
+        }
+      </div>
 
-    <div class="flex flex-wrap justify-end gap-3">
-      <app-button [outline]="true" (clicked)="close()">Cancel</app-button>
-      <app-button type="submit">{{ userForm().submitting() ? "Adding…" : "Add user" }}</app-button>
-    </div>
-  </form>
+      <div class="flex flex-wrap justify-end gap-3">
+        <app-button [outline]="true" (clicked)="close()">Cancel</app-button>
+        <app-button type="submit">
+          @if (editing()) {
+            {{ userForm().submitting() ? "Saving…" : "Save changes" }}
+          } @else {
+            {{ userForm().submitting() ? "Adding…" : "Add user" }}
+          }
+        </app-button>
+      </div>
+    </form>
+
+    @if (editing(); as user) {
+      <section
+        aria-labelledby="user-access-title"
+        class="flex flex-col gap-4 border-t border-line pt-6"
+      >
+        <div>
+          <h3 id="user-access-title" class="font-display text-lg font-bold">Access</h3>
+          <p class="mt-1 text-muted">
+            {{ user.active ? "Active" : "Deactivated" }},
+            {{ user.linkedToGoogle ? "linked to Google" : "not linked to Google yet" }}.
+          </p>
+        </div>
+
+        @if (isMe()) {
+          <p class="text-muted">You can't change your own access. Another owner can.</p>
+        } @else {
+          @if (userForm().dirty()) {
+            <p id="user-access-hint" class="text-sm text-muted">
+              These take effect right away: save or cancel your changes first.
+            </p>
+          }
+          <div class="flex flex-wrap gap-3">
+            @if (user.active) {
+              <app-button
+                [outline]="true"
+                [disabled]="userForm().dirty()"
+                (clicked)="ask('revokeSessions')"
+              >
+                Sign out everywhere
+              </app-button>
+              <app-button
+                [outline]="true"
+                [disabled]="userForm().dirty()"
+                (clicked)="ask('deactivate')"
+              >
+                Deactivate
+              </app-button>
+            } @else {
+              <app-button
+                [outline]="true"
+                [disabled]="userForm().dirty()"
+                (clicked)="ask('reactivate')"
+              >
+                Reactivate
+              </app-button>
+            }
+            @if (user.linkedToGoogle) {
+              <app-button
+                [outline]="true"
+                [disabled]="userForm().dirty()"
+                (clicked)="ask('unlinkGoogle')"
+              >
+                Unlink Google
+              </app-button>
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+
+  <!-- Inside the dialog, so it opens on top of it -->
+  <app-confirm-dialog
+    [heading]="actionCopy()?.heading ?? ''"
+    [confirmLabel]="actionCopy()?.confirmLabel ?? ''"
+    [busyLabel]="actionCopy()?.busyLabel ?? ''"
+    [danger]="actionCopy()?.danger ?? false"
+    [busy]="actionBusy()"
+    [error]="actionError()"
+    (confirmed)="runAction()"
+  >
+    {{ actionCopy()?.text }}
+  </app-confirm-dialog>
 </dialog>

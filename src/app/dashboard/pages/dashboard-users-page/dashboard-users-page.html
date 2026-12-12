@@ -5,20 +5,18 @@
       <h1 class="dash-title">Users</h1>
       <p class="dash-lead">Decide who can sign in to the dashboard and what they can do.</p>
     </div>
-    <app-button (clicked)="added.set(null); addDialog.open()">
+    <app-button (clicked)="notice.set(null); userDialog.open()">
       <span appIcon="phosphorPlus" [size]="20"></span>
       Add user
     </app-button>
   </header>
 
-  <app-user-form-dialog #addDialog (saved)="added.set($event)"></app-user-form-dialog>
+  <app-user-form-dialog #userDialog (done)="notice.set($event)"></app-user-form-dialog>
 
   <!-- Always in the page, so screen readers announce it; while empty it takes no gap (absolute) -->
   <div role="status" class="empty:absolute">
-    @if (added(); as user) {
-      <p class="rounded-r-lg border-l-4 border-success bg-success-soft p-3">
-        {{ user.displayName }} was added. They can sign in with their Google account now.
-      </p>
+    @if (notice(); as message) {
+      <p class="rounded-r-lg border-l-4 border-success bg-success-soft p-3">{{ message }}</p>
     }
   </div>
 
@@ -76,7 +74,7 @@
         <ul class="dash-panel dash-rows">
           @for (user of visibleUsers(); track user.id) {
             <li
-              class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2 px-5 py-4 md:grid-cols-[auto_minmax(0,1fr)_7.5rem_8rem_12rem]"
+              class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-4 md:grid-cols-[auto_minmax(0,1fr)_7.5rem_8rem_12rem_auto]"
             >
               <span
                 aria-hidden="true"
@@ -96,7 +94,9 @@
               </div>
 
               <!-- One wrapped line under the name on phones; three columns from md up -->
-              <div class="col-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 md:contents">
+              <div
+                class="col-span-2 col-start-2 row-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 md:contents"
+              >
                 <span class="dash-pill w-fit" [class]="'dash-pill-' + user.role">
                   {{ roleLabels[user.role] }}
                 </span>
@@ -123,6 +123,16 @@
                   }
                 </span>
               </div>
+
+              <!-- Top right on phones (the details wrap under the name), last column from md up -->
+              <button
+                type="button"
+                class="dash-icon-button col-start-3 row-start-1 md:col-start-auto md:row-start-auto"
+                (click)="notice.set(null); userDialog.open(user)"
+              >
+                <span appIcon="tablerPencil" [size]="20"></span>
+                <span class="sr-only">Edit {{ user.displayName }}</span>
+              </button>
             </li>
           }
         </ul>

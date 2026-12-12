@@ -1,0 +1,35 @@
+<!-- TODO: i18n (all strings in this file) -->
+<dialog
+  #dialog
+  class="dash-dialog w-[min(28rem,calc(100%-2rem))]"
+  role="alertdialog"
+  [attr.aria-labelledby]="id + '-title'"
+  [attr.aria-describedby]="id + '-text'"
+  (cancel)="onCancel($event)"
+>
+  <div class="flex flex-col gap-4 p-6 sm:p-8">
+    <h2 [id]="id + '-title'" class="font-display text-2xl font-bold">{{ heading() }}</h2>
+    <div [id]="id + '-text'" class="text-muted"><ng-content></ng-content></div>
+
+    <!-- Always in the page, so screen readers announce the message when it appears -->
+    <div role="alert">
+      @if (error(); as message) {
+        <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">{{ message }}</p>
+      }
+    </div>
+
+    <!-- Not [disabled] while busy: a disabled button drops the focus out of the dialog -->
+    <div class="flex flex-wrap justify-end gap-3" [attr.aria-busy]="busy()">
+      <app-button [outline]="true" (clicked)="busy() || close()">Cancel</app-button>
+      @if (danger()) {
+        <button type="button" class="dash-button-danger" (click)="busy() || confirmed.emit()">
+          {{ busy() ? busyLabel() : confirmLabel() }}
+        </button>
+      } @else {
+        <app-button (clicked)="busy() || confirmed.emit()">
+          {{ busy() ? busyLabel() : confirmLabel() }}
+        </app-button>
+      }
+    </div>
+  </div>
+</dialog>
