@@ -15,25 +15,42 @@
   <app-user-access-dialog #accessDialog></app-user-access-dialog>
 
   <div class="flex flex-col gap-6">
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+    <div class="flex flex-col gap-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
       <app-chip-group label="Show" [options]="filterOptions()" [(value)]="filter"></app-chip-group>
 
-      <div class="relative lg:w-80">
-        <label for="user-search" class="sr-only">Search by name or email</label>
-        <span
-          appIcon="phosphorMagnifyingGlass"
-          [size]="18"
-          class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
-        ></span>
-        <input
-          id="user-search"
-          type="search"
-          autocomplete="off"
-          placeholder="Search by name or email"
-          class="dash-input pl-10"
-          [value]="search()"
-          (input)="onSearch($event)"
-        />
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <div>
+          <label for="user-role" class="sr-only">Role</label>
+          <select
+            id="user-role"
+            class="dash-input cursor-pointer sm:w-44"
+            (change)="onRole($event)"
+          >
+            @for (option of roleFilters; track option.value) {
+              <option [value]="option.value" [selected]="role() === option.value">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="relative grow sm:w-80 sm:grow-0">
+          <label for="user-search" class="sr-only">Search by name or email</label>
+          <span
+            appIcon="phosphorMagnifyingGlass"
+            [size]="18"
+            class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
+          ></span>
+          <input
+            id="user-search"
+            type="search"
+            autocomplete="off"
+            placeholder="Search by name or email"
+            class="dash-input pl-10"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </div>
       </div>
     </div>
 
@@ -56,7 +73,7 @@
         <ul class="dash-panel dash-rows">
           @for (user of visibleUsers(); track user.id) {
             <li
-              class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-4 xl:grid-cols-[auto_minmax(0,1fr)_7.5rem_8rem_12rem_auto]"
+              class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-4 xl:grid-cols-[auto_minmax(0,1fr)_7.5rem_11rem_10rem_auto]"
             >
               <span
                 aria-hidden="true"
@@ -83,19 +100,31 @@
                   {{ roleLabels[user.role] }}
                 </span>
 
-                <!-- A dot and a word: the color is never the only sign -->
-                <span class="inline-flex items-center gap-2">
-                  @if (user.active) {
-                    <span aria-hidden="true" class="size-2.5 rounded-full bg-success"></span>
-                    Active
-                  } @else {
-                    <span
-                      aria-hidden="true"
-                      class="size-2.5 rounded-full border-2 border-muted"
-                    ></span>
-                    Deactivated
-                  }
-                </span>
+                <!-- A dot or an icon next to each word: the color is never the only sign.
+                     In a row on phones, stacked in their column from xl up -->
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 xl:flex-col xl:items-start">
+                  <span class="inline-flex items-center gap-2">
+                    @if (user.active) {
+                      <span aria-hidden="true" class="size-2.5 rounded-full bg-success"></span>
+                      Active
+                    } @else {
+                      <span
+                        aria-hidden="true"
+                        class="size-2.5 rounded-full border-2 border-muted"
+                      ></span>
+                      Deactivated
+                    }
+                  </span>
+                  <span class="inline-flex items-center gap-2 text-sm text-muted">
+                    @if (user.linkedToGoogle) {
+                      <span appIcon="googleLogo" [size]="14"></span>
+                      Linked to Google
+                    } @else {
+                      <span appIcon="tablerUnlink" [size]="14"></span>
+                      Not linked to Google
+                    }
+                  </span>
+                </div>
 
                 <span class="text-sm text-muted xl:text-right">
                   @if (user.lastLoginAt) {

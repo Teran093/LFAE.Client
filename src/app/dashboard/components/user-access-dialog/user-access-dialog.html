@@ -13,21 +13,31 @@
         </button>
       </div>
 
-      <!-- A dot or an icon next to each word: the color is never the only sign -->
+      <!-- A dot or an icon next to each word, and the "off" states dashed and muted: color is
+           never the only sign -->
       <ul aria-label="Status" class="flex flex-wrap gap-2">
-        <li class="dash-pill gap-2 border-line py-1">
-          @if (user.active) {
+        @if (user.active) {
+          <li class="dash-pill gap-2 border-line py-1">
             <span aria-hidden="true" class="size-2.5 rounded-full bg-success"></span>
             Active
-          } @else {
+          </li>
+        } @else {
+          <li class="dash-pill dash-pill-off gap-2 py-1">
             <span aria-hidden="true" class="size-2.5 rounded-full border-2 border-muted"></span>
             Deactivated
-          }
-        </li>
-        <li class="dash-pill gap-2 border-line py-1">
-          <span appIcon="simpleGoogle" [size]="14" class="text-muted"></span>
-          {{ user.linkedToGoogle ? "Linked to Google" : "Not linked to Google yet" }}
-        </li>
+          </li>
+        }
+        @if (user.linkedToGoogle) {
+          <li class="dash-pill gap-2 border-line py-1">
+            <span appIcon="googleLogo" [size]="14"></span>
+            Linked to Google
+          </li>
+        } @else {
+          <li class="dash-pill dash-pill-off gap-2 py-1">
+            <span appIcon="tablerUnlink" [size]="14"></span>
+            Not linked to Google yet
+          </li>
+        }
       </ul>
 
       @if (isMe()) {

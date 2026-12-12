@@ -12,17 +12,25 @@ import { ChipGroup, ChipOption } from '../../components/chip-group/chip-group';
 import { UserFormDialog } from '../../components/user-form-dialog/user-form-dialog';
 import { UserAccessDialog } from '../../components/user-access-dialog/user-access-dialog';
 
-/** What the filter chips show: everyone, one role, or the deactivated users. */
-export type UserFilter = 'all' | UserRole | 'deactivated';
+/** What the status chips show: everyone, active or deactivated users, or those not linked yet. */
+export type UserFilter = 'all' | 'active' | 'deactivated' | 'unlinked';
 
 /** The chips, in order. */
 // TODO: i18n
 const FILTERS: ChipOption<UserFilter>[] = [
   { value: 'all', label: 'Everyone' },
+  { value: 'active', label: 'Active' },
+  { value: 'deactivated', label: 'Deactivated' },
+  { value: 'unlinked', label: 'Not linked to Google' },
+];
+
+/** The role select's options, in order. */
+// TODO: i18n
+const ROLE_FILTERS: { value: UserRole | 'all'; label: string }[] = [
+  { value: 'all', label: 'All roles' },
   { value: 'owner', label: 'Owners' },
   { value: 'editor', label: 'Editors' },
   { value: 'contributor', label: 'Contributors' },
-  { value: 'deactivated', label: 'Deactivated' },
 ];
 
 /** Users page (owners only): who can sign in to the dashboard and with which role. */
@@ -44,6 +52,7 @@ export class DashboardUsersPage {
 
   protected readonly users = inject(UserService).users;
   protected readonly roleLabels = ROLE_LABELS;
+  protected readonly roleFilters = ROLE_FILTERS;
   /** The signed-in owner's id, to mark their own row "(you)". */
   protected readonly myId = computed(() => this.auth.user()?.id);
 
@@ -51,35 +60,31 @@ export class DashboardUsersPage {
   protected readonly list = computed(() => (this.users.hasValue() ? this.users.value() : []));
 
   protected readonly filter = signal<UserFilter>('all');
+  protected readonly role = signal<UserRole | 'all'>('all');
   protected readonly search = signal('');
 
-  /** Users whose name or email contains the search, ignoring case and accents ("joao": "João"). */
+  /** Users that match the search (name or email, ignoring case and accents) and the chosen role. */
   protected readonly searched = computed(() => {
     const query = this.normalize(this.search());
-    if (!query) {
-      return this.list();
-    }
+    const role = this.role();
     return this.list().filter(
       (u) =>
-        this.normalize(u.displayName).includes(query) || this.normalize(u.email).includes(query),
+        (role === 'all' || u.role === role) &&
+        (!query ||
+          this.normalize(u.displayName).includes(query) ||
+          this.normalize(u.email).includes(query)),
     );
   });
 
-  /** How many users each chip would show, counting only those that match the search. */
-  protected readonly counts = computed<Record<UserFilter, number>>(() => ({
-    all: this.searched().length,
-    owner: this.searched().filter((u) => this.matchesFilter(u, 'owner')).length,
-    editor: this.searched().filter((u) => this.matchesFilter(u, 'editor')).length,
-    contributor: this.searched().filter((u) => this.matchesFilter(u, 'contributor')).length,
-    deactivated: this.searched().filter((u) => this.matchesFilter(u, 'deactivated')).length,
-  }));
-
-  /** The chips, each with how many users it would show. */
+  /** The chips, each with how many of the searched users it would show. */
   protected readonly filterOptions = computed(() =>
-    FILTERS.map((option) => ({ ...option, count: this.counts()[option.value] })),
+    FILTERS.map((option) => ({
+      ...option,
+      count: this.searched().filter((u) => this.matchesFilter(u, option.value)).length,
+    })),
   );
 
-  /** The users listed: those that match the search and the pressed chip. */
+  /** The users listed: those that match the search, the role and the pressed chip. */
   protected readonly visibleUsers = computed<DashboardUser[]>(() =>
     this.searched().filter((u) => this.matchesFilter(u, this.filter())),
   );
@@ -89,15 +94,20 @@ export class DashboardUsersPage {
     this.search.set((event.target as HTMLInputElement).value);
   }
 
-  /** Role chips show only active users; deactivated ones go under "Deactivated", whatever role. */
+  protected onRole(event: Event): void {
+    this.role.set((event.target as HTMLSelectElement).value as UserRole | 'all');
+  }
+
   private matchesFilter(user: DashboardUser, filter: UserFilter): boolean {
     switch (filter) {
       case 'all':
         return true;
+      case 'active':
+        return user.active;
       case 'deactivated':
         return !user.active;
-      default:
-        return user.role === filter && user.active;
+      case 'unlinked':
+        return !user.linkedToGoogle;
     }
   }
 

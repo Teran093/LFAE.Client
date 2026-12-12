@@ -55,6 +55,10 @@
   .dash-pill-editor {
     @apply border-ink bg-select text-ink;
   }
+  /* A state that is "off" (deactivated, not linked): dashed and muted, so it isn't told by color alone */
+  .dash-pill-off {
+    @apply border-dashed border-muted font-medium text-muted;
+  }
   .dash-pill-contributor {
     @apply border-muted text-ink;
   }
