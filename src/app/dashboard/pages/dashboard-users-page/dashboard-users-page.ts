@@ -8,6 +8,7 @@ import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { ROLE_LABELS } from '../../role-labels';
+import { ChipGroup, ChipOption } from '../../components/chip-group/chip-group';
 import { UserFormDialog } from '../../components/user-form-dialog/user-form-dialog';
 import { UserAccessDialog } from '../../components/user-access-dialog/user-access-dialog';
 
@@ -16,7 +17,7 @@ export type UserFilter = 'all' | UserRole | 'deactivated';
 
 /** The chips, in order. */
 // TODO: i18n
-const FILTERS: { value: UserFilter; label: string }[] = [
+const FILTERS: ChipOption<UserFilter>[] = [
   { value: 'all', label: 'Everyone' },
   { value: 'owner', label: 'Owners' },
   { value: 'editor', label: 'Editors' },
@@ -26,7 +27,15 @@ const FILTERS: { value: UserFilter; label: string }[] = [
 
 /** Users page (owners only): who can sign in to the dashboard and with which role. */
 @Component({
-  imports: [DatePipe, Button, EmptyState, IconDirective, UserAccessDialog, UserFormDialog],
+  imports: [
+    DatePipe,
+    Button,
+    ChipGroup,
+    EmptyState,
+    IconDirective,
+    UserAccessDialog,
+    UserFormDialog,
+  ],
   selector: 'app-dashboard-users-page',
   templateUrl: './dashboard-users-page.html',
 })
@@ -34,7 +43,6 @@ export class DashboardUsersPage {
   private readonly auth = inject(AuthService);
 
   protected readonly users = inject(UserService).users;
-  protected readonly filters = FILTERS;
   protected readonly roleLabels = ROLE_LABELS;
   /** The signed-in owner's id, to mark their own row "(you)". */
   protected readonly myId = computed(() => this.auth.user()?.id);
@@ -65,6 +73,11 @@ export class DashboardUsersPage {
     contributor: this.searched().filter((u) => this.matchesFilter(u, 'contributor')).length,
     deactivated: this.searched().filter((u) => this.matchesFilter(u, 'deactivated')).length,
   }));
+
+  /** The chips, each with how many users it would show. */
+  protected readonly filterOptions = computed(() =>
+    FILTERS.map((option) => ({ ...option, count: this.counts()[option.value] })),
+  );
 
   /** The users listed: those that match the search and the pressed chip. */
   protected readonly visibleUsers = computed<DashboardUser[]>(() =>

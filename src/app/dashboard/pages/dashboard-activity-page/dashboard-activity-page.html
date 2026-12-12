@@ -9,18 +9,12 @@
 
   <div class="flex flex-col gap-6">
     <div class="flex flex-col gap-4">
-      <div role="group" aria-label="Show" class="flex flex-wrap gap-2">
-        @for (option of kinds; track option.value) {
-          <button
-            type="button"
-            class="dash-chip"
-            [attr.aria-pressed]="kind() === option.value"
-            (click)="setKind(option.value)"
-          >
-            {{ option.label }}
-          </button>
-        }
-      </div>
+      <app-chip-group
+        label="Show"
+        [options]="kinds"
+        [value]="kind()"
+        (valueChange)="setKind($event)"
+      ></app-chip-group>
 
       <div
         class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,18rem)_11rem_11rem_auto]"

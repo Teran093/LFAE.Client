@@ -13,6 +13,7 @@ import { ActivityService } from '../../../core/services/activity.service';
 import { UserService } from '../../../core/services/user.service';
 import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
+import { ChipGroup } from '../../components/chip-group/chip-group';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import {
   ACTIVITY_KINDS,
@@ -31,7 +32,7 @@ interface ActivityDay {
 
 /** Activity page (owners only): who did what in the dashboard, newest first, grouped by day. */
 @Component({
-  imports: [DatePipe, Button, EmptyState, IconDirective],
+  imports: [DatePipe, Button, ChipGroup, EmptyState, IconDirective],
   selector: 'app-dashboard-activity-page',
   templateUrl: './dashboard-activity-page.html',
 })

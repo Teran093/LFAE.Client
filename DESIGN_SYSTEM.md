@@ -180,7 +180,7 @@ never a large background.
   The glow is the only decoration in the shell; keep everything else quiet.
 - **Content area:** the page `<h1>` in Manrope 800, 34 px, letter spacing -0.02em, a one-line
   description and the main action (primary button) on the same row. Filters are chips with a
-  count ("Everyone 6", "Owners 2", `.dash-chip`), plus a search box (`.dash-input`). Lists sit in
+  count ("Everyone 6", "Owners 2": `app-chip-group`, styled by `.dash-chip`), plus a search box (`.dash-input`). Lists sit in
   one panel (`.dash-panel .dash-rows`, radius 16 px) with 1 px dividers between rows, not one
   card per item.
 - **Rows:** avatar initials, name over email, a role pill, the status with a dot **and** a word
