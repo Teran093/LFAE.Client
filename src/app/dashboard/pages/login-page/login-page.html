@@ -26,17 +26,8 @@
 
       <!-- Always in the page, so screen readers announce a message that appears later -->
       <div aria-live="polite">
-        @if (message(); as message) {
-          <p
-            class="rounded-r-lg border-l-4 p-3"
-            [class]="
-              message.kind === 'error'
-                ? 'border-danger bg-danger-soft'
-                : 'border-success bg-success-soft'
-            "
-          >
-            {{ message.text }}
-          </p>
+        @if (error(); as error) {
+          <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">{{ error }}</p>
         }
       </div>
 
@@ -59,3 +50,6 @@
     </div>
   </section>
 </main>
+
+<!-- "You've signed out." comes as a toast, like the dashboard's other confirmations -->
+<app-toaster></app-toaster>
