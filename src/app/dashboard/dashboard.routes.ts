@@ -63,7 +63,16 @@ export const DASHBOARD_ROUTES: Routes = [
         data: { roles: ['owner'] },
         canActivate: [roleGuard],
       },
-      comingSoon('activity', 'Activity', ['owner']),
+      {
+        path: 'activity',
+        loadComponent: () =>
+          import('./pages/dashboard-activity-page/dashboard-activity-page').then(
+            (m) => m.DashboardActivityPage,
+          ),
+        title: 'Activity • Dashboard | LFAE',
+        data: { roles: ['owner'] },
+        canActivate: [roleGuard],
+      },
 
       // Dev-only playground to try the shared components; not part of the product
       {

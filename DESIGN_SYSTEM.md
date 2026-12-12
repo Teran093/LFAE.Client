@@ -208,6 +208,9 @@ never a large background.
 - **Sign in with Google:** `.google-button` follows Google's branding rules, not our tokens:
   the four-color "G" (`googleLogo`), white with a gray border in both modes, pill-shaped.
   It is the only place Google's colors appear.
+- **Logs** (Activity): lines grouped by day under an `h2` ("Today", "Yesterday", then the full
+  date), each a sentence with the names in bold and the time at the right. Newer / Older buttons
+  at the bottom page through them.
 - **Toasts:** what a finished action did ("Ana's changes were saved.") and errors that belong to
   no form appear as a toast at the bottom right (full width on phones): a panel with a colored left
   border and an icon (check or warning), so color is never the only sign. Errors inside a dialog

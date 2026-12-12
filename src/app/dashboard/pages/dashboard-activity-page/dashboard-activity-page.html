@@ -1,0 +1,193 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="dash-page">
+  <header class="dash-head">
+    <div>
+      <h1 class="dash-title">Activity</h1>
+      <p class="dash-lead">Who did what in the dashboard, newest first.</p>
+    </div>
+  </header>
+
+  <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-4">
+      <div role="group" aria-label="Show" class="flex flex-wrap gap-2">
+        @for (option of kinds; track option.value) {
+          <button
+            type="button"
+            class="dash-chip"
+            [attr.aria-pressed]="kind() === option.value"
+            (click)="setKind(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+
+      <div
+        class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,18rem)_11rem_11rem_auto]"
+      >
+        <div class="flex flex-col gap-2 sm:col-span-2 lg:col-span-1">
+          <label for="activity-user" class="font-semibold">Who</label>
+          <select
+            id="activity-user"
+            class="dash-input cursor-pointer"
+            (change)="setFromInput('userId', $event)"
+          >
+            <option value="" [selected]="!userId()">Everyone</option>
+            @for (person of people(); track person.id) {
+              <option [value]="person.id" [selected]="userId() === person.id">
+                {{ person.displayName }}
+              </option>
+            }
+          </select>
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="activity-from" class="font-semibold">From</label>
+          <input
+            id="activity-from"
+            type="date"
+            class="dash-input cursor-pointer"
+            [value]="fromDay()"
+            [max]="toDay() || null"
+            (change)="setFromInput('fromDay', $event)"
+          />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label for="activity-to" class="font-semibold">To</label>
+          <input
+            id="activity-to"
+            type="date"
+            class="dash-input cursor-pointer"
+            [value]="toDay()"
+            [min]="fromDay() || null"
+            (change)="setFromInput('toDay', $event)"
+          />
+        </div>
+        @if (filtered()) {
+          <app-button class="w-fit" [outline]="true" (clicked)="clearFilters()">
+            Clear filters
+          </app-button>
+        }
+      </div>
+    </div>
+
+    <!-- The top of the results, where Newer / Older take the view back to -->
+    <div #listTop class="-mt-6 scroll-mt-6"></div>
+
+    @if (entries.error()) {
+      <div
+        class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+      >
+        <p>The activity couldn't be loaded. Check your connection and try again.</p>
+        <app-button (clicked)="entries.reload()">Try again</app-button>
+      </div>
+    } @else if (!page() || (entries.isLoading() && !days().length)) {
+      <p role="status" class="dash-panel px-5 py-8 text-muted">Loading activity…</p>
+    } @else {
+      <!-- Tells screen readers what a filter or a page change left on screen -->
+      <p role="status" class="sr-only">
+        @if (page()!.totalElements) {
+          Page {{ page()!.page + 1 }} of {{ page()!.totalPages }}, {{ page()!.totalElements }}
+          entries in all
+        } @else {
+          No entries
+        }
+      </p>
+
+      @if (days().length) {
+        <!-- Dimmed while the next page or filter loads, so old lines don't pass for new ones -->
+        <div
+          class="flex flex-col gap-8 transition-opacity motion-reduce:transition-none"
+          [class.opacity-60]="entries.isLoading()"
+          [attr.aria-busy]="entries.isLoading()"
+        >
+          @for (day of days(); track day.key) {
+            <section [attr.aria-labelledby]="'day-' + day.key" class="flex flex-col gap-3">
+              <h2 [id]="'day-' + day.key" class="font-display text-lg font-bold">
+                {{ day.label }}
+              </h2>
+              <ul class="dash-panel dash-rows">
+                @for (line of day.lines; track line.entry.id) {
+                  <li
+                    class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-4 px-5 py-4"
+                  >
+                    @if (line.entry.action === "login_rejected") {
+                      <span
+                        class="grid size-10 place-items-center rounded-full bg-danger-soft text-danger-text"
+                      >
+                        <span appIcon="phosphorWarningCircle" [size]="20"></span>
+                      </span>
+                    } @else {
+                      <span
+                        aria-hidden="true"
+                        class="grid size-10 place-items-center rounded-full bg-select font-display font-bold text-ink uppercase"
+                      >
+                        {{ line.sentence.actor?.charAt(0) }}
+                      </span>
+                    }
+
+                    <div class="min-w-0 self-center">
+                      <p class="break-words">
+                        @if (line.sentence.actor) {
+                          <strong class="font-semibold">{{ line.sentence.actor }}</strong>
+                        }
+                        {{ line.sentence.before }}
+                        @if (line.sentence.target) {
+                          <strong class="font-semibold">{{ line.sentence.target }}</strong
+                          >{{ line.sentence.after }}
+                        }
+                      </p>
+                      @if (line.entry.reason; as reason) {
+                        <p class="text-sm text-muted">{{ reasons[reason] }}</p>
+                      }
+                    </div>
+
+                    <time
+                      class="pt-0.5 text-sm text-muted tabular-nums"
+                      [attr.datetime]="line.entry.occurredAt"
+                    >
+                      {{ line.entry.occurredAt | date: "HH:mm" }}
+                    </time>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+
+        @if (page()!.totalPages > 1) {
+          <nav aria-label="Pages" class="flex flex-wrap items-center justify-between gap-4">
+            <app-button
+              [outline]="true"
+              [disabled]="page()!.page === 0"
+              (clicked)="goToPage(page()!.page - 1)"
+            >
+              <span appIcon="phosphorCaretLeftBold" [size]="16"></span>
+              Newer
+            </app-button>
+            <p class="text-muted">Page {{ page()!.page + 1 }} of {{ page()!.totalPages }}</p>
+            <app-button
+              [outline]="true"
+              [disabled]="page()!.page + 1 >= page()!.totalPages"
+              (clicked)="goToPage(page()!.page + 1)"
+            >
+              Older
+              <span appIcon="phosphorCaretRightBold" [size]="16"></span>
+            </app-button>
+          </nav>
+        }
+      } @else if (filtered()) {
+        <app-empty-state
+          heading="Nothing matches these filters"
+          text="Try another person, kind or dates, or clear the filters."
+          icon="phosphorClockCounterClockwise"
+        ></app-empty-state>
+      } @else {
+        <app-empty-state
+          heading="No activity yet"
+          text="Sign-ins and changes in the dashboard will show up here."
+          icon="phosphorClockCounterClockwise"
+        ></app-empty-state>
+      }
+    }
+  </div>
+</div>

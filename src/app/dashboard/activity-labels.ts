@@ -1,0 +1,89 @@
+import { ActivityEntry, ActivityFilters, LoginRejectionReason } from '../core/models/activity';
+
+/**
+ * One line of the Activity page as a sentence in parts, so the template can bold the names:
+ * "<actor> <before> <target><after>", e.g. "Isaac" "changed" "Ana" "'s role".
+ */
+export interface ActivitySentence {
+  /** Who did it; null for a refused sign-in, which has nobody signed in. */
+  actor: string | null;
+  before: string;
+  target: string | null;
+  after: string;
+}
+
+/** What each kind of target is called in a sentence ("edited the language Português"). */
+// TODO: i18n
+const TARGET_NOUNS: Record<string, string> = {
+  user: '',
+  language: 'the language ',
+};
+
+/** The line's sentence. Names are the ones stored with the line, not looked up again. */
+// TODO: i18n
+export function describeActivity(entry: ActivityEntry): ActivitySentence {
+  const actor = entry.userDisplayName ?? 'The system';
+  const target = entry.targetName ?? 'someone';
+  const noun = TARGET_NOUNS[entry.targetType ?? ''] ?? '';
+  const sentence = (before: string, after = ''): ActivitySentence => ({
+    actor,
+    before: `${before} ${noun}`.trimEnd(),
+    target,
+    after,
+  });
+
+  switch (entry.action) {
+    case 'login':
+      return { actor, before: 'signed in', target: null, after: '' };
+    case 'logout':
+      return { actor, before: 'signed out', target: null, after: '' };
+    case 'login_rejected':
+      return {
+        actor: null,
+        before: 'Refused sign-in for',
+        target: entry.attemptedEmail,
+        after: '',
+      };
+    case 'create':
+      return sentence('added');
+    case 'update':
+      return sentence('edited');
+    case 'delete':
+      return sentence('deleted');
+    case 'restore':
+      return sentence('restored');
+    case 'purge':
+      return sentence('permanently deleted');
+    case 'role_change':
+      return sentence('changed', "'s role");
+    case 'deactivate':
+      return sentence('deactivated');
+    case 'activate':
+      return sentence('reactivated');
+    case 'sessions_revoke':
+      return sentence('signed', ' out everywhere');
+    case 'google_unlink':
+      return sentence('unlinked', "'s Google account");
+  }
+}
+
+/** Why a sign-in was refused, under the line. Only owners see it. */
+// TODO: i18n
+export const REJECTION_REASONS: Record<LoginRejectionReason, string> = {
+  not_registered: "This email isn't a dashboard user.",
+  deactivated: 'This user is deactivated.',
+  email_unverified: "Google hasn't verified this email address.",
+  account_mismatch: 'A different Google account is linked to this user.',
+};
+
+/** What the Activity page's chips filter by. */
+export type ActivityKind = 'all' | 'rejected' | 'user' | 'language';
+
+/** The chips, in order, and the API filter each one stands for. */
+// TODO: i18n
+export const ACTIVITY_KINDS: { value: ActivityKind; label: string; filter: ActivityFilters }[] = [
+  { value: 'all', label: 'Everything', filter: {} },
+  { value: 'rejected', label: 'Refused sign-ins', filter: { action: 'login_rejected' } },
+  { value: 'user', label: 'Users', filter: { targetType: 'user' } },
+  { value: 'language', label: 'Languages', filter: { targetType: 'language' } },
+];
