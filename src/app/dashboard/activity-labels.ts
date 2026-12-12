@@ -1,3 +1,7 @@
+/*
+ * Keep in step with the API's activity log: a feature that logs a new action, target type or
+ * refusal reason adds its wording here (see "Activity log" in CLAUDE.md).
+ */
 import { ActivityEntry, ActivityFilters, LoginRejectionReason } from '../core/models/activity';
 
 /**

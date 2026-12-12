@@ -126,6 +126,14 @@ Services use `httpResource` for reads and `HttpClient` for writes, then call `.r
 
 **Content without an API yet** (churches, events, programs, resources, offerings, photo albums): an English-only interface in `core/models/` and a `@Service()` in `core/services/` that exposes a typed static array as signals, marked `// TODO: replace with the API (httpResource)`. Components only talk to the service, so swapping in the API later doesn't touch them. `EventService` is the reference: it hides past events, and sample entries (`sample: true`) only show in dev mode. Compute dates in services, never with `new Date()` in templates.
 
+### Activity log
+
+The API writes an activity log (sign-ins and every change made in the dashboard), shown on the Activity page (owners only) through `ActivityService`. **A feature that writes new lines to it must update [activity-labels.ts](src/app/dashboard/activity-labels.ts)** in the same change:
+
+- A new action: add it to `ActivityAction` ([activity.ts](src/app/core/models/activity.ts)) and give it a sentence in `describeActivity` (the build fails until the `switch` covers it).
+- A new target type (`event`, `church`…): add its noun to `TARGET_NOUNS` ("the event") and, if owners should filter by it, a chip to `ACTIVITY_KINDS`. Nothing fails without them: the line just reads with no noun.
+- A new refusal reason for sign-ins: add it to `LoginRejectionReason` and `REJECTION_REASONS`.
+
 ### Contact form
 
 - `POST /forms/contact` is handled by the Worker in [server.ts](src/server.ts) before Angular, with the code in [server/contact.ts](src/server/contact.ts). It is not under `/api`: that belongs to the Spring Boot API, and the dev proxy sends every `/api` request there. Validation rules shared with the page live in [utils/contact.ts](src/app/shared/utils/contact.ts).
