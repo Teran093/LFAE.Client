@@ -166,8 +166,10 @@ never a large background.
 
 - **Shell:** a fixed sidebar, 256 px wide, `primary-active` in both modes. At the top, the crown
   logo with "Life For All" and a small `tertiary-light` "Dashboard" label. At the bottom, a user
-  card: avatar, name, role and a sign-out icon button. Below `lg` the sidebar becomes a drawer
-  opened from a top bar with a menu button.
+  card (a gold initial, the name and the role), then "View the website" and "Sign out" rows
+  styled like the links: a text label is clearer than an icon alone. Links the user's role
+  can't open are hidden (`visibleGroups` in `dashboard-links.ts`). Below `lg` the sidebar
+  becomes a drawer opened from a top bar with a menu button.
 - **Navigation:** two groups with a small label each (sentence case, not all caps).
   "Content": Home, Events, Churches, Invitation letters. "Settings": Languages and countries,
   Users and Activity (the last two only for owners). Links are 44 px tall, radius 10 px, icon

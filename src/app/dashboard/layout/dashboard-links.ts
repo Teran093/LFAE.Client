@@ -1,3 +1,4 @@
+import { UserRole } from '../../core/models/current-user';
 import { AppIconName } from '../../shared/directives/icon.directive';
 
 /** One section of the dashboard, as listed in the sidebar and on the home page. */
@@ -7,8 +8,8 @@ export interface DashboardLink {
   icon: AppIconName;
   /** One line for the home page: what the person does in this section. */
   description: string;
-  /** Only owners see it. */
-  ownerOnly?: boolean;
+  /** Who sees it (the same list as its route's roleGuard); everyone when left out. */
+  roles?: UserRole[];
 }
 
 export interface DashboardLinkGroup {
@@ -18,7 +19,6 @@ export interface DashboardLinkGroup {
 
 /**
  * Every section of the dashboard, read by the sidebar and the home page so they can't drift apart.
- * TODO: hide the ownerOnly links from editors and contributors once the signed-in user is loaded.
  */
 // TODO: i18n
 export const DASHBOARD_NAV: DashboardLinkGroup[] = [
@@ -65,14 +65,14 @@ export const DASHBOARD_NAV: DashboardLinkGroup[] = [
         link: '/dashboard/users',
         icon: 'phosphorUsers',
         description: 'Decide who can sign in and what they can do.',
-        ownerOnly: true,
+        roles: ['owner'],
       },
       {
         label: 'Activity',
         link: '/dashboard/activity',
         icon: 'phosphorClockCounterClockwise',
         description: 'See who changed what, and when.',
-        ownerOnly: true,
+        roles: ['owner'],
       },
     ],
   },
@@ -86,3 +86,18 @@ export const DASHBOARD_DEV_LINK: DashboardLink = {
   icon: 'phosphorFlask',
   description: 'Try the shared components.',
 };
+
+/** The groups with only the links this role may open; groups left empty are dropped. */
+export function visibleGroups(
+  groups: DashboardLinkGroup[],
+  userRole: UserRole | undefined,
+): DashboardLinkGroup[] {
+  return groups
+    .map((group) => ({
+      ...group,
+      links: group.links.filter(
+        (link) => !link.roles || (userRole !== undefined && link.roles.includes(userRole)),
+      ),
+    }))
+    .filter((group) => group.links.length > 0);
+}

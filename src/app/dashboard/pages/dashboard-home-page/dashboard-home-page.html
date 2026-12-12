@@ -5,7 +5,7 @@
     <p class="dash-lead">Manage what visitors see on the Life For All Europe website.</p>
   </header>
 
-  @for (group of groups; track group.label) {
+  @for (group of groups(); track group.label) {
     <section [attr.aria-labelledby]="'group-' + $index" class="flex flex-col gap-3">
       <h2 [id]="'group-' + $index" class="text-xl">{{ group.label }}</h2>
       <ul class="dash-panel dash-rows overflow-hidden">

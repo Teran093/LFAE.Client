@@ -1,17 +1,23 @@
 import { Routes } from '@angular/router';
 import { DashboardLayout } from './layout/dashboard-layout/dashboard-layout';
 import { authGuard } from '../core/guards/auth.guard';
+import { roleGuard } from '../core/guards/role.guard';
+import { UserRole } from '../core/models/current-user';
 
-/** A section that isn't built yet: a stand-in page with the section's name. */
-function comingSoon(path: string, heading: string): Routes[number] {
+/**
+ * A section that isn't built yet: a stand-in page with the section's name.
+ * `roles`: who may open it (see roleGuard); every signed-in user when left out.
+ */
+function comingSoon(path: string, heading: string, roles?: UserRole[]): Routes[number] {
   return {
     path,
     loadComponent: () =>
       import('./pages/dashboard-coming-soon-page/dashboard-coming-soon-page').then(
         (m) => m.DashboardComingSoonPage,
       ),
-    data: { heading },
+    data: { heading, roles },
     title: `${heading} • Dashboard | LFAE`,
+    ...(roles ? { canActivate: [roleGuard] } : {}),
   };
 }
 
@@ -47,8 +53,8 @@ export const DASHBOARD_ROUTES: Routes = [
       comingSoon('events', 'Events'),
       comingSoon('churches', 'Churches'),
       comingSoon('invitation-letters', 'Invitation letters'),
-      comingSoon('users', 'Users'),
-      comingSoon('activity', 'Activity'),
+      comingSoon('users', 'Users', ['owner']),
+      comingSoon('activity', 'Activity', ['owner']),
 
       // Dev-only playground to try the shared components; not part of the product
       {

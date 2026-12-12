@@ -14,7 +14,7 @@
 </div>
 
 <nav aria-label="Dashboard" class="flex grow flex-col gap-6 overflow-y-auto px-3.5 py-5">
-  @for (group of groups; track group.label) {
+  @for (group of groups(); track group.label) {
     <div>
       <p class="px-3 pb-1.5 text-sm font-medium text-surface/70">{{ group.label }}</p>
       <ul class="grid gap-0.5">

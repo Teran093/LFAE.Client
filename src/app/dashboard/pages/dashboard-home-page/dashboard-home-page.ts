@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IconDirective } from '../../../shared/directives/icon.directive';
-import { DASHBOARD_NAV } from '../../layout/dashboard-links';
+import { DASHBOARD_NAV, visibleGroups } from '../../layout/dashboard-links';
+import { AuthService } from '../../../core/services/auth.service';
 
 /** Dashboard start page: every section with one line about what it's for. */
 @Component({
@@ -10,9 +11,16 @@ import { DASHBOARD_NAV } from '../../layout/dashboard-links';
   templateUrl: './dashboard-home-page.html',
 })
 export class DashboardHomePage {
+  private readonly auth = inject(AuthService);
+
   // Home itself is skipped: the page would link to itself
-  protected readonly groups = DASHBOARD_NAV.map((group) => ({
-    ...group,
-    links: group.links.filter((link) => link.link !== '/dashboard'),
-  }));
+  protected readonly groups = computed(() =>
+    visibleGroups(
+      DASHBOARD_NAV.map((group) => ({
+        ...group,
+        links: group.links.filter((link) => link.link !== '/dashboard'),
+      })),
+      this.auth.user()?.role,
+    ),
+  );
 }

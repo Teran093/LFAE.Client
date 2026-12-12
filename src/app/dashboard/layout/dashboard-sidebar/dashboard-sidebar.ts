@@ -5,7 +5,7 @@ import { IconDirective } from '../../../shared/directives/icon.directive';
 import { AuthService } from '../../../core/services/auth.service';
 import { AppError } from '../../../core/errors/app-error';
 import { UserRole } from '../../../core/models/current-user';
-import { DASHBOARD_DEV_LINK, DASHBOARD_NAV } from '../dashboard-links';
+import { DASHBOARD_DEV_LINK, DASHBOARD_NAV, visibleGroups } from '../dashboard-links';
 
 // TODO: i18n
 const ROLE_LABELS: Record<UserRole, string> = {
@@ -28,9 +28,9 @@ export class DashboardSidebar {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  protected readonly groups = DASHBOARD_NAV;
-  protected readonly devLink = isDevMode() ? DASHBOARD_DEV_LINK : undefined;
   protected readonly user = this.auth.user;
+  protected readonly groups = computed(() => visibleGroups(DASHBOARD_NAV, this.user()?.role));
+  protected readonly devLink = isDevMode() ? DASHBOARD_DEV_LINK : undefined;
   protected readonly initial = computed(() => this.user()?.displayName.trim().charAt(0) ?? '');
   protected readonly roleLabel = computed(() => {
     const role = this.user()?.role;
