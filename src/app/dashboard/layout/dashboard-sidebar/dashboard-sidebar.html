@@ -1,0 +1,90 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="flex items-center gap-3 px-5 pt-6 pb-2">
+  <img
+    ngSrc="/images/brand/lfae-crown-white.webp"
+    width="1024"
+    height="613"
+    alt=""
+    class="h-7 w-auto"
+  />
+  <p class="font-display leading-tight font-bold text-white">
+    Life For All
+    <span class="block font-sans text-sm font-medium text-tertiary-light">Dashboard</span>
+  </p>
+</div>
+
+<nav aria-label="Dashboard" class="flex grow flex-col gap-6 overflow-y-auto px-3.5 py-5">
+  @for (group of groups(); track group.label) {
+    <div>
+      <p class="px-3 pb-1.5 text-sm font-medium text-surface/70">{{ group.label }}</p>
+      <ul class="grid gap-0.5">
+        @for (item of group.links; track item.link) {
+          <li>
+            <ng-container
+              [ngTemplateOutlet]="navLink"
+              [ngTemplateOutletContext]="{ $implicit: item }"
+            ></ng-container>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+  @if (devLink; as item) {
+    <div>
+      <p class="px-3 pb-1.5 text-sm font-medium text-surface/70">Developer</p>
+      <ul class="grid gap-0.5">
+        <li>
+          <ng-container
+            [ngTemplateOutlet]="navLink"
+            [ngTemplateOutletContext]="{ $implicit: item }"
+          ></ng-container>
+        </li>
+      </ul>
+    </div>
+  }
+</nav>
+
+<div class="grid grid-cols-[minmax(0,1fr)] gap-0.5 border-t border-white/10 px-3.5 py-4">
+  @if (user(); as user) {
+    <div class="flex items-center gap-3 px-3 pb-3">
+      <span
+        aria-hidden="true"
+        class="grid size-9 shrink-0 place-items-center rounded-full bg-tertiary-light font-display font-bold text-primary-active uppercase"
+      >
+        {{ initial() }}
+      </span>
+      <p class="min-w-0 leading-tight">
+        <span class="block truncate font-semibold text-white">{{ user.displayName }}</span>
+        <span class="block text-sm text-surface/70">{{ roleLabel() }}</span>
+      </p>
+    </div>
+  }
+  <a routerLink="/" class="dash-nav-link" (click)="navigated.emit()">
+    <span appIcon="phosphorBrowser" [size]="20" class="dash-nav-icon"></span>
+    View the website
+  </a>
+  <button type="button" class="dash-nav-link w-full text-left" (click)="signOut()">
+    <span appIcon="phosphorSignOut" [size]="20" class="dash-nav-icon"></span>
+    {{ signingOut() ? "Signing out…" : "Sign out" }}
+  </button>
+  <!-- Always in the page, so screen readers announce the error when it appears -->
+  <p role="alert" class="px-3 text-sm text-danger-light" [class.sr-only]="!signOutFailed()">
+    @if (signOutFailed()) {
+      Couldn't sign out. Try again.
+    }
+  </p>
+</div>
+
+<ng-template #navLink let-item>
+  <a
+    [routerLink]="item.link"
+    routerLinkActive="is-active"
+    ariaCurrentWhenActive="page"
+    [routerLinkActiveOptions]="{ exact: item.link === '/dashboard' }"
+    class="dash-nav-link"
+    (click)="navigated.emit()"
+  >
+    <span [appIcon]="item.icon" [size]="20" class="dash-nav-icon"></span>
+    {{ item.label }}
+  </a>
+</ng-template>

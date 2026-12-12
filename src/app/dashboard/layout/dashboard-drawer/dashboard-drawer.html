@@ -1,0 +1,26 @@
+<!-- TODO: i18n -->
+<dialog
+  #dialog
+  id="dashboard-drawer"
+  class="dashboard-drawer"
+  aria-label="Dashboard menu"
+  (close)="isOpen.set(false)"
+>
+  <div class="relative h-full">
+    <!-- First in the DOM, so it gets the focus when the drawer opens -->
+    <app-button
+      variant="surface"
+      [outline]="true"
+      rounded="large"
+      class="absolute top-4 right-4 z-10"
+      (clicked)="close()"
+    >
+      <span appIcon="phosphorX" [size]="20"></span>
+      <span class="sr-only">Close menu</span>
+    </app-button>
+    <!-- Rendered only while open, so its links aren't in the page twice (the fixed sidebar has them) -->
+    @if (isOpen()) {
+      <app-dashboard-sidebar (navigated)="close()"></app-dashboard-sidebar>
+    }
+  </div>
+</dialog>

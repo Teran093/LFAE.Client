@@ -1,4 +1,54 @@
-<app-dashboard-navbar class="shrink-0 flex"></app-dashboard-navbar>
-<main class="grow overflow-hidden min-h-0">
-  <router-outlet></router-outlet>
-</main>
+<!-- TODO: i18n (all strings in this file) -->
+<!-- First stop for keyboard users: jump over the sidebar -->
+<a
+  href="#dashboard-main"
+  class="focus-ring-on-dark sr-only z-50 rounded-lg bg-surface px-4 py-3 font-semibold text-primary focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+  (click)="skipToContent($event)"
+  >Skip to content</a
+>
+
+<!-- Fixed sidebar from lg up; below that, the same links live in the drawer -->
+<aside
+  class="hidden w-64 shrink-0 border-r border-line lg:flex lg:flex-col"
+  aria-label="Dashboard sections"
+>
+  <app-dashboard-sidebar class="grow"></app-dashboard-sidebar>
+</aside>
+
+<div class="flex min-w-0 grow flex-col">
+  <header
+    class="flex h-16 shrink-0 items-center justify-between gap-4 bg-primary-active px-4 lg:hidden"
+  >
+    <a
+      routerLink="/dashboard"
+      class="focus-ring-on-dark flex min-h-11 items-center gap-3 rounded-lg"
+    >
+      <img
+        ngSrc="/images/brand/lfae-crown-white.webp"
+        width="1024"
+        height="613"
+        alt=""
+        class="h-6 w-auto"
+      />
+      <span class="font-display font-bold text-white">LFAE Dashboard</span>
+    </a>
+    <button
+      type="button"
+      class="ctrl-base role-surface ctrl-outline ctrl-size-medium w-auto shrink-0 gap-2 rounded-lg"
+      aria-haspopup="dialog"
+      aria-controls="dashboard-drawer"
+      [attr.aria-expanded]="drawer.isOpen()"
+      (click)="drawer.open()"
+    >
+      <span appIcon="phosphorList" [size]="20"></span>
+      Menu
+    </button>
+  </header>
+
+  <!-- The only scrolling element: the window never scrolls (see CLAUDE.md) -->
+  <main #main id="dashboard-main" tabindex="-1" class="min-h-0 grow overflow-y-auto outline-none">
+    <router-outlet (activate)="scrollToTop()"></router-outlet>
+  </main>
+</div>
+
+<app-dashboard-drawer #drawer></app-dashboard-drawer>

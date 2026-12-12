@@ -1,0 +1,35 @@
+@reference "#styles.css";
+
+/* outline-none: the dialog gets focus when it opens, but only its links and buttons need a ring */
+.dashboard-drawer {
+  @apply m-0 h-dvh max-h-none w-[min(20rem,100%)] max-w-none bg-primary-active p-0 outline-none;
+}
+.dashboard-drawer::backdrop {
+  @apply bg-primary-active/60;
+}
+
+/* Slides in from the left; @starting-style gives the first frame of the opening */
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-drawer,
+  .dashboard-drawer::backdrop {
+    transition:
+      translate 0.3s cubic-bezier(0.33, 1, 0.68, 1),
+      opacity 0.3s ease,
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+  .dashboard-drawer:not([open]) {
+    translate: -100% 0;
+  }
+  .dashboard-drawer:not([open])::backdrop {
+    opacity: 0;
+  }
+  @starting-style {
+    .dashboard-drawer[open] {
+      translate: -100% 0;
+    }
+    .dashboard-drawer[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}

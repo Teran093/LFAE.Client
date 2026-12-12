@@ -46,7 +46,7 @@ Dashboard (`dashboard/`, routes under `/dashboard`, auth required):
 - Manage languages and countries.
 - Manage the invitation letters for events.
 
-Current status: the public site is built. The dashboard has a login page (Google sign-in) and a home page. Only the languages and sign-in APIs (`LanguageService`) is wired up: churches, events and the other content come from static data in services (see [Data access](#data-access)). Open tasks before launch (João) and the pages still to review (Isaac) are in [PENDING.md](PENDING.md). The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
+Current status: the public site is built. The dashboard has its shell (sidebar, a drawer on small screens, dark mode that follows the system), a Google sign-in page and a languages page; the other sections are "coming soon" stand-ins. Only the languages and sign-in APIs (`LanguageService`, `AuthService`) are wired up: churches, events and the other content come from static data in services (see [Data access](#data-access)). Open tasks before launch (João) and the pages still to review (Isaac) are in [PENDING.md](PENDING.md). The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
 
 ### Audience and design direction
 
@@ -85,7 +85,7 @@ src/
     app.routes.server.ts     per-route render mode (Prerender / Server / Client)
     core/                    app-wide singletons: errors/, interceptors/, services/ (+ guards/, models/ by schematic)
     public/                  public site: layout/ (PublicLayout, Navbar) + pages/*-page
-    dashboard/               private area: layout/ (DashboardLayout, DashboardNavbar) + pages/
+    dashboard/               private area: layout/ (DashboardLayout, DashboardSidebar, DashboardDrawer) + pages/
     shared/                  reusable UI: components/, directives/, bases/, models/, utils/, icons/
   styles.css + styles/       global Tailwind layers and design tokens
 ```
@@ -104,6 +104,7 @@ The API (LFAE.Api) owns sign-in: Google proves who the person is, and its `users
 
 - [AuthService](src/app/core/services/auth.service.ts): `GET /api/me` (who is signed in), `POST /api/logout`, and the page to reopen after signing in (`sessionStorage`; the API always lands on `/dashboard` and takes no "return to" address, which would be an open redirect).
 - [authGuard](src/app/core/guards/auth.guard.ts) only decides what to show; the API checks the session and the role on every request. [authInterceptor](src/app/core/interceptors/auth.interceptor.ts) sends a 401 on a dashboard page to `/dashboard/login?error=expired`. A request whose caller handles 401 itself sets the `SKIP_AUTH_REDIRECT` context token.
+- [roleGuard](src/app/core/guards/role.guard.ts) lets in only the roles in a route's `data.roles` (none: every signed-in user; `[]`: nobody) and sends the rest to `/dashboard`. It sits on the child route, so it runs after the layout's `authGuard` and the user is already loaded. Give the sidebar link the same `roles` in [dashboard-links.ts](src/app/dashboard/layout/dashboard-links.ts), so `visibleGroups` hides it.
 - The sign-in button is a plain `href` to `/api/oauth2/authorization/google` (a full page load), never `routerLink`. The API sends refused sign-ins back to `/dashboard/login?error=no_access|failed`.
 - Writes need Spring's CSRF token: Angular copies the `XSRF-TOKEN` cookie into `X-XSRF-TOKEN` by itself, but never for URLs on another origin, so the API must stay on the site's origin (the Worker forwards `/api/**`).
 - Locally, the dev proxy needs `"xfwd": true` (already in [proxy.conf.json](proxy.conf.json)) so Google returns to `localhost:4200`. LFAE.Api's README has the `.env` it needs.
@@ -141,6 +142,7 @@ Services use `httpResource` for reads and `HttpClient` for writes, then call `.r
   - **Dark backgrounds** (navy, secondary): `surface` and `tertiary-light` (light gold) as text. Never `tertiary-light` on light backgrounds, nor `tertiary` on dark ones.
   - **Navy and secondary never go on top of each other** (1.7:1): with dark backgrounds, text is always light.
   - **Status:** `danger` / `success` for errors and confirmations; `danger-soft` / `success-soft` are their alert backgrounds. Don't use raw Tailwind palette colors (`red-500`, `green-700`…) for status.
+- **Dashboard colors:** dashboard code uses the semantic tokens (`bg-page`, `bg-panel`, `text-ink`, `text-muted`, `border-line`, `bg-select`, `text-accent`), never `bg-white` or `text-primary`: they switch to dark values inside `.theme-system`. Shared dashboard classes (`.dash-page`, `.dash-title`, `.dash-panel`, `.dash-nav-link`…) are in `src/styles/dashboard.css`. See "Dark mode (plan)" in DESIGN_SYSTEM.md.
 - **Icons**: use `<span appIcon="name" [size]="16"></span>` ([icon.directive.ts](src/app/shared/directives/icon.directive.ts)). Library icons must be registered in [ng-icon-list.ts](src/app/shared/models/ng-icon-list.ts) (Phosphor, Lucide, Tabler, Simple Icons). Custom SVGs go in `shared/icons/`, imported as text in [custom-icon-list.ts](src/app/shared/models/custom-icon-list.ts) (esbuild `.svg` loader plus [svg.d.ts](src/svg.d.ts)). SVGs should use `currentColor`.
 - **Overlays**: `[appOverlay]="templateRef"` ([overlay.directive.ts](src/app/shared/directives/overlay.directive.ts)) wraps CDK Overlay for menus, selects and popovers. It supports click or hover, positioning, Escape/outside-click close, focus return and enter/leave transitions. Panels of links need `[panelInTabOrder]="true"` (so the keyboard reaches them) and a named `<nav>` inside (CDK renders them at the end of `<body>`, outside the landmarks).
 - **Focus rings:** `.ctrl-*` controls, `.text-link` and `.prose` links draw their own. Any other link or button gets the `focus-ring` utility (navy, on light backgrounds) or `focus-ring-on-dark` (light gold, on navy). Never leave the browser's default: it is hard to see on navy.

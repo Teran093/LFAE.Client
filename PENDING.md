@@ -1,7 +1,7 @@
 # Pending before launch
 
-Open tasks left over from the site migration (Nov 2026), by person. Tick each one when it's
-done, and delete this file when the list is empty.
+Open tasks left over from the site migration (Nov 2026), by person, and other work still
+to do. Tick each one when it's done, and delete this file when the list is empty.
 
 ## João
 
@@ -70,3 +70,18 @@ keyboard). Still to do: look at each one in the browser, read its code and adjus
 - [ ] `mobile-menu`
 - [ ] `footer`
 - [ ] `public-layout`: `scrollToTop` (the skip link and the scroll area are reviewed).
+
+## Dark mode
+
+Today the dashboard follows the system theme and the public site is light only. The plan, the
+tokens and the measured contrast are in "Dark mode (plan)" in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
+
+- [ ] **Manual theme switch (system, light, dark), in the dashboard and in the public site.** A
+      visible control in both areas (e.g. in the dashboard sidebar and in the public navbar and
+      mobile menu), with "system" as the default. The choice is saved in `localStorage` and
+      applied as a `.light` or `.dark` class on `<html>` by a small inline script in `index.html`,
+      before the first paint, so SSR pages don't flash. Change the `dark` variant in `token.css`
+      as the plan shows.
+- [ ] **Dark design for the public site, page by page**, before the switch is offered there: the
+      navy and light bands, the veils over photos, the logos and `tertiary` (fails on dark
+      backgrounds). Check each page with AXE in both modes.

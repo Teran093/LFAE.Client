@@ -1,12 +1,12 @@
-<div class="flex flex-col gap-4 p-8 overflow-y-auto">
+<div class="dash-page gap-4">
   <div>
-    <h1>Demo Page</h1>
-    <p>This is a simple demo page for testing components and features.</p>
+    <h1 class="dash-title">Demo page</h1>
+    <p class="dash-lead">This is a simple demo page for testing components and features.</p>
   </div>
 
   <div class="flex w-full flex-col gap-3">
     <!-- Options that apply to every component below -->
-    <div class="flex w-fit items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
       <app-button size="medium" (clicked)="disable.set(!disable())"> Disable </app-button>
       <app-button [outline]="true" size="medium" (clicked)="outline.set(!outline())">
         Outlines
@@ -29,7 +29,7 @@
 
     <h2 class="text-xl font-bold">Button Components</h2>
 
-    <div class="flex w-fit items-center gap-2 py-2" [class]="previewClasses()">
+    <div class="flex w-fit max-w-full flex-wrap items-center gap-2 py-2" [class]="previewClasses()">
       <app-button
         [variant]="variant()"
         [disabled]="disable()"
@@ -54,7 +54,7 @@
 
     <h2 class="text-xl font-bold">Select Components</h2>
 
-    <div class="flex w-fit items-center gap-2 py-2" [class]="previewClasses()">
+    <div class="flex w-fit max-w-full flex-wrap items-center gap-2 py-2" [class]="previewClasses()">
       <app-select
         class="block w-44"
         placeholder="Choose a place"
@@ -78,14 +78,17 @@
 
     <h2 class="text-xl font-bold">Checkbox Components</h2>
 
-    <div class="flex w-fit items-center gap-2 py-2" [class]="previewClasses()">
-      <app-checkbox
-        [variant]="variant()"
-        [(checked)]="checkboxValue"
-        [disabled]="disable()"
-        [outline]="outline()"
-        [size]="size()"
-      ></app-checkbox>
+    <div class="flex w-fit max-w-full flex-wrap items-center gap-2 py-2" [class]="previewClasses()">
+      <label class="flex items-center gap-2">
+        <app-checkbox
+          [variant]="variant()"
+          [(checked)]="checkboxValue"
+          [disabled]="disable()"
+          [outline]="outline()"
+          [size]="size()"
+        ></app-checkbox>
+        <span>Sample checkbox</span>
+      </label>
     </div>
   </div>
 
@@ -126,27 +129,41 @@
     </div>
   </div>
 
-  <!-- Shared pieces for the inner pages of the public site -->
-  <section id="inner-pages" class="flex flex-col gap-8" aria-labelledby="inner-pages-title">
+  <!-- Shared pieces for the inner pages of the public site. It is light only, so they stay light in dark mode -->
+  <section
+    id="inner-pages"
+    class="theme-light flex flex-col gap-8 overflow-x-clip rounded-2xl bg-surface p-4 text-ink sm:p-6"
+    aria-labelledby="inner-pages-title"
+  >
     <h2 id="inner-pages-title" class="text-xl font-bold">Inner page pieces</h2>
+    <p class="text-base">The public site is light only, so these pieces stay light in dark mode.</p>
 
-    <app-page-header
-      heading="Sample page"
-      intro="A short sample intro that sits under the heading of an inner page."
-      [crumbs]="sampleCrumbs"
-    ></app-page-header>
+    <!-- One header at a time: two would repeat the "Breadcrumb" landmark, which AXE flags -->
+    <app-button class="self-start" [outline]="true" (clicked)="headerPhoto.set(!headerPhoto())">
+      {{ headerPhoto() ? "Show the header without a photo" : "Show the header with a photo" }}
+    </app-button>
 
-    <app-page-header
-      heading="Sample page with a photo"
-      intro="The same header with a photo behind a navy veil."
-      [image]="sampleImage"
-    >
-      <div class="flex flex-wrap gap-3">
-        <app-button-link link="/" variant="surface" size="large" rounded="medium">
-          Sample action
-        </app-button-link>
-      </div>
-    </app-page-header>
+    <!-- @if, not a changing [image]: the header can't switch its photo after it is created -->
+    @if (headerPhoto()) {
+      <app-page-header
+        heading="Sample page with a photo"
+        intro="The same header with a photo behind a navy veil."
+        [crumbs]="sampleCrumbs"
+        [image]="sampleImage"
+      >
+        <div class="flex flex-wrap gap-3">
+          <app-button-link link="/" variant="surface" size="large" rounded="medium">
+            Sample action
+          </app-button-link>
+        </div>
+      </app-page-header>
+    } @else {
+      <app-page-header
+        heading="Sample page"
+        intro="A short sample intro that sits under the heading of an inner page."
+        [crumbs]="sampleCrumbs"
+      ></app-page-header>
+    }
 
     <div class="prose">
       <h2>Sample prose heading</h2>

@@ -27,6 +27,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   selector: 'app-login-page',
   styleUrl: './login-page.css',
   templateUrl: './login-page.html',
+  // Outside DashboardLayout, so it takes the dashboard's light or dark theme itself
+  host: { class: 'theme-system' },
 })
 export class LoginPage {
   protected readonly auth = inject(AuthService);

@@ -49,8 +49,9 @@ Gradients:
   `primary-active`, and gold rings (`repeating-radial-gradient` of `tertiary-light` 22%).
 - Join: a blurred `tertiary-light/30` halo behind the photo album.
 
-**Light/dark mode:** the public site is light only. `token.css` defines a `.dark` class (surface
-and ink) that nothing in the public site uses; no page follows `prefers-color-scheme`.
+**Light/dark mode:** the public site is light only for now. `token.css` defines a `.dark` class
+(surface and ink) that nothing in the public site uses; no page follows `prefers-color-scheme`
+yet. The plan to follow the system theme is in [Dark mode (plan)](#dark-mode-plan).
 
 ## Typography
 
@@ -156,3 +157,118 @@ content is visible from the first paint (GSAP only animates **from** hidden).
 - Components: `app-page-header` (the inner-page version of the hero), `app-button(-link)`,
   `app-event-card`, `app-carousel`, `app-faq`, `app-empty-state`, `app-copy-button`,
   `app-legal-layout`.
+
+## Dashboard (option A, chosen Dec 2026)
+
+The dashboard is used by young volunteers, so it can feel more like an app than the public site:
+denser, quicker, with the same brand. The beige (`tertiary`) top bar goes away: gold is light,
+never a large background.
+
+- **Shell:** a fixed sidebar, 256 px wide, `primary-active` in both modes. At the top, the crown
+  logo with "Life For All" and a small `tertiary-light` "Dashboard" label. At the bottom, a user
+  card (a gold initial, the name and the role), then "View the website" and "Sign out" rows
+  styled like the links: a text label is clearer than an icon alone. Links the user's role
+  can't open are hidden (`visibleGroups` in `dashboard-links.ts`). Below `lg` the sidebar
+  becomes a drawer opened from a top bar with a menu button.
+- **Navigation:** two groups with a small label each (sentence case, not all caps).
+  "Content": Home, Events, Churches, Invitation letters. "Settings": Languages and countries,
+  Users and Activity (the last two only for owners). Links are 44 px tall, radius 10 px, icon
+  plus label.
+- **Active link (the one bold element):** a white 7% background, a gold icon and a 4 px
+  `tertiary-light` bar on the left edge with a soft glow
+  (`box-shadow: 0 0 14px 2px color-mix(in oklch, var(--color-tertiary-light) 55%, transparent)`).
+  The glow is the only decoration in the shell; keep everything else quiet.
+- **Content area:** the page `<h1>` in Manrope 800, 34 px, letter spacing -0.02em, a one-line
+  description and the main action (primary button) on the same row. Filters are chips with a
+  count ("Everyone 6", "Owners 2"), plus a search box. Lists sit in one panel (radius 16 px) with
+  1 px dividers between rows, not one card per item.
+- **Rows:** avatar initials, name over email, a role pill, the status with a dot **and** a word
+  (never color alone), and the secondary date on the right. A deactivated row gets a
+  "Deactivated" badge; don't fade the row (faded text fails AA).
+- **Role pills:** owner = `tertiary` text and 1 px `tertiary` border on the panel (a gold tint
+  behind gold text drops below 4.5:1); editor = ink on `secondary` 14%; contributor = outline.
+
+## Dark mode (plan)
+
+**Decision:** the site will follow the system theme (`prefers-color-scheme`) by default, with a
+manual override (system, light, dark). It is rolled out in phases:
+
+1. **Semantic tokens first.** Components read `page`, `panel`, `ink`, `muted`, `line`, `select`
+   and `accent`, never `bg-white` or `text-primary` directly. Each mode only redefines those
+   tokens.
+2. **Dashboard first.** Dark mode is switched on for the dashboard layout only. The public site
+   keeps its current colors until each section has its own dark design (the navy and light band
+   rhythm, the veils over photos, the logos, and `tertiary`, which fails on dark backgrounds).
+3. **Public site, page by page**, each one checked with AXE in both modes.
+
+**Where it stands (Dec 2026):** steps 1 and 2 are done for the dashboard, following the system
+only. The semantic tokens are in `token.css` (`bg-page`, `bg-panel`, `text-muted`, `border-line`,
+`bg-select`, `text-accent`, `text-danger-text`, `text-success-text`). Their dark values apply
+inside `.theme-system`, a class on the dashboard layout's host. In dark mode, `roles.css` turns
+`role-primary` gold and `dashboard.css` recolors `.text-link`. The manual override (the inline
+script and the variant below) is still to do: it is listed in [PENDING.md](PENDING.md).
+
+Public site pieces shown inside the dashboard (the "Inner page pieces" on `/dashboard/demo`) go in
+a `.theme-light` island: it puts the light token values back, and the dark overrides above skip
+it (`:not(.theme-light *)`).
+
+**Two traps with `color-mix(in oklch, …)`:** a color with hue 0 (as `oklch(100% 0 0)`) drags
+every mix toward red, so plain white is written `#fff`. Mixing two far-apart hues (red into navy)
+goes round the hue circle and comes out purple: mix those in `oklab`.
+
+**How it switches (no flash with SSR):** with no choice stored, CSS alone follows the system
+through the media query, so the server's HTML is already right. A stored choice (`localStorage`)
+is applied as a `.light` or `.dark` class on `<html>` by a small inline script in `index.html`,
+before the first paint. The Tailwind variant becomes:
+
+```css
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:not(.light, .light *)) {
+      @slot;
+    }
+  }
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+}
+```
+
+**Tokens used in the mockup** (contrast measured in the browser, December 2026):
+
+| Token                | Light                                    | Dark                                         |
+| -------------------- | ---------------------------------------- | -------------------------------------------- |
+| `page`               | `surface` `#F7F8F7`                      | `#0C1E26` (the existing `.dark` surface)     |
+| `panel`              | `#FFFFFF`                                | `#102833` (new)                              |
+| `ink`                | `primary` `#153240`                      | `#EEF3F5`                                    |
+| `muted`              | `primary` 68% into `page` = `#576C77`    | `ink` 70% into `page` = `#A3ACB1`            |
+| `line` (dividers)    | `primary` at 12%                         | `ink` at 12%                                 |
+| `select` (hover, on) | `secondary` 10% into `panel` = `#E8EDEF` | `secondary` 35% into `panel` = `#193844`     |
+| `accent` (gold text) | `tertiary` `#8C6C33`                     | `tertiary-light` `#CFA761`                   |
+| Primary button       | `primary` fill, white text               | `tertiary-light` fill, `primary-active` text |
+| Sidebar              | `primary-active` `#072533`               | the same                                     |
+
+All mixes are `color-mix(in oklch, …)`, except the dark alert backgrounds: `danger-soft` and
+`success-soft` are their color 25% into `panel`, in `oklab` (ink on them: 11.2).
+
+| Pair                         | Light | Dark |
+| ---------------------------- | ----- | ---- |
+| ink on panel                 | 13.4  | 13.7 |
+| ink on page                  | 12.6  | 15.3 |
+| muted on panel               | 5.5   | 6.6  |
+| muted on page                | 5.2   | 7.4  |
+| muted on select              | 4.7   | 5.4  |
+| accent on panel              | 4.9   | 6.8  |
+| primary button text          | 13.4  | 7.1  |
+| sidebar text (`surface` 85%) | 12.5  | 12.5 |
+| sidebar group label (70%)    | 7.4   | 7.4  |
+| gold icon on the active link | 5.8   | 5.8  |
+
+**Status colors and the rest:**
+
+- `danger` and `success` fail as text on the dark panel (2.5 and 2.7), so dark mode uses
+  `danger-light` (`#E48F86`, 6.2) and `success-light` (`#89B390`, 6.5), approved by Isaac in
+  Dec 2026. Use them through `text-danger-text` / `text-success-text`, which switch by mode.
+- Input borders must reach 3:1 against the panel: about `ink` 55% in light mode and 40% in dark
+  mode (12% is only for decorative dividers).
+- Focus rings: navy on light surfaces (12.6), `tertiary-light` on dark ones (6.8).

@@ -2,5 +2,5 @@
 
 /* The window never scrolls (see base.css): the page scrolls itself on short screens */
 :host {
-  @apply block size-full overflow-y-auto bg-primary/5;
+  @apply block size-full overflow-y-auto bg-page text-ink;
 }
