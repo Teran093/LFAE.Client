@@ -18,10 +18,9 @@ export class UserService {
    * Every user, active or not, in the API's order. The request starts the first time the
    * service is injected (on the Users page); without a backend it stays idle with an empty list.
    */
-  public readonly users = httpResource<DashboardUser[]>(
-    () => (this.url === null ? undefined : this.url),
-    { defaultValue: [] },
-  );
+  public readonly users = httpResource<DashboardUser[]>(() => this.requestUrl(), {
+    defaultValue: [],
+  });
 
   /** Adds a user; they can sign in with Google from then on. Answers the new user. */
   public create(body: CreateUserRequest): Observable<DashboardUser> {
@@ -60,5 +59,13 @@ export class UserService {
     return this.http
       .post<void>(`${this.url}/${id}/google/unlink`, null)
       .pipe(tap(() => this.users.reload()));
+  }
+
+  /** What `users` asks for: the list's URL, or undefined (no request) when there's no backend. */
+  private requestUrl(): string | undefined {
+    if (this.url === null) {
+      return undefined;
+    }
+    return this.url;
   }
 }

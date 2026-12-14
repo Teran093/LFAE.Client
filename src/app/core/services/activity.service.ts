@@ -1,4 +1,4 @@
-import { httpResource } from '@angular/common/http';
+import { httpResource, HttpResourceRequest } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { ActivityEntry, ActivityFilters, ActivityQuery } from '../models/activity';
 import { Page } from '../models/page';
@@ -30,36 +30,57 @@ export class ActivityService {
   public readonly query = this.currentQuery.asReadonly();
 
   /**
-   * The page of lines for `query`. It reads that signal, so every change sends a new request
-   * (and cancels one still running). Without a backend it stays idle with an empty page.
+   * The page of lines for `query`. `httpResource` runs `requestFor` again whenever a signal read
+   * inside it changes (here `currentQuery`), and sends the new request. If the previous one is
+   * still running, it's cancelled. Without a backend it stays idle with an empty page.
    */
-  public readonly entries = httpResource<Page<ActivityEntry>>(
-    () => {
-      if (this.url === null) {
-        return undefined;
-      }
-      const { page, ...filters } = this.currentQuery();
-      return {
-        url: this.url,
-        params: { ...this.withoutEmpty(filters), page, size: ACTIVITY_PAGE_SIZE },
-      };
-    },
-    { defaultValue: EMPTY_PAGE },
-  );
+  public readonly entries = httpResource<Page<ActivityEntry>>(() => this.requestFor(), {
+    defaultValue: EMPTY_PAGE,
+  });
 
   /** Replaces the filters and goes back to the first page: the old page number may not exist. */
   public setFilters(filters: ActivityFilters): void {
-    this.currentQuery.set({ ...filters, page: 0 });
+    const query: ActivityQuery = { ...filters, page: 0 };
+    this.currentQuery.set(query);
   }
 
   public setPage(page: number): void {
-    this.currentQuery.update((query) => ({ ...query, page }));
+    const query: ActivityQuery = { ...this.currentQuery(), page: page };
+    this.currentQuery.set(query);
   }
 
-  /** Drops the filters left empty: `?userId=` would be a 400, as it isn't a valid id. */
-  private withoutEmpty(filters: ActivityFilters): Record<string, string> {
-    return Object.fromEntries(
-      Object.entries(filters).filter(([, value]) => value !== undefined && value !== ''),
-    );
+  /** The request for the current query, or undefined (no request) when there's no backend. */
+  private requestFor(): HttpResourceRequest | undefined {
+    if (this.url === null) {
+      return undefined;
+    }
+    const query = this.currentQuery();
+    return { url: this.url, params: this.paramsFor(query) };
+  }
+
+  /**
+   * The query as URL parameters, e.g. `?action=login&page=0&size=50`. Filters left empty are
+   * skipped: `?userId=` would be a 400, as an empty text isn't a valid id.
+   */
+  private paramsFor(query: ActivityQuery): Record<string, string | number> {
+    const params: Record<string, string | number> = {};
+    if (query.userId) {
+      params['userId'] = query.userId;
+    }
+    if (query.targetType) {
+      params['targetType'] = query.targetType;
+    }
+    if (query.action) {
+      params['action'] = query.action;
+    }
+    if (query.from) {
+      params['from'] = query.from;
+    }
+    if (query.to) {
+      params['to'] = query.to;
+    }
+    params['page'] = query.page;
+    params['size'] = ACTIVITY_PAGE_SIZE;
+    return params;
   }
 }

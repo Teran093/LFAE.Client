@@ -37,9 +37,10 @@ export class DashboardLanguagesPage {
   protected readonly hasChanges = computed(() => {
     const saved = this.toUpdate(this.currentLang());
     const draft = this.draft();
-    return (
-      !!saved && !!draft && (saved.active !== draft.active || saved.isDefault !== draft.isDefault)
-    );
+    if (!saved || !draft) {
+      return false;
+    }
+    return saved.active !== draft.active || saved.isDefault !== draft.isDefault;
   });
 
   protected readonly isSaving = signal(false);

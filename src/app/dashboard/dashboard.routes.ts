@@ -9,16 +9,19 @@ import { UserRole } from '../core/models/current-user';
  * `roles`: who may open it (see roleGuard); every signed-in user when left out.
  */
 function comingSoon(path: string, heading: string, roles?: UserRole[]): Routes[number] {
-  return {
-    path,
+  const route: Routes[number] = {
+    path: path,
     loadComponent: () =>
       import('./pages/dashboard-coming-soon-page/dashboard-coming-soon-page').then(
         (m) => m.DashboardComingSoonPage,
       ),
-    data: { heading, roles },
+    data: { heading: heading, roles: roles },
     title: `${heading} • Dashboard | LFAE`,
-    ...(roles ? { canActivate: [roleGuard] } : {}),
   };
+  if (roles) {
+    route.canActivate = [roleGuard];
+  }
+  return route;
 }
 
 // TODO: i18n (titles and headings)

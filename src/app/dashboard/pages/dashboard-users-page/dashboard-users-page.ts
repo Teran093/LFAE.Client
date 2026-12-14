@@ -68,27 +68,26 @@ export class DashboardUsersPage {
   protected readonly searched = computed(() => {
     const query = this.normalize(this.search());
     const role = this.role();
-    return this.list().filter(
-      (u) =>
-        (role === 'all' || u.role === role) &&
-        (!query ||
-          this.normalize(u.displayName).includes(query) ||
-          this.normalize(u.email).includes(query)),
-    );
+    return this.list().filter((user) => {
+      return this.matchesRole(user, role) && this.matchesSearch(user, query);
+    });
   });
 
   /** The chips, each with how many of the searched users it would show. */
-  protected readonly filterOptions = computed(() =>
-    FILTERS.map((option) => ({
-      ...option,
-      count: this.searched().filter((u) => this.matchesFilter(u, option.value)).length,
-    })),
-  );
+  protected readonly filterOptions = computed(() => {
+    const options: ChipOption<UserFilter>[] = [];
+    for (const option of FILTERS) {
+      const matching = this.searched().filter((user) => this.matchesFilter(user, option.value));
+      options.push({ value: option.value, label: option.label, count: matching.length });
+    }
+    return options;
+  });
 
   /** The users listed: those that match the search, the role and the pressed chip. */
-  protected readonly visibleUsers = computed<DashboardUser[]>(() =>
-    this.searched().filter((u) => this.matchesFilter(u, this.filter())),
-  );
+  protected readonly visibleUsers = computed<DashboardUser[]>(() => {
+    const filter = this.filter();
+    return this.searched().filter((user) => this.matchesFilter(user, filter));
+  });
 
   /** The search box's text, as typed (trimming and matching belong to `searched`). */
   protected onSearch(event: Event): void {
@@ -97,6 +96,23 @@ export class DashboardUsersPage {
 
   protected onRole(event: Event): void {
     this.role.set((event.target as HTMLSelectElement).value as UserRole | 'all');
+  }
+
+  private matchesRole(user: DashboardUser, role: UserRole | 'all'): boolean {
+    if (role === 'all') {
+      return true;
+    }
+    return user.role === role;
+  }
+
+  /** `query` is already normalized; an empty one matches everybody. */
+  private matchesSearch(user: DashboardUser, query: string): boolean {
+    if (query === '') {
+      return true;
+    }
+    const nameMatches = this.normalize(user.displayName).includes(query);
+    const emailMatches = this.normalize(user.email).includes(query);
+    return nameMatches || emailMatches;
   }
 
   private matchesFilter(user: DashboardUser, filter: UserFilter): boolean {

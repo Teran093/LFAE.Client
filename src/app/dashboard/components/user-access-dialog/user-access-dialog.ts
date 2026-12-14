@@ -113,11 +113,21 @@ export class UserAccessDialog {
     if (!user) {
       return [];
     }
-    return [
-      ...(user.active ? (['revokeSessions'] as const) : []),
-      ...(user.linkedToGoogle ? (['unlinkGoogle'] as const) : []),
-      user.active ? 'deactivate' : 'reactivate',
-    ];
+
+    const actions: AccessAction[] = [];
+    // Only someone active has sessions to end
+    if (user.active) {
+      actions.push('revokeSessions');
+    }
+    if (user.linkedToGoogle) {
+      actions.push('unlinkGoogle');
+    }
+    if (user.active) {
+      actions.push('deactivate');
+    } else {
+      actions.push('reactivate');
+    }
+    return actions;
   });
 
   /** The action waiting for confirmation, its progress and its error. */
@@ -132,7 +142,13 @@ export class UserAccessDialog {
       return null;
     }
     const copy = ACCESS_COPY[action];
-    return { ...copy, heading: copy.heading(user.displayName) };
+    return {
+      heading: copy.heading(user.displayName),
+      text: copy.text,
+      confirmLabel: copy.confirmLabel,
+      busyLabel: copy.busyLabel,
+      danger: copy.danger,
+    };
   });
 
   /** Only called from a click, so it never runs on the server. */

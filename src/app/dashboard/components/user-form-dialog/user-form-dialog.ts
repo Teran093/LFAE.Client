@@ -23,8 +23,13 @@ import { IconDirective } from '../../../shared/directives/icon.directive';
 import { notBlank } from '../../../shared/utils/form-validators';
 import { ROLE_OPTIONS } from '../../role-labels';
 
-/** A new user starts as an editor: the most common role, and not one that can't be undone. */
-const EMPTY_USER: CreateUserRequest = { email: '', displayName: '', role: 'editor' };
+/**
+ * The form's values for a new user. A new object on every call, so the form never changes a
+ * shared one. Starts as an editor: the most common role, and not one that can't be undone.
+ */
+function emptyUser(): CreateUserRequest {
+  return { email: '', displayName: '', role: 'editor' };
+}
 
 /**
  * Adds or edits a dashboard user, in a native modal <dialog>: the browser keeps focus inside,
@@ -43,13 +48,13 @@ export class UserFormDialog {
   private readonly nameInput = viewChild.required<ElementRef<HTMLInputElement>>('nameInput');
   private readonly userService = inject(UserService);
   private readonly notifications = inject(NotificationService);
-  private readonly model = signal<CreateUserRequest>({ ...EMPTY_USER });
+  private readonly model = signal<CreateUserRequest>(emptyUser());
 
   protected readonly roles = ROLE_OPTIONS;
   /** The user being edited, as the API last sent them; null when adding. */
   protected readonly editing = signal<DashboardUser | null>(null);
   /** Once linked, Google owns the email address (EMAIL_MANAGED_BY_GOOGLE). */
-  protected readonly emailLocked = computed(() => !!this.editing()?.linkedToGoogle);
+  protected readonly emailLocked = computed(() => this.editing()?.linkedToGoogle === true);
   /** An owner stays an owner (OWNER_ROLE_IS_PERMANENT). */
   protected readonly roleLocked = computed(() => this.editing()?.role === 'owner');
   /** A failure that belongs to no field (network, server error), shown above the buttons. */
@@ -79,12 +84,12 @@ export class UserFormDialog {
   public open(user?: DashboardUser): void {
     this.editing.set(user ?? null);
     this.formError.set(null);
+    let values = emptyUser();
+    if (user) {
+      values = { email: user.email, displayName: user.displayName, role: user.role };
+    }
     // Puts the values back and forgets "touched" and "dirty", so no error shows before typing
-    this.userForm().reset(
-      user
-        ? { email: user.email, displayName: user.displayName, role: user.role }
-        : { ...EMPTY_USER },
-    );
+    this.userForm().reset(values);
     this.dialog().nativeElement.showModal();
     // A modal dialog focuses its first focusable element (the close button): start on the form
     this.nameInput().nativeElement.focus();
@@ -99,30 +104,45 @@ export class UserFormDialog {
     event.preventDefault();
     this.formError.set(null);
     const user = this.editing();
-    // submit() touches every field, sends only a valid form and drives submitting()
+    // submit() marks every field as touched, runs the function only if the form is valid, and
+    // turns on submitting() meanwhile. What the function returns is shown as field errors.
     await submit(this.userForm, async () => {
       try {
         if (user) {
-          const changes = this.changes(user);
-          // Nothing changed: no request and no message, just close
-          if (Object.keys(changes).length) {
-            const saved = await firstValueFrom(this.userService.update(user.id, changes));
-            // TODO: i18n
-            this.notifications.success(`${saved.displayName}'s changes were saved.`);
-          }
+          await this.saveChanges(user);
         } else {
-          const newUser = await firstValueFrom(this.userService.create(this.model()));
-          // TODO: i18n
-          this.notifications.success(
-            `${newUser.displayName} was added. They can sign in with their Google account now.`,
-          );
+          await this.addUser();
         }
-        this.close();
         return undefined;
       } catch (error) {
         return this.saveError(error);
       }
     });
+  }
+
+  /** Sends the new user; once the API accepts them, says so and closes. */
+  private async addUser(): Promise<void> {
+    const newUser = await firstValueFrom(this.userService.create(this.model()));
+    // TODO: i18n
+    this.notifications.success(
+      `${newUser.displayName} was added. They can sign in with their Google account now.`,
+    );
+    this.close();
+  }
+
+  /** Sends only what changed; once the API accepts it, says so and closes. */
+  private async saveChanges(user: DashboardUser): Promise<void> {
+    const changes = this.changes(user);
+    const nothingChanged = Object.keys(changes).length === 0;
+    if (nothingChanged) {
+      // No request and no message: just close
+      this.close();
+      return;
+    }
+    const saved = await firstValueFrom(this.userService.update(user.id, changes));
+    // TODO: i18n
+    this.notifications.success(`${saved.displayName}'s changes were saved.`);
+    this.close();
   }
 
   /** Only the fields that differ from `user`, compared the way the API normalizes them. */
