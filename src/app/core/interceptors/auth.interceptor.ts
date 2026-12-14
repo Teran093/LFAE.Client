@@ -35,5 +35,18 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
 /** Public pages never need a session, so a 401 there isn't about signing in. */
 function isSignedInDashboardPage(url: string): boolean {
-  return /^\/dashboard(?:[/?#]|$)/.test(url) && !/^\/dashboard\/login(?:[/?#]|$)/.test(url);
+  const isLoginPage = isPageOrBelow(url, '/dashboard/login');
+  return isPageOrBelow(url, '/dashboard') && !isLoginPage;
+}
+
+/**
+ * Whether `url` is `page` itself, with a query or hash, or a page below it.
+ * E.g. for "/dashboard": "/dashboard", "/dashboard?x=1" and "/dashboard/users" are; "/dashboards" isn't.
+ */
+function isPageOrBelow(url: string, page: string): boolean {
+  if (url === page) {
+    return true;
+  }
+  const nextChar = url.charAt(page.length);
+  return url.startsWith(page) && (nextChar === '/' || nextChar === '?' || nextChar === '#');
 }

@@ -16,7 +16,6 @@ import {
   FormField,
   maxLength,
   required,
-  SchemaPath,
   submit,
   validate,
 } from '@angular/forms/signals';
@@ -27,6 +26,7 @@ import { ChurchService } from '../../../../../core/services/church.service';
 import { ContactService } from '../../../../../core/services/contact.service';
 import { SiteLanguageService } from '../../../../../core/services/site-language.service';
 import { CONTACT_ERROR_CODES, CONTACT_LIMITS } from '../../../../../shared/utils/contact';
+import { notBlank } from '../../../../../shared/utils/form-validators';
 import { environment } from '../../../../../../environments/environment';
 import { CONTACT_EMAIL } from '../../../../layout/site-links';
 import { Button } from '../../../../../shared/components/button/button';
@@ -61,13 +61,6 @@ const EMPTY: ContactModel = {
   consent: false,
   website: '',
 };
-
-/** `required` accepts "   ", but the endpoint trims it and rejects it: catch it here instead. */
-function notBlank(path: SchemaPath<string>, message: string): void {
-  validate(path, ({ value }) =>
-    value() && !value().trim() ? { kind: 'required', message } : undefined,
-  );
-}
 
 const TURNSTILE_SCRIPT = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 

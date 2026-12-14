@@ -23,25 +23,38 @@ import {
   phosphorHandHeart,
   phosphorHouse,
   phosphorList,
+  phosphorMagnifyingGlass,
   phosphorMapPin,
   phosphorMusicNotes,
   phosphorNavigationArrow,
   phosphorPalette,
   phosphorPhone,
+  phosphorPlus,
   phosphorPresentationChart,
   phosphorSignOut,
   phosphorToolbox,
   phosphorTranslate,
   phosphorUsers,
+  phosphorWarningCircle,
   phosphorX,
 } from '@ng-icons/phosphor-icons/regular';
 import { phosphorCaretDownFill, phosphorMapPinFill } from '@ng-icons/phosphor-icons/fill';
 import {
+  phosphorArrowLeftBold,
   phosphorCaretLeftBold,
   phosphorCaretRightBold,
   phosphorCheckBold,
 } from '@ng-icons/phosphor-icons/bold';
-import { tablerSearch } from '@ng-icons/tabler-icons';
+import {
+  tablerLogout,
+  tablerLock,
+  tablerPencil,
+  tablerSearch,
+  tablerKey,
+  tablerUnlink,
+  tablerUserCheck,
+  tablerUserOff,
+} from '@ng-icons/tabler-icons';
 import { lucideKey } from '@ng-icons/lucide';
 import { lucideHome } from '@ng-icons/lucide';
 
@@ -69,19 +82,23 @@ export const NG_ICON_LIST = {
   phosphorFlask,
   phosphorHouse,
   phosphorList,
+  phosphorMagnifyingGlass,
   phosphorMapPin,
   phosphorMusicNotes,
   phosphorNavigationArrow,
   phosphorPalette,
   phosphorPhone,
+  phosphorPlus,
   phosphorPresentationChart,
   phosphorSignOut,
   phosphorToolbox,
   phosphorTranslate,
   phosphorUsers,
+  phosphorWarningCircle,
   phosphorX,
   phosphorCaretDownFill,
   phosphorMapPinFill,
+  phosphorArrowLeftBold,
   phosphorCaretLeftBold,
   phosphorCaretRightBold,
   phosphorCheckBold,
@@ -94,5 +111,12 @@ export const NG_ICON_LIST = {
   lucideKey,
   lucideHome,
   // Tabler icons
+  tablerLogout,
+  tablerLock,
+  tablerPencil,
   tablerSearch,
+  tablerKey,
+  tablerUnlink,
+  tablerUserCheck,
+  tablerUserOff,
 };

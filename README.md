@@ -33,6 +33,8 @@ The application has two areas:
 - Management of the churches shown on the public site
 - Language and country management
 - Event invitation letter management
+- Users (owners only): who can sign in with Google, their role, and their access (sign out everywhere, deactivate, unlink Google)
+- Activity (owners only): a log of sign-ins and changes, filtered by kind, person and dates
 
 ## Tech stack
 

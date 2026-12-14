@@ -26,27 +26,16 @@
 
       <!-- Always in the page, so screen readers announce a message that appears later -->
       <div aria-live="polite">
-        @if (message(); as message) {
-          <p
-            class="rounded-r-lg border-l-4 p-3"
-            [class]="
-              message.kind === 'error'
-                ? 'border-danger bg-danger-soft'
-                : 'border-success bg-success-soft'
-            "
-          >
-            {{ message.text }}
-          </p>
+        @if (error(); as error) {
+          <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">{{ error }}</p>
         }
       </div>
 
       @if (auth.isAvailable) {
         <!-- A plain link, not routerLink: the API starts the Google sign-in -->
-        <a
-          [href]="auth.googleSignInUrl"
-          class="ctrl-base role-primary ctrl-size-large justify-center rounded-lg font-semibold"
-        >
-          <span appIcon="simpleGoogle" [size]="20" aria-hidden="true"></span>
+        <!-- Styled as Google's own button (its branding rules), not as one of ours -->
+        <a [href]="auth.googleSignInUrl" class="google-button">
+          <span appIcon="googleLogo" [size]="20"></span>
           Sign in with Google
         </a>
       } @else {
@@ -55,9 +44,16 @@
         </p>
       }
 
-      <a routerLink="/" class="text-link inline-flex min-h-11 items-center self-start">
-        Back to the website
+      <a routerLink="/" class="text-link inline-flex min-h-11 items-center self-start no-underline">
+        <!-- A border, not text-decoration: the underline never runs under an SVG icon -->
+        <span class="back-line">
+          <span appIcon="phosphorArrowLeftBold" [size]="18"></span>
+          Back to the website
+        </span>
       </a>
     </div>
   </section>
 </main>
+
+<!-- "You've signed out." comes as a toast, like the dashboard's other confirmations -->
+<app-toaster></app-toaster>

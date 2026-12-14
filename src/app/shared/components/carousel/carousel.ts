@@ -33,11 +33,14 @@ export class Carousel {
   public staticFrom = input<'lg'>();
 
   protected buttonVariant = computed(() => (this.onDark() ? 'surface' : 'primary'));
-  protected options = computed<EmblaOptionsType>(() => ({
-    align: 'start',
-    containScroll: 'trimSnaps',
-    ...(this.staticFrom() === 'lg' && { breakpoints: { '(min-width: 64rem)': { active: false } } }),
-  }));
+  protected options = computed<EmblaOptionsType>(() => {
+    const options: EmblaOptionsType = { align: 'start', containScroll: 'trimSnaps' };
+    if (this.staticFrom() === 'lg') {
+      // Embla switches itself off from 64rem (Tailwind's lg) on
+      options.breakpoints = { '(min-width: 64rem)': { active: false } };
+    }
+    return options;
+  });
   protected readonly events: EmblaEventType[] = ['init', 'reInit', 'select', 'resize'];
 
   private embla = viewChild.required(EmblaCarouselDirective);

@@ -9,16 +9,19 @@ import { UserRole } from '../core/models/current-user';
  * `roles`: who may open it (see roleGuard); every signed-in user when left out.
  */
 function comingSoon(path: string, heading: string, roles?: UserRole[]): Routes[number] {
-  return {
-    path,
+  const route: Routes[number] = {
+    path: path,
     loadComponent: () =>
       import('./pages/dashboard-coming-soon-page/dashboard-coming-soon-page').then(
         (m) => m.DashboardComingSoonPage,
       ),
-    data: { heading, roles },
+    data: { heading: heading, roles: roles },
     title: `${heading} • Dashboard | LFAE`,
-    ...(roles ? { canActivate: [roleGuard] } : {}),
   };
+  if (roles) {
+    route.canActivate = [roleGuard];
+  }
+  return route;
 }
 
 // TODO: i18n (titles and headings)
@@ -53,8 +56,26 @@ export const DASHBOARD_ROUTES: Routes = [
       comingSoon('events', 'Events'),
       comingSoon('churches', 'Churches'),
       comingSoon('invitation-letters', 'Invitation letters'),
-      comingSoon('users', 'Users', ['owner']),
-      comingSoon('activity', 'Activity', ['owner']),
+      {
+        path: 'users',
+        loadComponent: () =>
+          import('./pages/dashboard-users-page/dashboard-users-page').then(
+            (m) => m.DashboardUsersPage,
+          ),
+        title: 'Users • Dashboard | LFAE',
+        data: { roles: ['owner'] },
+        canActivate: [roleGuard],
+      },
+      {
+        path: 'activity',
+        loadComponent: () =>
+          import('./pages/dashboard-activity-page/dashboard-activity-page').then(
+            (m) => m.DashboardActivityPage,
+          ),
+        title: 'Activity • Dashboard | LFAE',
+        data: { roles: ['owner'] },
+        canActivate: [roleGuard],
+      },
 
       // Dev-only playground to try the shared components; not part of the product
       {

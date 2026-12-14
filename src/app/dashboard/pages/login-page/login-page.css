@@ -4,3 +4,18 @@
 :host {
   @apply block size-full overflow-y-auto bg-page text-ink;
 }
+
+/* .text-link's underline, drawn as a background so it also runs under the arrow */
+.back-line {
+  --line: var(--color-tertiary);
+  @apply inline-flex items-center gap-2 pb-1 leading-5;
+  background: linear-gradient(var(--line), var(--line)) left bottom / 100% 1.5px no-repeat;
+}
+a:hover .back-line {
+  background-size: 100% 2.5px;
+}
+@media (prefers-color-scheme: dark) {
+  .back-line {
+    --line: var(--color-tertiary-light);
+  }
+}

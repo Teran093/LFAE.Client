@@ -180,13 +180,45 @@ never a large background.
   The glow is the only decoration in the shell; keep everything else quiet.
 - **Content area:** the page `<h1>` in Manrope 800, 34 px, letter spacing -0.02em, a one-line
   description and the main action (primary button) on the same row. Filters are chips with a
-  count ("Everyone 6", "Owners 2"), plus a search box. Lists sit in one panel (radius 16 px) with
-  1 px dividers between rows, not one card per item.
+  count ("Everyone 6", "Active 5": `app-chip-group`, styled by `.dash-chip`), plus a search box
+  and, when one more axis is needed (role, person), a native `<select class="dash-input">`, so
+  the chips stay few. Lists sit in
+  one panel (`.dash-panel .dash-rows`, radius 16 px) with 1 px dividers between rows, not one
+  card per item.
 - **Rows:** avatar initials, name over email, a role pill, the status with a dot **and** a word
-  (never color alone), and the secondary date on the right. A deactivated row gets a
-  "Deactivated" badge; don't fade the row (faded text fails AA).
+  (never color alone), and the secondary date after it, led by an icon when it says more
+  (the Google logo by "Last signed in", a broken link for "Not linked to Google").
+  A deactivated user shows a hollow dot and the word "Deactivated"; don't fade the row (faded
+  text fails AA).
 - **Role pills:** owner = `tertiary` text and 1 px `tertiary` border on the panel (a gold tint
-  behind gold text drops below 4.5:1); editor = ink on `secondary` 14%; contributor = outline.
+  behind gold text drops below 4.5:1); editor = ink text and an ink border on `select`;
+  contributor = ink text and a `muted` border. Classes: `.dash-pill .dash-pill-<role>`.
+- **Forms in a dialog:** a native `<dialog>` opened with `showModal()` (`.dash-dialog`, a navy
+  backdrop, a short fade and scale only without reduced motion), the title and a one-line hint at
+  the top, a close button (`.dash-icon-button`), then the fields: a bold label, `.dash-input`, and
+  the error under the field in `text-danger-text`. Choices with a description are radio cards.
+  Cancel (outline) and the main action sit at the bottom right.
+- **Locked fields** (a value that can't change here): gray, dashed box with a lock icon at the
+  right, and a hint with a lock that says why. Locked radio cards: the chosen one keeps its fill and
+  shows the lock; the others get a dashed border and muted text.
+- **Confirmations:** `app-confirm-dialog` (a smaller `.dash-dialog`, `role="alertdialog"`) opens
+  with the focus on Cancel. Actions that take access away confirm with a red
+  `.dash-button-danger`; the rest with the primary button.
+- **Row actions:** icon-only `.dash-icon-button`s in the last column, each for one dialog (pencil:
+  edit the data; shield: access). Actions that run at once (sign out, deactivate…) never share a
+  dialog with a form that waits for "Save changes": they get their own, as a list of rows with an
+  icon, a title, one sentence and an outline button at the right (all as wide, `min-w-32`) (under the text on phones). The
+  one that takes access away goes last, with its icon in `text-danger-text`.
+- **Sign in with Google:** `.google-button` follows Google's branding rules, not our tokens:
+  the four-color "G" (`googleLogo`), white with a gray border in both modes, pill-shaped.
+  It is the only place Google's colors appear.
+- **Logs** (Activity): lines grouped by day under an `h2` ("Today", "Yesterday", then the full
+  date), each a sentence with the names in bold and the time at the right. Newer / Older buttons
+  at the bottom page through them.
+- **Toasts:** what a finished action did ("Ana's changes were saved.") and errors that belong to
+  no form appear as a toast at the bottom right (full width on phones): a panel with a colored left
+  border and an icon (check or warning), so color is never the only sign. Errors inside a dialog
+  stay in the dialog.
 
 ## Dark mode (plan)
 

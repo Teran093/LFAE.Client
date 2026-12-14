@@ -6,6 +6,8 @@
 @import "@fontsource/fira-sans/400.css";
 @import "@fontsource/fira-sans/400-italic.css";
 @import "@fontsource/fira-sans/500.css";
+/* 600: font-semibold. Without it the browser falls back to 700, which reads too heavy */
+@import "@fontsource/fira-sans/600.css";
 @import "@fontsource/fira-sans/700.css";
 
 @import "./styles/token.css";

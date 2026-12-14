@@ -1,0 +1,162 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="dash-page">
+  <header class="dash-head">
+    <div>
+      <h1 class="dash-title">Users</h1>
+      <p class="dash-lead">Decide who can sign in to the dashboard and what they can do.</p>
+    </div>
+    <app-button (clicked)="userDialog.open()">
+      <span appIcon="phosphorPlus" [size]="20"></span>
+      Add user
+    </app-button>
+  </header>
+
+  <app-user-form-dialog #userDialog></app-user-form-dialog>
+  <app-user-access-dialog #accessDialog></app-user-access-dialog>
+
+  <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+      <app-chip-group
+        class="xl:shrink-0"
+        label="Show"
+        [options]="filterOptions()"
+        [(value)]="filter"
+      ></app-chip-group>
+
+      <div class="flex flex-col gap-3 sm:flex-row xl:grow xl:justify-end">
+        <div>
+          <label for="user-role" class="sr-only">Role</label>
+          <select
+            id="user-role"
+            class="dash-input cursor-pointer sm:w-40 xl:w-36"
+            (change)="onRole($event)"
+          >
+            @for (option of roleFilters; track option.value) {
+              <option [value]="option.value" [selected]="role() === option.value">
+                {{ option.label }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="relative grow sm:w-80 sm:grow-0 xl:w-auto xl:max-w-80 xl:grow">
+          <label for="user-search" class="sr-only">Search by name or email</label>
+          <span
+            appIcon="phosphorMagnifyingGlass"
+            [size]="18"
+            class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
+          ></span>
+          <input
+            id="user-search"
+            type="search"
+            autocomplete="off"
+            placeholder="Name or email"
+            class="dash-input pl-10"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </div>
+      </div>
+    </div>
+
+    @if (users.error()) {
+      <div
+        class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+      >
+        <p>The users couldn't be loaded. Check your connection and try again.</p>
+        <app-button (clicked)="users.reload()">Try again</app-button>
+      </div>
+    } @else if (users.isLoading() && !list().length) {
+      <p role="status" class="dash-panel px-5 py-8 text-muted">Loading users…</p>
+    } @else {
+      <!-- Tells screen readers what a chip or the search left on screen -->
+      <p role="status" class="sr-only">
+        Showing {{ visibleUsers().length }} of {{ list().length }} users
+      </p>
+
+      @if (visibleUsers().length) {
+        <ul class="dash-panel dash-rows">
+          @for (user of visibleUsers(); track user.id) {
+            <li
+              class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-4 xl:grid-cols-[auto_minmax(0,1fr)_7.5rem_8.5rem_13.5rem_auto]"
+            >
+              <span
+                aria-hidden="true"
+                class="grid size-10 place-items-center rounded-full bg-select font-display font-bold text-ink uppercase"
+              >
+                {{ user.displayName.charAt(0) }}
+              </span>
+
+              <div class="min-w-0">
+                <p class="truncate font-semibold">
+                  {{ user.displayName }}
+                  @if (user.id === myId()) {
+                    <span class="font-normal text-muted">(you)</span>
+                  }
+                </p>
+                <p class="truncate text-muted">{{ user.email }}</p>
+              </div>
+
+              <!-- One wrapped line under the name; three columns from xl up (they need ~650px) -->
+              <div
+                class="col-span-2 col-start-2 row-start-2 flex flex-wrap items-center gap-x-4 gap-y-1 xl:contents"
+              >
+                <span class="dash-pill w-fit" [class]="'dash-pill-' + user.role">
+                  {{ roleLabels[user.role] }}
+                </span>
+
+                <!-- A dot next to the word: the color is never the only sign -->
+                <span class="inline-flex items-center gap-2">
+                  @if (user.active) {
+                    <span aria-hidden="true" class="size-2.5 rounded-full bg-success"></span>
+                    Active
+                  } @else {
+                    <span
+                      aria-hidden="true"
+                      class="size-2.5 rounded-full border-2 border-muted"
+                    ></span>
+                    Deactivated
+                  }
+                </span>
+
+                <!-- Signing in links the account to Google, so both facts share a line. No "yet":
+                     an owner can unlink someone who has already signed in -->
+                <span class="inline-flex items-center gap-2 text-sm text-muted">
+                  @if (!user.linkedToGoogle) {
+                    <span appIcon="tablerUnlink" [size]="16"></span>
+                    Not linked to Google
+                  } @else {
+                    <span appIcon="googleLogo" [size]="16"></span>
+                    @if (user.lastLoginAt) {
+                      Last signed in {{ user.lastLoginAt | date: "d MMM y" }}
+                    } @else {
+                      Linked to Google
+                    }
+                  }
+                </span>
+              </div>
+
+              <!-- Top right below xl (the details wrap under the name), last column from xl up -->
+              <div class="col-start-3 row-start-1 flex gap-1 xl:col-start-auto xl:row-start-auto">
+                <button type="button" class="dash-icon-button" (click)="userDialog.open(user)">
+                  <span appIcon="tablerPencil" [size]="20"></span>
+                  <span class="sr-only">Edit {{ user.displayName }}</span>
+                </button>
+                <button type="button" class="dash-icon-button" (click)="accessDialog.open(user)">
+                  <span appIcon="tablerKey" [size]="20"></span>
+                  <span class="sr-only">Access for {{ user.displayName }}</span>
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-empty-state
+          heading="No users match"
+          text="Try another filter, or search for part of a name or email."
+          icon="phosphorUsers"
+        ></app-empty-state>
+      }
+    }
+  </div>
+</div>

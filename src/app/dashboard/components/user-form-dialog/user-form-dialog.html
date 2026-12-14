@@ -1,0 +1,141 @@
+<!-- TODO: i18n (all strings in this file) -->
+<dialog #dialog class="dash-dialog" aria-labelledby="user-form-title">
+  <div class="flex flex-col gap-6 p-6 sm:p-8">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h2 id="user-form-title" class="font-display text-2xl font-bold">
+          {{ editing() ? "Edit user" : "Add a user" }}
+        </h2>
+        @if (!editing()) {
+          <p class="mt-1 text-muted">
+            They sign in with the Google account that uses this email address.
+          </p>
+        }
+      </div>
+      <button type="button" class="dash-icon-button -mt-1 -mr-2" (click)="close()">
+        <span appIcon="phosphorX" [size]="20"></span>
+        <span class="sr-only">Close</span>
+      </button>
+    </div>
+
+    <!-- novalidate: the form shows its own messages instead of the browser's bubbles -->
+    <form novalidate class="flex flex-col gap-6" (submit)="save($event)">
+      <div class="flex flex-col gap-2">
+        <label for="user-name" class="font-semibold">Name</label>
+        <input
+          #nameInput
+          id="user-name"
+          type="text"
+          autocomplete="off"
+          class="dash-input"
+          [formField]="userForm.displayName"
+          [attr.aria-invalid]="userForm.displayName().touched() && userForm.displayName().invalid()"
+          [attr.aria-describedby]="
+            userForm.displayName().touched() && userForm.displayName().invalid()
+              ? 'user-name-error'
+              : null
+          "
+        />
+        @if (userForm.displayName().touched() && userForm.displayName().errors().length) {
+          <p id="user-name-error" class="font-semibold text-danger-text">
+            {{ userForm.displayName().errors()[0].message }}
+          </p>
+        }
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label for="user-email" class="font-semibold">Email address</label>
+        <!-- Locked fields: a gray, dashed box with a lock, plus a hint that says why -->
+        <div class="relative">
+          <input
+            id="user-email"
+            type="email"
+            autocomplete="off"
+            class="dash-input disabled:cursor-not-allowed disabled:border-dashed disabled:bg-select disabled:pr-11"
+            [formField]="userForm.email"
+            [attr.aria-invalid]="userForm.email().touched() && userForm.email().invalid()"
+            [attr.aria-describedby]="
+              emailLocked()
+                ? 'user-email-hint'
+                : userForm.email().touched() && userForm.email().invalid()
+                  ? 'user-email-error'
+                  : null
+            "
+          />
+          @if (emailLocked()) {
+            <span
+              appIcon="tablerLock"
+              [size]="18"
+              class="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-muted"
+            ></span>
+          }
+        </div>
+        @if (emailLocked()) {
+          <p id="user-email-hint" class="flex gap-2 text-sm text-muted">
+            <span appIcon="tablerLock" [size]="16" class="mt-0.5 shrink-0"></span>
+            It comes from their Google account. To change it, unlink Google in their access first.
+          </p>
+        }
+        @if (userForm.email().touched() && userForm.email().errors().length) {
+          <p id="user-email-error" class="font-semibold text-danger-text">
+            {{ userForm.email().errors()[0].message }}
+          </p>
+        }
+      </div>
+
+      <fieldset
+        class="flex flex-col gap-2"
+        [attr.aria-describedby]="roleLocked() ? 'user-role-hint' : null"
+      >
+        <legend class="mb-2 font-semibold">Role</legend>
+        @if (roleLocked()) {
+          <p id="user-role-hint" class="-mt-1 mb-1 flex gap-2 text-sm text-muted">
+            <span appIcon="tablerLock" [size]="16" class="mt-0.5 shrink-0"></span>
+            The owner role can't be taken away.
+          </p>
+        }
+        @for (option of roles; track option.value) {
+          <label
+            class="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 has-checked:border-ink has-checked:bg-select has-disabled:cursor-not-allowed has-disabled:not-has-checked:border-dashed has-disabled:not-has-checked:text-muted"
+          >
+            <input
+              type="radio"
+              class="mt-1 size-4 shrink-0 accent-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              [value]="option.value"
+              [formField]="userForm.role"
+            />
+            <span>
+              <span class="block font-semibold">{{ option.label }}</span>
+              <span class="block text-sm text-muted">{{ option.description }}</span>
+            </span>
+            @if (roleLocked() && option.value === "owner") {
+              <span
+                appIcon="tablerLock"
+                [size]="18"
+                class="mt-0.5 ml-auto shrink-0 text-muted"
+              ></span>
+            }
+          </label>
+        }
+      </fieldset>
+
+      <!-- Always in the page, so screen readers announce the message when it appears -->
+      <div role="alert">
+        @if (formError(); as message) {
+          <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">{{ message }}</p>
+        }
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-3">
+        <app-button [outline]="true" (clicked)="close()">Cancel</app-button>
+        <app-button type="submit">
+          @if (editing()) {
+            {{ userForm().submitting() ? "Saving…" : "Save changes" }}
+          } @else {
+            {{ userForm().submitting() ? "Adding…" : "Add user" }}
+          }
+        </app-button>
+      </div>
+    </form>
+  </div>
+</dialog>

@@ -46,7 +46,7 @@ Dashboard (`dashboard/`, routes under `/dashboard`, auth required):
 - Manage languages and countries.
 - Manage the invitation letters for events.
 
-Current status: the public site is built. The dashboard has its shell (sidebar, a drawer on small screens, dark mode that follows the system), a Google sign-in page and a languages page; the other sections are "coming soon" stand-ins. Only the languages and sign-in APIs (`LanguageService`, `AuthService`) are wired up: churches, events and the other content come from static data in services (see [Data access](#data-access)). Open tasks before launch (João) and the pages still to review (Isaac) are in [PENDING.md](PENDING.md). The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
+Current status: the public site is built. The dashboard has its shell (sidebar, a drawer on small screens, dark mode that follows the system), a Google sign-in page, a languages page, and the Users and Activity pages (owners only); the other sections are "coming soon" stand-ins. Only the languages, sign-in, users and activity APIs (`LanguageService`, `AuthService`, `UserService`, `ActivityService`) are wired up: churches, events and the other content come from static data in services (see [Data access](#data-access)). Open tasks before launch (João) and the pages still to review (Isaac) are in [PENDING.md](PENDING.md). The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
 
 ### Audience and design direction
 
@@ -117,13 +117,22 @@ Code runs on the server too. Guard browser-only APIs (`window`, `document`, `ale
 
 - [error.interceptor.ts](src/app/core/interceptors/error.interceptor.ts) turns every `HttpErrorResponse` into an `AppError` ([app-error.ts](src/app/core/errors/app-error.ts)). It reads Spring Boot `ProblemDetail` bodies (`code`, `detail`, `fieldErrors`), falls back to HTTP status codes, and uses `NETWORK_ERROR` for status 0.
 - [GlobalErrorHandler](src/app/core/errors/global-error-handler.ts) logs through `LoggerService` and notifies through `NotificationService`, skipping errors already `markAsHandled()`. If a component handles an `AppError` itself, call `markAsHandled()` so the user isn't notified twice.
-- To add an error code, map it in `ERROR_I18N_KEYS`. i18n and toasts are still mocks: `NotificationService` only logs to the console (never `alert()`) and uses hard-coded strings.
+- To add an error code, map it in `ERROR_I18N_KEYS`. i18n is still a mock: `NotificationService` uses hard-coded strings. Never `alert()`.
+- **Toasts:** `NotificationService.success()` / `showError()` show a toast in `app-toaster` (bottom right, in the dashboard layout and on the sign-in page, which confirms signing out with one; on the public site they are only logged). A success closes itself after 6s (paused on hover or focus); an error waits for its close button. Messages about a form inside a modal `<dialog>` stay in the dialog: the page behind a modal is inert, so a toast there couldn't be closed.
 
 ### Data access
 
 Services use `httpResource` for reads and `HttpClient` for writes, then call `.reload()` on the resource. [language.service.ts](src/app/core/services/language.service.ts) is the reference pattern. API URLs are built from the `API_BASE_URL` token ([api-base-url.ts](src/app/core/tokens/api-base-url.ts)): `''` in development (relative `/api/...` through the proxy), `null` in production because no backend is deployed yet. When it is `null`, `httpResource` request functions return `undefined` (no request) and write methods return `throwError(backendUnavailableError)`. New singleton services use `@Service()` from `@angular/core`.
 
 **Content without an API yet** (churches, events, programs, resources, offerings, photo albums): an English-only interface in `core/models/` and a `@Service()` in `core/services/` that exposes a typed static array as signals, marked `// TODO: replace with the API (httpResource)`. Components only talk to the service, so swapping in the API later doesn't touch them. `EventService` is the reference: it hides past events, and sample entries (`sample: true`) only show in dev mode. Compute dates in services, never with `new Date()` in templates.
+
+### Activity log
+
+The API writes an activity log (sign-ins and every change made in the dashboard), shown on the Activity page (owners only) through `ActivityService`. **A feature that writes new lines to it must update [activity-labels.ts](src/app/dashboard/activity-labels.ts)** in the same change:
+
+- A new action: add it to `ActivityAction` ([activity.ts](src/app/core/models/activity.ts)) and give it a sentence in `describeActivity` (the build fails until the `switch` covers it).
+- A new target type (`event`, `church`…): add its noun to `TARGET_NOUNS` ("the event") and, if owners should filter by it, a chip to `ACTIVITY_KINDS`. Nothing fails without them: the line just reads with no noun.
+- A new refusal reason for sign-ins: add it to `LoginRejectionReason` and `REJECTION_REASONS`.
 
 ### Contact form
 
