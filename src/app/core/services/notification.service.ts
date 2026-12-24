@@ -81,6 +81,14 @@ export class NotificationService {
       'ERRORS.OWNER_ROLE_IS_PERMANENT': "The owner role can't be taken away.",
       'ERRORS.CANNOT_DEACTIVATE_SELF': "You can't deactivate your own account.",
       'ERRORS.LAST_ACTIVE_OWNER': 'There must always be at least one active owner.',
+      'ERRORS.UNKNOWN_COUNTRY_CODE': 'Choose a country from the list.',
+      'ERRORS.COUNTRY_EXISTS': 'This country has already been added.',
+      'ERRORS.COUNTRY_NAME_REQUIRED':
+        "Add the country's name in the default language before saving.",
+      'ERRORS.COUNTRY_NAME_TAKEN': 'Another country already has this name in the same language.',
+      'ERRORS.COUNTRY_IN_USE':
+        "This country can't be deleted: it still has churches, perhaps in the trash.",
+      'ERRORS.DUPLICATE_LANGUAGE': 'Each language can only appear once.',
     };
     return mockTranslations[key] || fallback || 'Unknown error';
   }

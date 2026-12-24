@@ -1,5 +1,5 @@
 import { ActivityAction, ActivityEntry } from '../core/models/activity';
-import { describeActivity } from './activity-labels';
+import { ACTIVITY_KINDS, describeActivity } from './activity-labels';
 
 /** A line by Isaac on the user Ana, with this action. */
 function line(action: ActivityAction, changes: Partial<ActivityEntry> = {}): ActivityEntry {
@@ -37,10 +37,11 @@ describe('describeActivity', () => {
     expect(read(line(action))).toBe(sentence);
   });
 
-  it('names the kind of target when it is not a user', () => {
-    expect(read(line('update', { targetType: 'language', targetName: 'Português' }))).toBe(
-      'Isaac edited the language Português',
-    );
+  it.each([
+    ['language', 'Português', 'Isaac edited the language Português'],
+    ['country', 'Belgium', 'Isaac edited the country Belgium'],
+  ])('names the kind of target when it is a %s', (targetType, targetName, sentence) => {
+    expect(read(line('update', { targetType, targetName }))).toBe(sentence);
   });
 
   it('describes sign-ins without a target', () => {
@@ -64,5 +65,12 @@ describe('describeActivity', () => {
     expect(read(line('delete', { userId: null, userDisplayName: null }))).toBe(
       'The system deleted Ana',
     );
+  });
+});
+
+describe('ACTIVITY_KINDS', () => {
+  it('lets owners filter by countries', () => {
+    const chip = ACTIVITY_KINDS.find((kind) => kind.label === 'Countries');
+    expect(chip?.filter).toEqual({ targetType: 'country' });
   });
 });

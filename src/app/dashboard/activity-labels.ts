@@ -21,6 +21,7 @@ export interface ActivitySentence {
 const TARGET_NOUNS: Record<string, string> = {
   user: '',
   language: 'the language ',
+  country: 'the country ',
 };
 
 /** The line's sentence. Names are the ones stored with the line, not looked up again. */
@@ -81,7 +82,7 @@ export const REJECTION_REASONS: Record<LoginRejectionReason, string> = {
 };
 
 /** What the Activity page's chips filter by. */
-export type ActivityKind = 'all' | 'rejected' | 'user' | 'language';
+export type ActivityKind = 'all' | 'rejected' | 'user' | 'language' | 'country';
 
 /** The chips, in order, and the API filter each one stands for. */
 // TODO: i18n
@@ -90,4 +91,5 @@ export const ACTIVITY_KINDS: { value: ActivityKind; label: string; filter: Activ
   { value: 'rejected', label: 'Refused sign-ins', filter: { action: 'login_rejected' } },
   { value: 'user', label: 'Users', filter: { targetType: 'user' } },
   { value: 'language', label: 'Languages', filter: { targetType: 'language' } },
+  { value: 'country', label: 'Countries', filter: { targetType: 'country' } },
 ];
