@@ -72,6 +72,15 @@ keyboard). Still to do: look at each one in the browser, read its code and adjus
 - [ ] `footer`
 - [ ] `public-layout`: `scrollToTop` (the skip link and the scroll area are reviewed).
 
+## Design review
+
+- [ ] **A full design review of the whole site with the `frontend-design` skill** (Isaac, 2026-12-24):
+      every public page, the public layout and the dashboard, for visual direction, typography,
+      layout and anything that reads as a generic template. The brand and product rules in
+      [CLAUDE.md](CLAUDE.md) and [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) win over the skill's defaults.
+      For the future: after the churches adaptation, and before launch. Findings go here as tasks,
+      and each change keeps the "Before finishing UI work" checks (AXE, keyboard, 360/768/1280).
+
 ## Dark mode
 
 Today the dashboard follows the system theme and the public site is light only. The plan, the
