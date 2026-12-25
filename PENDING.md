@@ -98,6 +98,12 @@ tokens and the measured contrast are in "Dark mode (plan)" in [DESIGN_SYSTEM.md]
 
 ## Dashboard
 
+- [ ] **Make `app-select` work with the keyboard**, in its own branch: the arrows do nothing and Tab
+      skips the options (WCAG 2.1.1). Copy how `app-combobox` does it (`aria-activedescendant`, a
+      list that also opens inside a `<dialog>`), and let a `<label>` name it. Until then only the
+      demo page uses it: use a native `<select class="dash-input">`.
+- [ ] **Make the website's language picker follow the dashboard's languages** once the texts are
+      translated: today `SiteLanguageService` has a fixed list (see its TODO).
 - [ ] **Extract `dash-text-field` and `dash-radio-group` when building the events form.** The
       "Add user" dialog (`user-form-dialog`) writes its label, input, error and radio cards by
       hand. Once the events form needs the same pieces, move them to shared components.
