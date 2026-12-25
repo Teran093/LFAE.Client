@@ -43,6 +43,27 @@ describe('describeActivity', () => {
   });
 
   it.each<[ActivityAction, string]>([
+    ['create', 'Isaac added the church CODE – Torres Vedras'],
+    ['update', 'Isaac edited the church CODE – Torres Vedras'],
+    ['delete', 'Isaac moved the church CODE – Torres Vedras to the trash'],
+    ['restore', 'Isaac restored the church CODE – Torres Vedras'],
+    ['purge', 'Isaac permanently deleted the church CODE – Torres Vedras'],
+  ])('%s on a church', (action, sentence) => {
+    const church = { targetType: 'church', targetId: '3', targetName: 'CODE – Torres Vedras' };
+    expect(read(line(action, church))).toBe(sentence);
+  });
+
+  it('leaves out "the church" when the name already says it', () => {
+    const entry = line('update', { targetType: 'church', targetName: 'Church in Madrid' });
+    expect(read(entry)).toBe('Isaac edited Church in Madrid');
+  });
+
+  it('names the kind of target when it is a meeting type', () => {
+    const entry = line('delete', { targetType: 'meeting_type', targetName: 'Prayer' });
+    expect(read(entry)).toBe('Isaac deleted the meeting type Prayer');
+  });
+
+  it.each<[ActivityAction, string]>([
     ['activate', 'Isaac turned on the language French'],
     ['deactivate', 'Isaac turned off the language French'],
     ['default_change', 'Isaac made French the default language'],
@@ -87,8 +108,12 @@ describe('describeActivity', () => {
 });
 
 describe('ACTIVITY_KINDS', () => {
-  it('lets owners filter by countries', () => {
-    const chip = ACTIVITY_KINDS.find((kind) => kind.label === 'Countries');
-    expect(chip?.filter).toEqual({ targetType: 'country' });
+  it.each([
+    ['Countries', 'country'],
+    ['Churches', 'church'],
+    ['Meeting types', 'meeting_type'],
+  ])('lets owners filter by %s', (label, targetType) => {
+    const chip = ACTIVITY_KINDS.find((kind) => kind.label === label);
+    expect(chip?.filter).toEqual({ targetType });
   });
 });

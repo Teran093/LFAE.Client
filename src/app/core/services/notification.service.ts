@@ -89,6 +89,36 @@ export class NotificationService {
       'ERRORS.COUNTRY_IN_USE':
         "This country can't be deleted: it still has churches, perhaps in the trash.",
       'ERRORS.DUPLICATE_LANGUAGE': 'Each language can only appear once.',
+      'ERRORS.CHURCH_NAME_REQUIRED': "Add the church's name in the default language before saving.",
+      'ERRORS.CHURCH_SLUG_TAKEN':
+        'Another church already uses this web address. Choose a different one.',
+      'ERRORS.CHURCH_SLUG_IN_TRASH':
+        'A church in the trash uses this web address. Choose a different one, or ask an owner to restore that church.',
+      'ERRORS.CONTACT_CONSENT_REQUIRED':
+        "Record the person's consent before publishing a new contact, email or phone.",
+      'ERRORS.CONSENT_DATE_IN_FUTURE': "The day of the consent can't be in the future.",
+      'ERRORS.DUPLICATE_MEETING': 'The same meeting appears twice. Remove one of them.',
+      'ERRORS.UNKNOWN_MEETING_TYPE':
+        'One of the meeting types no longer exists. Reload the page and try again.',
+      'ERRORS.MEETING_TYPE_NAME_REQUIRED':
+        "Add the meeting type's name in the default language before saving.",
+      'ERRORS.MEETING_TYPE_NAME_TAKEN':
+        'Another meeting type already has this name in the same language.',
+      'ERRORS.MEETING_TYPE_IN_USE':
+        "This meeting type can't be deleted: some churches still use it, perhaps in the trash. Replace it with another one.",
+      'ERRORS.SAME_MEETING_TYPE': 'Choose a different meeting type as the replacement.',
+      'ERRORS.GALLERY_CHANGED': 'Someone else changed these photos. Reload the page and try again.',
+      'ERRORS.GALLERY_FULL': 'The gallery is full. Delete a photo before adding another.',
+      'ERRORS.IMAGE_ALT_REQUIRED': 'Describe the photo in the default language before saving.',
+      'ERRORS.COVER_CAPTION_NOT_ALLOWED': "The cover photo can't have a caption.",
+      'ERRORS.IMAGE_TOO_LARGE': 'The photo is larger than 2 MB. Choose a smaller one.',
+      'ERRORS.IMAGE_TOO_WIDE': 'The photo is too wide. Choose a smaller one.',
+      'ERRORS.IMAGE_NOT_WEBP': "This photo couldn't be read. Choose a different one.",
+      'ERRORS.IMAGE_ANIMATED': "Animated images can't be used. Choose a still photo.",
+      'ERRORS.IMAGE_HAS_METADATA':
+        'The photo still holds private data, such as where it was taken. Choose it again.',
+      'ERRORS.IMAGE_STORAGE_UNAVAILABLE':
+        "Photos can't be uploaded yet. Everything else can be saved.",
     };
     return mockTranslations[key] || fallback || 'Unknown error';
   }
