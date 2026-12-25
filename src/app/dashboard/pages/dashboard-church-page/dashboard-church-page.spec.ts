@@ -1,0 +1,229 @@
+import { signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
+import { AppError } from '../../../core/errors/app-error';
+import { UserRole } from '../../../core/models/current-user';
+import { DashboardChurch } from '../../../core/models/dashboard-church';
+import { AuthService } from '../../../core/services/auth.service';
+import { CountryService } from '../../../core/services/country.service';
+import { DashboardChurchService } from '../../../core/services/dashboard-church.service';
+import { LanguageService } from '../../../core/services/language.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { DashboardChurchPage } from './dashboard-church-page';
+
+const MADRID: DashboardChurch = {
+  id: '1',
+  type: 'church',
+  slug: 'madrid',
+  countryCode: 'ES',
+  city: 'Madrid',
+  address: null,
+  latitude: null,
+  longitude: null,
+  translations: [
+    {
+      languageCode: 'en',
+      name: 'Church in Madrid',
+      city: null,
+      description: 'First paragraph.\n\nSecond one.',
+    },
+  ],
+  meetings: [],
+  contact: null,
+  cover: null,
+  gallery: [],
+  createdAt: '2026-12-20T10:00:00Z',
+  updatedAt: '2026-12-20T10:00:00Z',
+};
+
+/** Just the parts of httpResource the page reads. `undefined`: it has no value. */
+function resource<T>(initial: T | undefined, failure?: unknown) {
+  const value = signal(initial);
+  return {
+    hasValue: () => value() !== undefined,
+    value,
+    set: (next: T) => value.set(next),
+    isLoading: () => initial === undefined && !failure,
+    error: () => failure,
+    reload: vi.fn(),
+  };
+}
+
+describe('DashboardChurchPage', () => {
+  let fixture: ComponentFixture<DashboardChurchPage>;
+  let page: HTMLElement;
+  let countries: { reload: ReturnType<typeof vi.fn> };
+  let requestedId: () => string | undefined;
+  let service: Record<'create' | 'update' | 'moveToTrash', ReturnType<typeof vi.fn>>;
+  let success: ReturnType<typeof vi.fn>;
+  let navigate: ReturnType<typeof vi.spyOn>;
+
+  beforeAll(() => {
+    // jsdom has no showModal() or close(): just toggle the open attribute
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  });
+
+  async function setUp(
+    options: { id?: string; role?: UserRole; detail?: object } = {},
+  ): Promise<void> {
+    const { id, role = 'editor' } = options;
+    const detail = options.detail ?? resource(id ? MADRID : undefined);
+    countries = resource([{ code: 'ES', name: 'Spain', translations: [], churchCount: 1 }]);
+    service = { create: vi.fn(), update: vi.fn(), moveToTrash: vi.fn() };
+    success = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: new Map(id ? [['id', id]] : []) } },
+        },
+        {
+          provide: DashboardChurchService,
+          useValue: {
+            ...service,
+            detailResource: (chosen: () => string | undefined) => {
+              requestedId = chosen;
+              return detail;
+            },
+            slugSuggestionResource: () => resource(undefined),
+          },
+        },
+        { provide: CountryService, useValue: { countries } },
+        {
+          provide: LanguageService,
+          useValue: {
+            languages: resource([{ code: 'en', name: 'English', active: true, isDefault: true }]),
+          },
+        },
+        { provide: AuthService, useValue: { user: signal({ id: '9', role }) } },
+        { provide: NotificationService, useValue: { success } },
+      ],
+    });
+    navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture = TestBed.createComponent(DashboardChurchPage);
+    page = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+  }
+
+  function button(text: string): HTMLButtonElement | undefined {
+    return [...page.querySelectorAll('button')].find((b) => b.textContent!.trim() === text);
+  }
+
+  function dialog(): HTMLDialogElement {
+    return page.querySelector('app-confirm-dialog dialog')!;
+  }
+
+  async function submitForm(): Promise<void> {
+    page.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+  }
+
+  /** Presses "Move to trash" and then the confirmation's last button. */
+  async function moveToTrash(): Promise<void> {
+    button('Move to trash')!.click();
+    await fixture.whenStable();
+    [...dialog().querySelectorAll('button')].at(-1)!.click();
+    await fixture.whenStable();
+  }
+
+  it('opens an empty form for a new church, with no trash', async () => {
+    await setUp();
+    expect(requestedId()).toBeUndefined();
+    expect(page.querySelector('h1')!.textContent).toContain('New church');
+    expect(page.querySelector<HTMLInputElement>('#church-city')!.value).toBe('');
+    expect(button('Move to trash')).toBeUndefined();
+    expect(countries.reload).toHaveBeenCalled();
+  });
+
+  it('opens a church to edit it, and says when it is saved', async () => {
+    await setUp({ id: '1' });
+    expect(requestedId()).toBe('1');
+    expect(page.querySelector('h1')!.textContent).toContain('Church in Madrid');
+
+    const [english] = MADRID.translations;
+    service.update.mockReturnValue(
+      of({ ...MADRID, translations: [{ ...english, name: 'Madrid centre' }] }),
+    );
+    await submitForm();
+    expect(success).toHaveBeenCalledWith('Madrid centre was saved.');
+    expect(page.querySelector('h1')!.textContent).toContain('Madrid centre');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('opens the new church once it is added', async () => {
+    await setUp();
+    service.create.mockReturnValue(of(MADRID));
+    const values = {
+      country: 'ES',
+      city: 'Madrid',
+      'name-en': 'Church in Madrid',
+      slug: 'madrid',
+    };
+    for (const [id, value] of Object.entries(values)) {
+      const field = page.querySelector<HTMLInputElement>(`#church-${id}`)!;
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      field.dispatchEvent(new Event('change'));
+    }
+    await submitForm();
+    expect(success).toHaveBeenCalledWith('Church in Madrid was added.');
+    // replaceUrl: "back" goes to the list, not to an empty form
+    expect(navigate).toHaveBeenCalledWith(['/dashboard/churches', '1'], { replaceUrl: true });
+  });
+
+  it('moves the church to the trash after the confirmation, and goes to the list', async () => {
+    await setUp({ id: '1' });
+    service.moveToTrash.mockReturnValue(of(undefined));
+    button('Move to trash')!.click();
+    await fixture.whenStable();
+    expect(dialog().open).toBe(true);
+    expect(service.moveToTrash).not.toHaveBeenCalled();
+
+    await moveToTrash();
+    expect(service.moveToTrash).toHaveBeenCalledWith('1');
+    expect(success).toHaveBeenCalledWith('Church in Madrid was moved to the trash.');
+    expect(navigate).toHaveBeenCalledWith(['/dashboard/churches']);
+  });
+
+  it('explains in the confirmation why the church could not be moved', async () => {
+    await setUp({ id: '1' });
+    const failure = new AppError('Offline', 'NETWORK_ERROR');
+    service.moveToTrash.mockReturnValue(throwError(() => failure));
+    await moveToTrash();
+    expect(dialog().open).toBe(true);
+    expect(dialog().querySelector('[role=alert]')!.textContent).toContain("didn't work");
+    expect(failure.isHandled).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('lets contributors read the church, but not change it', async () => {
+    await setUp({ id: '1', role: 'contributor' });
+    expect(page.querySelector('form')).toBeNull();
+    expect(button('Move to trash')).toBeUndefined();
+    const text = page.textContent!;
+    expect(text).toContain('Spain');
+    expect(text).toContain('/churches/madrid');
+    expect(page.querySelectorAll('[data-description] p')).toHaveLength(2);
+  });
+
+  it('says so when the church is gone', async () => {
+    const failure = new AppError('Gone', 'RESOURCE_NOT_FOUND');
+    await setUp({ id: '1', detail: resource<unknown>(undefined, failure) });
+    expect(page.textContent).toContain("This church isn't here");
+    expect(button('Try again')).toBeUndefined();
+  });
+
+  it('offers to try again when it could not be loaded', async () => {
+    const detail = resource<unknown>(undefined, new AppError('Offline', 'NETWORK_ERROR'));
+    await setUp({ id: '1', detail });
+    button('Try again')!.click();
+    expect(detail.reload).toHaveBeenCalledOnce();
+  });
+});

@@ -1,0 +1,66 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="dash-page max-w-4xl">
+  <header class="flex flex-col items-start gap-2">
+    <a routerLink="/dashboard/churches" class="text-link inline-flex min-h-11 items-center gap-2">
+      <span appIcon="phosphorArrowLeftBold" [size]="16"></span>
+      All churches
+    </a>
+    <div class="dash-head w-full">
+      <h1 class="dash-title min-w-0 wrap-break-word">{{ heading() }}</h1>
+      @if (church() && canEdit()) {
+        <app-button [outline]="true" (clicked)="askToMove()">
+          <span appIcon="phosphorTrash" [size]="20"></span>
+          Move to trash
+        </app-button>
+      }
+    </div>
+  </header>
+
+  @if (isGone()) {
+    <app-empty-state
+      heading="This church isn't here"
+      text="Someone may have moved it to the trash, where an owner can restore it."
+      icon="phosphorChurch"
+    ></app-empty-state>
+  } @else if (isReady()) {
+    @if (canEdit()) {
+      <app-church-form
+        [church]="church()"
+        [languages]="languages.value()"
+        [countries]="countries.value()"
+        (saved)="onSaved($event)"
+      ></app-church-form>
+    } @else if (church(); as church) {
+      <app-church-details
+        [church]="church"
+        [languages]="languages.value()"
+        [countries]="countries.value()"
+      ></app-church-details>
+    }
+  } @else if (hasFailed()) {
+    <div
+      role="alert"
+      class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+    >
+      <p>The church couldn't be loaded. Check your connection and try again.</p>
+      <app-button (clicked)="retry()">Try again</app-button>
+    </div>
+  } @else {
+    <p role="status" class="dash-panel px-5 py-8 text-muted">Loading…</p>
+  }
+</div>
+
+@if (church() && canEdit()) {
+  <app-confirm-dialog
+    [heading]="'Move ' + heading() + ' to the trash?'"
+    confirmLabel="Move to trash"
+    busyLabel="Moving…"
+    [danger]="true"
+    [busy]="isMoving()"
+    [error]="moveError()"
+    (confirmed)="moveToTrash()"
+  >
+    It disappears from the website at once. An owner can restore it within 90 days; after that, it's
+    deleted for good.
+  </app-confirm-dialog>
+}

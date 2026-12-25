@@ -1,0 +1,226 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  OnInit,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import {
+  applyEach,
+  form,
+  FormField,
+  maxLength,
+  pattern,
+  required,
+  submit,
+  TreeValidationResult,
+  validate,
+} from '@angular/forms/signals';
+import { firstValueFrom } from 'rxjs';
+import { AppError } from '../../../core/errors/app-error';
+import { CountrySummary } from '../../../core/models/country';
+import { DashboardChurch, SlugSource } from '../../../core/models/dashboard-church';
+import { Language } from '../../../core/models/language';
+import { CountryService } from '../../../core/services/country.service';
+import { DashboardChurchService } from '../../../core/services/dashboard-church.service';
+import { Button } from '../../../shared/components/button/button';
+import { IconDirective } from '../../../shared/directives/icon.directive';
+import { parseCoordinates } from '../../../shared/utils/coordinates';
+import { notBlank } from '../../../shared/utils/form-validators';
+import { ChurchFormModel, toFormModel, toRequest } from './church-form-model';
+
+/**
+ * Adds a church or edits it, except for its meetings, contact and photos. It reads its inputs only
+ * when it is created, so a list that reloads meanwhile never erases what the person typed.
+ */
+@Component({
+  imports: [Button, FormField, IconDirective, NgTemplateOutlet],
+  selector: 'app-church-form',
+  templateUrl: './church-form.html',
+  host: { class: 'block' },
+})
+export class ChurchForm implements OnInit {
+  private readonly churchService = inject(DashboardChurchService);
+  private readonly countryService = inject(CountryService);
+
+  /** The church to edit; null to add one. */
+  public readonly church = input.required<DashboardChurch | null>();
+  public readonly languages = input.required<Language[]>();
+  public readonly countries = input.required<CountrySummary[]>();
+  /** The church as the API saved it. */
+  public readonly saved = output<DashboardChurch>();
+
+  /** A failure that belongs to no field (network, server error), shown above the button. */
+  protected readonly formError = signal<string | null>(null);
+  protected readonly defaultLanguage = computed(() => this.languages().find((l) => l.isDefault));
+
+  private readonly model = signal<ChurchFormModel>(toFormModel(null, []));
+
+  // TODO: i18n (messages). The limits are those in LFAE.Api's ChurchRequest
+  protected readonly churchForm = form(this.model, (path) => {
+    required(path.countryCode, { message: 'Choose a country.' });
+    required(path.city, { message: 'Enter the city.' });
+    notBlank(path.city, 'Enter the city.');
+    maxLength(path.city, 100, { message: 'Use 100 characters or fewer.' });
+    maxLength(path.address, 255, { message: 'Use 255 characters or fewer.' });
+    validate(path.coordinates, ({ value }) =>
+      value().trim() && !parseCoordinates(value())
+        ? {
+            kind: 'coordinates',
+            message: 'Enter two numbers with a comma between them, like 38.7223, -9.1393.',
+          }
+        : undefined,
+    );
+    applyEach(path.translations, (item) => {
+      maxLength(item.name, 150, { message: 'Use 150 characters or fewer.' });
+      maxLength(item.city, 100, { message: 'Use 100 characters or fewer.' });
+      maxLength(item.description, 4000, { message: 'Use 4,000 characters or fewer.' });
+      validate(item.name, ({ value, valueOf }) => {
+        const language = this.defaultLanguage();
+        const isDefault = valueOf(item.languageCode) === language?.code;
+        if (isDefault && !value().trim()) {
+          return { kind: 'required', message: `Enter the name in ${language?.name}.` };
+        }
+        return undefined;
+      });
+    });
+    required(path.slug, { message: 'Enter the web address.' });
+    maxLength(path.slug, 100, { message: 'Use 100 characters or fewer.' });
+    pattern(path.slug, /^[a-z0-9]+(-[a-z0-9]+)*$/, {
+      message: 'Use only lowercase letters without accents, numbers and hyphens between words.',
+    });
+  });
+
+  /** What to suggest a web address from; undefined until there is something typed. */
+  private readonly slugSource = signal<SlugSource | undefined>(undefined);
+  private readonly suggestion = this.churchService.slugSuggestionResource(this.slugSource);
+  /** True once the person writes the web address: a suggestion must not replace it. */
+  private isSlugTyped = false;
+
+  constructor() {
+    effect(() => {
+      const slug = this.suggestion.hasValue() ? this.suggestion.value()?.slug : null;
+      if (slug && !this.isSlugTyped) {
+        untracked(() => this.churchForm.slug().value.set(slug));
+      }
+    });
+  }
+
+  public ngOnInit(): void {
+    this.churchForm().reset(toFormModel(this.church(), this.languages()));
+  }
+
+  protected languageName(code: string): string {
+    return this.languages().find((language) => language.code === code)?.name ?? code;
+  }
+
+  /** Asks for a web address after leaving the city or the name. A saved church keeps its own. */
+  protected suggestSlug(): void {
+    if (this.church()) {
+      return;
+    }
+    const { city, translations } = this.model();
+    // The default language comes first
+    this.slugSource.set({ city: city.trim(), name: translations[0]?.name.trim() ?? '' });
+  }
+
+  /** Emptying the box asks for suggestions again. */
+  protected onSlugTyped(event: Event): void {
+    this.isSlugTyped = (event.target as HTMLInputElement).value !== '';
+  }
+
+  /** Sends the whole church; errors the API finds go next to their field or above the button. */
+  protected async save(event: Event): Promise<void> {
+    event.preventDefault();
+    this.formError.set(null);
+    await submit(this.churchForm, async () => {
+      try {
+        await this.send();
+        return undefined;
+      } catch (error) {
+        return this.saveError(error);
+      }
+    });
+    // The form is long: take the person to the first field to correct
+    this.churchForm().errorSummary()[0]?.fieldTree().focusBoundControl();
+  }
+
+  private async send(): Promise<void> {
+    const church = this.church();
+    const body = toRequest(this.model(), church);
+    const answer = await firstValueFrom(
+      church ? this.churchService.update(church.id, body) : this.churchService.create(body),
+    );
+    this.showSaved(answer);
+    this.saved.emit(answer);
+  }
+
+  /**
+   * Shows the texts as they were stored (trimmed). Each language keeps its item, copied with
+   * `...current`: Signal Forms recognises it, so its fields aren't drawn again and lose the focus.
+   */
+  private showSaved(church: DashboardChurch): void {
+    const saved = toFormModel(church, this.languages());
+    const translations = this.model().translations.map((current) => {
+      const { languageCode } = current;
+      const texts = saved.translations.find((item) => item.languageCode === languageCode);
+      return { ...current, ...(texts ?? { name: '', city: '', description: '' }) };
+    });
+    this.churchForm().reset({ ...saved, translations });
+  }
+
+  /** Puts a failed save next to the field it is about, otherwise above the button. */
+  private saveError(error: unknown): TreeValidationResult {
+    if (error instanceof AppError) {
+      // The form shows the error itself: the global handler must not notify again
+      error.markAsHandled();
+      // TODO: i18n
+      switch (error.code) {
+        case 'CHURCH_SLUG_TAKEN':
+          return {
+            fieldTree: this.churchForm.slug,
+            kind: 'server',
+            message: 'Another church already uses this address. Choose a different one.',
+          };
+        case 'CHURCH_SLUG_IN_TRASH':
+          return {
+            fieldTree: this.churchForm.slug,
+            kind: 'server',
+            message:
+              'A church in the trash uses this address. Choose a different one, or ask an owner to restore that church.',
+          };
+        case 'UNKNOWN_COUNTRY':
+          this.countryService.countries.reload();
+          return {
+            fieldTree: this.churchForm.countryCode,
+            kind: 'server',
+            message: 'This country is no longer in the list. Choose another one.',
+          };
+        case 'CHURCH_NAME_REQUIRED':
+          // The form already asks for that name, so the default language changed meanwhile
+          this.formError.set(
+            "The website's default language has changed. Reload the page and try again.",
+          );
+          return undefined;
+        case 'UNKNOWN_MEETING_TYPE':
+        case 'CONTACT_CONSENT_REQUIRED':
+          // Both come from what this form sends back untouched, so it is out of date
+          this.formError.set(
+            'Someone else has changed this church meanwhile. Reload the page and try again.',
+          );
+          return undefined;
+        case 'RESOURCE_NOT_FOUND':
+          this.formError.set('Someone has moved this church to the trash.');
+          return undefined;
+      }
+    }
+    // TODO: i18n
+    this.formError.set("The church couldn't be saved. Check your connection and try again.");
+    return undefined;
+  }
+}

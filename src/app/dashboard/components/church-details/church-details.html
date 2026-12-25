@@ -1,0 +1,62 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="flex flex-col gap-6">
+  <section aria-labelledby="church-place-title" class="dash-panel p-5 sm:p-8">
+    <h2 id="church-place-title" class="font-display text-2xl font-bold">Place</h2>
+    <dl class="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+      <div>
+        <dt class="text-muted">Type</dt>
+        <dd>{{ church().type === "mission_center" ? "Mission centre" : "Church" }}</dd>
+      </div>
+      <div>
+        <dt class="text-muted">Country</dt>
+        <dd>{{ countryName() }}</dd>
+      </div>
+      <div>
+        <dt class="text-muted">City</dt>
+        <dd>{{ church().city }}</dd>
+      </div>
+      <div>
+        <dt class="text-muted">Address</dt>
+        <dd>{{ church().address ?? "Not published" }}</dd>
+      </div>
+      <div>
+        <dt class="text-muted">Position on the map</dt>
+        <dd>{{ coordinates() ?? "None" }}</dd>
+      </div>
+      <div>
+        <dt class="text-muted">Web address</dt>
+        <dd class="wrap-break-word">/churches/{{ church().slug }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="church-texts-title" class="dash-panel p-5 sm:p-8">
+    <h2 id="church-texts-title" class="font-display text-2xl font-bold">Texts</h2>
+    <div class="dash-rows mt-2">
+      @for (item of texts(); track item.languageCode) {
+        <div class="flex flex-col gap-2 py-4 last:pb-0">
+          <h3 class="text-lg">{{ item.language }}</h3>
+          @if (item.name) {
+            <p [attr.lang]="item.languageCode">{{ item.name }}</p>
+          }
+          @if (item.city) {
+            <p class="text-muted">
+              City: <span [attr.lang]="item.languageCode">{{ item.city }}</span>
+            </p>
+          }
+          @if (item.paragraphs.length) {
+            <div
+              data-description
+              class="flex max-w-prose flex-col gap-3"
+              [attr.lang]="item.languageCode"
+            >
+              @for (paragraph of item.paragraphs; track $index) {
+                <p class="whitespace-pre-line">{{ paragraph }}</p>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</div>

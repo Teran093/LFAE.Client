@@ -1,0 +1,145 @@
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { AppError } from '../../../core/errors/app-error';
+import { DashboardChurch } from '../../../core/models/dashboard-church';
+import { AuthService } from '../../../core/services/auth.service';
+import { CountryService } from '../../../core/services/country.service';
+import { DashboardChurchService } from '../../../core/services/dashboard-church.service';
+import { LanguageService } from '../../../core/services/language.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { Button } from '../../../shared/components/button/button';
+import { EmptyState } from '../../../shared/components/empty-state/empty-state';
+import { IconDirective } from '../../../shared/directives/icon.directive';
+import { canEditChurches } from '../../../shared/utils/roles';
+import { ChurchDetails } from '../../components/church-details/church-details';
+import { ChurchForm } from '../../components/church-form/church-form';
+import { ConfirmDialog } from '../../components/confirm-dialog/confirm-dialog';
+
+/** One church: a form for owners and editors, only its details for contributors. */
+@Component({
+  imports: [
+    Button,
+    ChurchDetails,
+    ChurchForm,
+    ConfirmDialog,
+    EmptyState,
+    IconDirective,
+    RouterLink,
+  ],
+  selector: 'app-dashboard-church-page',
+  templateUrl: './dashboard-church-page.html',
+})
+export class DashboardChurchPage {
+  private readonly confirmDialog = viewChild(ConfirmDialog);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly churchService = inject(DashboardChurchService);
+  private readonly notifications = inject(NotificationService);
+  protected readonly languages = inject(LanguageService).languages;
+  protected readonly countries = inject(CountryService).countries;
+
+  /** Undefined on /churches/new. */
+  private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? undefined;
+  protected readonly isNew = this.id === undefined;
+  protected readonly detail = this.churchService.detailResource(() => this.id);
+  /** The church, or null for a new one, while loading and after an error. */
+  protected readonly church = computed(() =>
+    this.detail.hasValue() ? (this.detail.value() ?? null) : null,
+  );
+  protected readonly canEdit = computed(() => canEditChurches(this.auth.user()?.role));
+
+  protected readonly isGone = computed(() => {
+    const error = this.detail.error();
+    return error instanceof AppError && error.code === 'RESOURCE_NOT_FOUND';
+  });
+
+  /** The form needs all three before it opens: it reads them only once. */
+  protected readonly isReady = computed(
+    () =>
+      this.languages.hasValue() &&
+      this.languages.value().length > 0 &&
+      this.countries.hasValue() &&
+      (this.isNew || this.church() !== null),
+  );
+  protected readonly hasFailed = computed(() =>
+    [this.languages, this.countries, this.detail].some((resource) => resource.error()),
+  );
+
+  protected readonly heading = computed(() => {
+    const church = this.church();
+    if (church) {
+      return this.nameOf(church);
+    }
+    return this.isNew ? 'New church' : 'Church'; // TODO: i18n
+  });
+
+  /** The move to the trash: its progress and its error. */
+  protected readonly isMoving = signal(false);
+  protected readonly moveError = signal<string | null>(null);
+
+  constructor() {
+    // Another page or person may have changed them. It does nothing while they are still loading
+    this.countries.reload();
+  }
+
+  /** Loads again only what failed. */
+  protected retry(): void {
+    for (const resource of [this.languages, this.countries, this.detail]) {
+      if (resource.error()) {
+        resource.reload();
+      }
+    }
+  }
+
+  protected onSaved(church: DashboardChurch): void {
+    if (this.isNew) {
+      this.notifications.success(`${this.nameOf(church)} was added.`); // TODO: i18n
+      // replaceUrl: "back" goes to the list, not to an empty form
+      void this.router.navigate(['/dashboard/churches', church.id], { replaceUrl: true });
+      return;
+    }
+    this.detail.set(church);
+    this.notifications.success(`${this.nameOf(church)} was saved.`); // TODO: i18n
+  }
+
+  protected askToMove(): void {
+    this.moveError.set(null);
+    this.confirmDialog()?.open();
+  }
+
+  /** On failure the confirmation stays open with the reason. */
+  protected async moveToTrash(): Promise<void> {
+    const church = this.church();
+    if (!church) {
+      return;
+    }
+    this.isMoving.set(true);
+    this.moveError.set(null);
+    try {
+      await firstValueFrom(this.churchService.moveToTrash(church.id), { defaultValue: undefined });
+      this.confirmDialog()?.close();
+      this.notifications.success(`${this.nameOf(church)} was moved to the trash.`); // TODO: i18n
+      void this.router.navigate(['/dashboard/churches']);
+    } catch (error) {
+      if (error instanceof AppError) {
+        // The confirmation shows the error itself: the global handler must not notify again
+        error.markAsHandled();
+      }
+      // TODO: i18n
+      const isGone = error instanceof AppError && error.code === 'RESOURCE_NOT_FOUND';
+      this.moveError.set(
+        isGone
+          ? 'Someone has already moved this church to the trash.'
+          : "That didn't work. Check your connection and try again.",
+      );
+    } finally {
+      this.isMoving.set(false);
+    }
+  }
+
+  /** Its name in the default language, which comes first and is required. */
+  private nameOf(church: DashboardChurch): string {
+    return church.translations[0]?.name ?? church.city;
+  }
+}

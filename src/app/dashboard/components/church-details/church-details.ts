@@ -1,0 +1,41 @@
+import { Component, computed, input } from '@angular/core';
+import { CountrySummary } from '../../../core/models/country';
+import { DashboardChurch } from '../../../core/models/dashboard-church';
+import { Language } from '../../../core/models/language';
+import { formatCoordinates } from '../../../shared/utils/coordinates';
+
+/** A church to read, for the people who can't edit it. */
+@Component({
+  selector: 'app-church-details',
+  templateUrl: './church-details.html',
+  host: { class: 'block' },
+})
+export class ChurchDetails {
+  public readonly church = input.required<DashboardChurch>();
+  public readonly languages = input.required<Language[]>();
+  public readonly countries = input.required<CountrySummary[]>();
+
+  protected readonly countryName = computed(() => {
+    const code = this.church().countryCode;
+    return this.countries().find((country) => country.code === code)?.name ?? code;
+  });
+
+  protected readonly coordinates = computed(() => {
+    const { latitude, longitude } = this.church();
+    if (latitude === null || longitude === null) {
+      return null;
+    }
+    return formatCoordinates(latitude, longitude);
+  });
+
+  /** The texts with their language's name, the descriptions split into paragraphs. */
+  protected readonly texts = computed(() =>
+    this.church().translations.map((texts) => ({
+      ...texts,
+      language:
+        this.languages().find((language) => language.code === texts.languageCode)?.name ??
+        texts.languageCode,
+      paragraphs: texts.description?.split(/\n\s*\n/) ?? [],
+    })),
+  );
+}

@@ -62,10 +62,26 @@ export const DASHBOARD_ROUTES: Routes = [
           ),
         title: 'Churches • Dashboard | LFAE',
       },
-      comingSoon('churches/new', 'New church', ['owner', 'editor']),
+      {
+        path: 'churches/new',
+        loadComponent: () =>
+          import('./pages/dashboard-church-page/dashboard-church-page').then(
+            (m) => m.DashboardChurchPage,
+          ),
+        title: 'New church • Dashboard | LFAE',
+        data: { roles: ['owner', 'editor'] },
+        canActivate: [roleGuard],
+      },
       comingSoon('churches/trash', 'Trash', ['owner']),
       // After the two above, or it would take "new" and "trash" for ids
-      comingSoon('churches/:id', 'Church'),
+      {
+        path: 'churches/:id',
+        loadComponent: () =>
+          import('./pages/dashboard-church-page/dashboard-church-page').then(
+            (m) => m.DashboardChurchPage,
+          ),
+        title: 'Church • Dashboard | LFAE',
+      },
       comingSoon('invitation-letters', 'Invitation letters'),
       {
         path: 'users',

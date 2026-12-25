@@ -8,6 +8,7 @@ import { ButtonLink } from '../../../shared/components/button-link/button-link';
 import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { canEditChurches } from '../../../shared/utils/roles';
 import { searchText } from '../../../shared/utils/search-text';
 
 const ALL_COUNTRIES = 'all';
@@ -27,9 +28,7 @@ export class DashboardChurchesPage {
 
   /** These only decide what to show: the API checks the role on every request. */
   protected readonly isOwner = computed(() => this.auth.user()?.role === 'owner');
-  protected readonly canEdit = computed(
-    () => this.isOwner() || this.auth.user()?.role === 'editor',
-  );
+  protected readonly canEdit = computed(() => canEditChurches(this.auth.user()?.role));
 
   /** The churches, or none while loading or after an error (value() throws in that state). */
   protected readonly list = computed(() => (this.churches.hasValue() ? this.churches.value() : []));

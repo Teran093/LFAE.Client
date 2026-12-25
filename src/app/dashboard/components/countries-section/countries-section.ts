@@ -61,6 +61,11 @@ export class CountriesSection {
   protected readonly isDeleting = signal(false);
   protected readonly deleteError = signal<string | null>(null);
 
+  constructor() {
+    // Churches added or moved elsewhere change the counts. It does nothing while still loading
+    this.countries.reload();
+  }
+
   /** The names in the other languages, e.g. "Bélgica (Spanish), Belgien (German)". */
   protected otherNames(country: CountrySummary): string {
     const names: string[] = [];

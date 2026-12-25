@@ -136,6 +136,11 @@ describe('CountriesSection', () => {
     expect(rows()[1]).toContain('1 church');
   });
 
+  it('refreshes the list when it opens, as churches may have come or gone', async () => {
+    await setUp('contributor');
+    expect(countries.reload).toHaveBeenCalledOnce();
+  });
+
   it('shows which churches a country has', async () => {
     await setUp('contributor');
     await click(button('1 church')!);
@@ -200,6 +205,7 @@ describe('CountriesSection', () => {
     const error = new AppError('In use', 'COUNTRY_IN_USE');
     deleteCountry.mockReturnValue(throwError(() => error));
 
+    countries.reload.mockClear();
     await confirmDelete();
 
     expect(confirmDialog().open).toBe(true);
