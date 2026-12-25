@@ -45,8 +45,16 @@
     </button>
   </header>
 
-  <!-- The only scrolling element: the window never scrolls (see CLAUDE.md) -->
-  <main #main id="dashboard-main" tabindex="-1" class="min-h-0 grow overflow-y-auto outline-none">
+  <!--
+    The only scrolling element: the window never scrolls (see CLAUDE.md). `relative` keeps absolute
+    elements (e.g. sr-only text) inside it: otherwise they make the whole window taller
+  -->
+  <main
+    #main
+    id="dashboard-main"
+    tabindex="-1"
+    class="relative min-h-0 grow overflow-y-auto outline-none"
+  >
     <router-outlet (activate)="scrollToTop()"></router-outlet>
   </main>
 </div>
