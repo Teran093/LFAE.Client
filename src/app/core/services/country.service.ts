@@ -41,11 +41,20 @@ export class CountryService {
     });
   }
 
-  /** The ISO codes not added yet, for the "Add country" select. Call it like `detailResource`. */
-  public availableCodesResource(): HttpResourceRef<string[]> {
-    return httpResource<string[]>(() => (this.url === null ? undefined : `${this.url}/available`), {
-      defaultValue: [],
-    });
+  /**
+   * The ISO codes not added yet, for the "Add country" select; no request until `needed` returns
+   * true. Call it like `detailResource`.
+   */
+  public availableCodesResource(needed: () => boolean): HttpResourceRef<string[]> {
+    return httpResource<string[]>(
+      () => {
+        if (this.url === null || !needed()) {
+          return undefined;
+        }
+        return `${this.url}/available`;
+      },
+      { defaultValue: [] },
+    );
   }
 
   /** Adds a country; churches can use it from then on. */

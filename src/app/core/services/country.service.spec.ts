@@ -131,10 +131,15 @@ describe('CountryService', () => {
     expect(detail.value()).toEqual(BELGIUM_DETAIL);
   });
 
-  it('loads the codes that can still be added', async () => {
+  it('loads the codes that can still be added, once they are needed', async () => {
     const { service, backend } = await setUpLoaded([]);
-    const codes = TestBed.runInInjectionContext(() => service.availableCodesResource());
+    const needed = signal(false);
+    const codes = TestBed.runInInjectionContext(() => service.availableCodesResource(needed));
 
+    TestBed.tick();
+    backend.expectNone(`${URL}/available`);
+
+    needed.set(true);
     TestBed.tick();
     backend.expectOne(`${URL}/available`).flush(['AD', 'BE']);
     await settle();
@@ -145,7 +150,7 @@ describe('CountryService', () => {
     const { service } = setUp(null);
     TestBed.runInInjectionContext(() => {
       service.detailResource(() => 'BE');
-      service.availableCodesResource();
+      service.availableCodesResource(() => true);
     });
     TestBed.tick();
     expect(service.countries.value()).toEqual([]);

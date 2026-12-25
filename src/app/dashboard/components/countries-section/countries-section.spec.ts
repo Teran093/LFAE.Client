@@ -59,18 +59,23 @@ describe('CountriesSection', () => {
     };
   });
 
-  async function setUp(role: UserRole, list = [BELGIUM, SPAIN]): Promise<void> {
+  async function setUp(
+    role: UserRole,
+    list = [BELGIUM, SPAIN],
+    languages = LANGUAGES,
+  ): Promise<void> {
     countries = loaded(list);
     deleteCountry = vi.fn();
     success = vi.fn();
     const detailResource = () => loaded({ code: 'ES', translations: [], usedBy: [] });
+    const availableCodesResource = () => loaded(['AT']);
     TestBed.configureTestingModule({
       providers: [
         {
           provide: CountryService,
-          useValue: { countries, detailResource, delete: deleteCountry },
+          useValue: { countries, detailResource, availableCodesResource, delete: deleteCountry },
         },
-        { provide: LanguageService, useValue: { languages: loaded(LANGUAGES) } },
+        { provide: LanguageService, useValue: { languages: loaded(languages) } },
         { provide: AuthService, useValue: { user: signal({ id: '1', role }) } },
         { provide: NotificationService, useValue: { success } },
       ],
@@ -93,8 +98,17 @@ describe('CountriesSection', () => {
     );
   }
 
+  /** The one in the title row: the closed form has an "Add country" button too. */
+  function addButton(): HTMLButtonElement | null {
+    return host.querySelector<HTMLButtonElement>('.dash-head button');
+  }
+
   function confirmDialog(): HTMLDialogElement {
     return host.querySelector('app-confirm-dialog dialog')!;
+  }
+
+  function formDialog(): HTMLDialogElement {
+    return host.querySelector('app-country-form-dialog dialog')!;
   }
 
   function churchesDialog(): HTMLDialogElement {
@@ -129,13 +143,34 @@ describe('CountriesSection', () => {
   });
 
   it.each<UserRole>(['editor', 'contributor'])(
-    'lets the role %s read, but not delete',
+    'lets the role %s read, but not change anything',
     async (role) => {
       await setUp(role);
       expect(rows()).toHaveLength(2);
       expect(button('Delete Belgium')).toBeUndefined();
+      expect(button('Edit Belgium')).toBeUndefined();
+      expect(addButton()).toBeNull();
     },
   );
+
+  it('opens the form empty to add, and with the names to edit', async () => {
+    await setUp('owner');
+    await click(addButton()!);
+    expect(formDialog().open).toBe(true);
+    expect(formDialog().querySelector('h2')!.textContent).toContain('Add a country');
+
+    formDialog().close();
+    await click(button('Edit Belgium')!);
+    expect(formDialog().open).toBe(true);
+    expect(formDialog().querySelector('h2')!.textContent).toContain('Edit Belgium');
+  });
+
+  it("offers no form without the languages, as it couldn't ask for any name", async () => {
+    await setUp('owner', [BELGIUM], []);
+    expect(addButton()).toBeNull();
+    expect(button('Edit Belgium')).toBeUndefined();
+    expect(button('Delete Belgium')).toBeDefined();
+  });
 
   it('deletes after the confirmation, says so and keeps the focus in the section', async () => {
     await setUp('owner');

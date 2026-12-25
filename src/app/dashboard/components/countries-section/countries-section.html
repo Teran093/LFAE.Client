@@ -1,16 +1,24 @@
 <!-- TODO: i18n (all strings in this file) -->
 <section aria-labelledby="countries-title" class="flex flex-col gap-4">
-  <div>
-    <!-- tabindex: takes the focus after a delete, when the pressed button is gone -->
-    <h2
-      #title
-      id="countries-title"
-      tabindex="-1"
-      class="font-display text-2xl font-bold outline-none"
-    >
-      Countries
-    </h2>
-    <p class="mt-1 text-muted">The countries a church can be in.</p>
+  <div class="dash-head">
+    <div>
+      <!-- tabindex: takes the focus after a delete, when the pressed button is gone -->
+      <h2
+        #title
+        id="countries-title"
+        tabindex="-1"
+        class="font-display text-2xl font-bold outline-none"
+      >
+        Countries
+      </h2>
+      <p class="mt-1 text-muted">The countries a church can be in.</p>
+    </div>
+    @if (canOpenForm()) {
+      <app-button (clicked)="formDialog.open()">
+        <span appIcon="phosphorPlus" [size]="20"></span>
+        Add country
+      </app-button>
+    }
   </div>
 
   @if (countries.error()) {
@@ -60,14 +68,18 @@
           </div>
 
           @if (isOwner()) {
-            <button
-              type="button"
-              class="dash-icon-button col-start-3 row-start-1 sm:col-start-4"
-              (click)="askToDelete(country)"
-            >
-              <span appIcon="phosphorTrash" [size]="20"></span>
-              <span class="sr-only">Delete {{ country.name }}</span>
-            </button>
+            <div class="col-start-3 row-start-1 flex sm:col-start-4">
+              @if (canOpenForm()) {
+                <button type="button" class="dash-icon-button" (click)="formDialog.open(country)">
+                  <span appIcon="tablerPencil" [size]="20"></span>
+                  <span class="sr-only">Edit {{ country.name }}</span>
+                </button>
+              }
+              <button type="button" class="dash-icon-button" (click)="askToDelete(country)">
+                <span appIcon="phosphorTrash" [size]="20"></span>
+                <span class="sr-only">Delete {{ country.name }}</span>
+              </button>
+            </div>
           }
         </li>
       }
@@ -81,6 +93,7 @@
   }
 </section>
 
+<app-country-form-dialog #formDialog></app-country-form-dialog>
 <app-country-churches-dialog></app-country-churches-dialog>
 
 <app-confirm-dialog

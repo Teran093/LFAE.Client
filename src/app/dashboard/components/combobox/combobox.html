@@ -1,0 +1,83 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="relative">
+  <!-- The focus never leaves this box: aria-activedescendant tells screen readers which option is active -->
+  <input
+    #input
+    cdkOverlayOrigin
+    #origin="cdkOverlayOrigin"
+    type="text"
+    role="combobox"
+    autocomplete="off"
+    aria-autocomplete="list"
+    class="dash-input pr-11"
+    [id]="inputId()"
+    [placeholder]="placeholder()"
+    [value]="text()"
+    [attr.aria-expanded]="showsList()"
+    [attr.aria-controls]="showsList() ? inputId() + '-list' : null"
+    [attr.aria-activedescendant]="showsList() ? optionId(activeIndex()) : null"
+    [attr.aria-invalid]="touched() && invalid()"
+    [attr.aria-describedby]="describedBy()"
+    (input)="onInput($event)"
+    (keydown)="onKeydown($event)"
+    (click)="open()"
+    (blur)="onBlur()"
+  />
+  <span
+    appIcon="phosphorCaretDown"
+    [size]="18"
+    class="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-muted"
+  ></span>
+</div>
+
+<!-- "inline" puts the panel next to the text box, so it stays inside the <dialog> around it.
+     disableClose: Esc is handled in onKeydown -->
+<ng-template
+  cdkConnectedOverlay
+  cdkConnectedOverlayUsePopover="inline"
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="isOpen()"
+  [cdkConnectedOverlayMatchWidth]="true"
+  [cdkConnectedOverlayOffsetY]="4"
+  [cdkConnectedOverlayDisableClose]="true"
+>
+  <!-- mousedown cancelled: a press on the panel must not take the focus and close it before the click -->
+  <div
+    class="w-full rounded-lg border border-muted bg-panel text-ink shadow-lg"
+    (mousedown)="$event.preventDefault()"
+  >
+    @if (showsList()) {
+      <ul
+        #list
+        role="listbox"
+        aria-label="Options"
+        class="max-h-60 overflow-y-auto p-1"
+        [id]="inputId() + '-list'"
+      >
+        @for (option of results(); track option.value; let i = $index) {
+          <!-- The keyboard chooses from the text box (onKeydown), so the option needs no key handler -->
+          <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+          <li
+            role="option"
+            class="flex min-h-11 cursor-pointer items-center rounded-md px-3 hover:bg-select aria-selected:bg-select aria-selected:font-semibold"
+            [id]="optionId(i)"
+            [attr.aria-selected]="i === activeIndex()"
+            (click)="choose(option)"
+          >
+            {{ option.label }}
+          </li>
+        }
+      </ul>
+    } @else {
+      <!-- Hidden from screen readers: the status below says it -->
+      <p aria-hidden="true" class="px-4 py-3 text-muted">No results. Try another spelling.</p>
+    }
+  </div>
+</ng-template>
+
+<!-- Always in the page, so screen readers announce the message when it appears -->
+<div role="status" class="sr-only">
+  @if (isOpen() && !showsList()) {
+    No results. Try another spelling.
+  }
+</div>

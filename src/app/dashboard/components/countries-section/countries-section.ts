@@ -11,10 +11,18 @@ import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 import { CountryChurchesDialog } from '../country-churches-dialog/country-churches-dialog';
+import { CountryFormDialog } from '../country-form-dialog/country-form-dialog';
 
-/** The countries churches can be in. Everyone reads them; only owners can delete one. */
+/** The countries churches can be in. Everyone reads them; only owners change them. */
 @Component({
-  imports: [Button, ConfirmDialog, CountryChurchesDialog, EmptyState, IconDirective],
+  imports: [
+    Button,
+    ConfirmDialog,
+    CountryChurchesDialog,
+    CountryFormDialog,
+    EmptyState,
+    IconDirective,
+  ],
   selector: 'app-countries-section',
   templateUrl: './countries-section.html',
   host: { class: 'block' },
@@ -42,6 +50,11 @@ export class CountriesSection {
     const languages = this.languages.hasValue() ? this.languages.value() : [];
     return new Map(languages.map((language) => [language.code, language]));
   });
+
+  /** The form asks for a name per language, so it needs the languages (and the default) loaded. */
+  protected readonly canOpenForm = computed(
+    () => this.isOwner() && [...this.languagesByCode().values()].some((l) => l.isDefault),
+  );
 
   /** The country waiting for confirmation, the delete's progress and its error. */
   protected readonly countryToDelete = signal<CountrySummary | null>(null);
