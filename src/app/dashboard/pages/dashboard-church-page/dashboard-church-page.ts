@@ -9,6 +9,7 @@ import { DashboardChurchService } from '../../../core/services/dashboard-church.
 import { LanguageService } from '../../../core/services/language.service';
 import { MeetingTypeService } from '../../../core/services/meeting-type.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { UnsavedChangesService } from '../../../core/services/unsaved-changes.service';
 import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
@@ -34,6 +35,7 @@ import { ConfirmDialog } from '../../components/confirm-dialog/confirm-dialog';
 })
 export class DashboardChurchPage {
   private readonly confirmDialog = viewChild(ConfirmDialog);
+  private readonly form = viewChild(ChurchForm);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly churchService = inject(DashboardChurchService);
@@ -80,11 +82,18 @@ export class DashboardChurchPage {
     return this.isNew ? 'New church' : 'Church'; // TODO: i18n
   });
 
+  /** Saved or in the trash: there is nothing left to lose. */
+  private isFinished = false;
+
   /** The move to the trash: its progress and its error. */
   protected readonly isMoving = signal(false);
   protected readonly moveError = signal<string | null>(null);
 
   constructor() {
+    // canEdit: once the session ends the form is gone, and nothing can be saved
+    inject(UnsavedChangesService).watch(
+      () => !this.isFinished && this.canEdit() && (this.form()?.hasChanges() ?? false),
+    );
     // Another page or person may have changed them. It does nothing while they are still loading
     this.countryList.reload();
     this.meetingTypeList.reload();
@@ -100,6 +109,7 @@ export class DashboardChurchPage {
   }
 
   protected onSaved(church: DashboardChurch): void {
+    this.isFinished = true;
     // TODO: i18n
     this.notifications.success(`${this.nameOf(church)} was ${this.isNew ? 'added' : 'saved'}.`);
     // replaceUrl: the browser's "back" doesn't return to a form that is already finished
@@ -121,6 +131,7 @@ export class DashboardChurchPage {
     this.moveError.set(null);
     try {
       await firstValueFrom(this.churchService.moveToTrash(church.id), { defaultValue: undefined });
+      this.isFinished = true;
       this.confirmDialog()?.close();
       this.notifications.success(`${this.nameOf(church)} was moved to the trash.`); // TODO: i18n
       void this.router.navigate(['/dashboard/churches']);

@@ -95,6 +95,7 @@ src/
 - Feature areas expose a `*_ROUTES` const (`PUBLIC_ROUTES`, `DASHBOARD_ROUTES`) with a layout component and lazily loaded child pages (`loadComponent`). Every route sets a `title` (`"<Page> | Life For All Europe"`, or `"<Page> • Dashboard | LFAE"`).
 - **When you add a route, also add it to [app.routes.server.ts](src/app/app.routes.server.ts)**: `Prerender` for static pages, `Server` for pages whose content comes from the API, `Client` for the dashboard and auth-only pages.
 - Each area ends its children with its own `'**'` 404 route (`NotFoundPage` in public, `DashboardNotFoundPage` in dashboard), so a 404 keeps that area's layout. Keep `'dashboard'` before `''` in [app.routes.ts](src/app/app.routes.ts).
+- **Dashboard pages with a form** warn before losing what was typed: add `canDeactivate: [unsavedChangesGuard]` to the route and call `UnsavedChangesService.watch(() => hasChanges)` in the page's constructor. It covers links, "back", signing out and closing the tab. It must return `false` once saved, before navigating. `DashboardChurchPage` is the reference.
 - `/dashboard/demo` is a dev-only playground for shared components, reachable only from the dashboard. It is not part of the product.
 - `/dashboard/login` sits outside `DashboardLayout`; every other dashboard route is under the layout, which has `authGuard`. New dashboard pages go in the layout's `children`.
 

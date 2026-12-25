@@ -85,6 +85,8 @@ export class ChurchForm implements OnInit {
   });
 
   private readonly model = signal<ChurchFormModel>(toFormModel(null, []));
+  /** The fields as they were at the start, as text, to know whether something is different. */
+  private startedWith = '';
 
   // TODO: i18n (messages). The limits are those in LFAE.Api's ChurchRequest
   protected readonly churchForm = form(this.model, (path) => {
@@ -156,6 +158,12 @@ export class ChurchForm implements OnInit {
 
   public ngOnInit(): void {
     this.churchForm().reset(toFormModel(this.church(), this.languages()));
+    this.startedWith = JSON.stringify(this.model());
+  }
+
+  /** Whether something is different from the start. Undoing a change by hand counts as no change. */
+  public hasChanges(): boolean {
+    return JSON.stringify(this.model()) !== this.startedWith;
   }
 
   protected languageName(code: string): string {

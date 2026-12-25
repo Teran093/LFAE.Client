@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { DashboardLayout } from './layout/dashboard-layout/dashboard-layout';
 import { authGuard } from '../core/guards/auth.guard';
 import { roleGuard } from '../core/guards/role.guard';
+import { unsavedChangesGuard } from '../core/guards/unsaved-changes.guard';
 import { UserRole } from '../core/models/current-user';
 
 /**
@@ -71,6 +72,7 @@ export const DASHBOARD_ROUTES: Routes = [
         title: 'New church • Dashboard | LFAE',
         data: { roles: ['owner', 'editor'] },
         canActivate: [roleGuard],
+        canDeactivate: [unsavedChangesGuard],
       },
       comingSoon('churches/trash', 'Trash', ['owner']),
       // After the two above, or it would take "new" and "trash" for ids
@@ -81,6 +83,7 @@ export const DASHBOARD_ROUTES: Routes = [
             (m) => m.DashboardChurchPage,
           ),
         title: 'Church • Dashboard | LFAE',
+        canDeactivate: [unsavedChangesGuard],
       },
       comingSoon('invitation-letters', 'Invitation letters'),
       {

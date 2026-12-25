@@ -2,6 +2,7 @@ import { Component, ElementRef, viewChild } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { UnsavedChangesDialog } from '../../components/unsaved-changes-dialog/unsaved-changes-dialog';
 import { DashboardSidebar } from '../dashboard-sidebar/dashboard-sidebar';
 import { DashboardDrawer } from '../dashboard-drawer/dashboard-drawer';
 import { Toaster } from '../../../shared/components/toaster/toaster';
@@ -16,6 +17,7 @@ import { Toaster } from '../../../shared/components/toaster/toaster';
     DashboardSidebar,
     DashboardDrawer,
     Toaster,
+    UnsavedChangesDialog,
   ],
   selector: 'app-dashboard-layout',
   templateUrl: './dashboard-layout.html',

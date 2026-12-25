@@ -18,6 +18,7 @@ let nextId = 0;
 export class ConfirmDialog {
   public readonly heading = input.required<string>();
   public readonly confirmLabel = input.required<string>();
+  public readonly cancelLabel = input('Cancel'); // TODO: i18n
   /** What the confirm button says while the action runs ("Deactivating…"). */
   public readonly busyLabel = input('Working…');
   /** Red confirm button, for actions that take access away. */
@@ -29,6 +30,9 @@ export class ConfirmDialog {
 
   /** The person confirmed; the parent runs the action and then calls close(). */
   public readonly confirmed = output<void>();
+
+  /** The dialog closed, whatever the reason: Cancel, Esc or close(). */
+  public readonly closed = output<void>();
 
   protected readonly id = `confirm-${nextId++}`;
 

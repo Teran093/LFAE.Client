@@ -6,6 +6,7 @@
   [attr.aria-labelledby]="id + '-title'"
   [attr.aria-describedby]="id + '-text'"
   (cancel)="onCancel($event)"
+  (close)="closed.emit()"
 >
   <div class="flex flex-col gap-4 p-6 sm:p-8">
     <h2 [id]="id + '-title'" class="font-display text-2xl font-bold">{{ heading() }}</h2>
@@ -20,7 +21,7 @@
 
     <!-- Not [disabled] while busy: a disabled button drops the focus out of the dialog -->
     <div class="flex flex-wrap justify-end gap-3" [attr.aria-busy]="busy()">
-      <app-button [outline]="true" (clicked)="busy() || close()">Cancel</app-button>
+      <app-button [outline]="true" (clicked)="busy() || close()">{{ cancelLabel() }}</app-button>
       @if (danger()) {
         <button type="button" class="dash-button-danger" (click)="busy() || confirmed.emit()">
           {{ busy() ? busyLabel() : confirmLabel() }}

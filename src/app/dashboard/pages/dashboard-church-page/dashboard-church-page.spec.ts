@@ -11,6 +11,7 @@ import { DashboardChurchService } from '../../../core/services/dashboard-church.
 import { LanguageService } from '../../../core/services/language.service';
 import { MeetingTypeService } from '../../../core/services/meeting-type.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { UnsavedChangesService } from '../../../core/services/unsaved-changes.service';
 import { DashboardChurchPage } from './dashboard-church-page';
 
 const MADRID: DashboardChurch = {
@@ -64,6 +65,7 @@ describe('DashboardChurchPage', () => {
   let page: HTMLElement;
   let countries: ReturnType<typeof resource<object[]>>;
   let meetingTypes: ReturnType<typeof resource<object[]>>;
+  let hasChanges: () => boolean;
   let requestedId: () => string | undefined;
   let service: Record<'create' | 'update' | 'moveToTrash', ReturnType<typeof vi.fn>>;
   let success: ReturnType<typeof vi.fn>;
@@ -118,6 +120,10 @@ describe('DashboardChurchPage', () => {
         },
         { provide: AuthService, useValue: { user: signal({ id: '9', role }) } },
         { provide: NotificationService, useValue: { success } },
+        {
+          provide: UnsavedChangesService,
+          useValue: { watch: (check: () => boolean) => (hasChanges = check) },
+        },
       ],
     });
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
@@ -189,6 +195,58 @@ describe('DashboardChurchPage', () => {
     await submitForm();
     expect(success).toHaveBeenCalledWith('Church in Madrid was added.');
     expect(navigate).toHaveBeenCalledWith(['/dashboard/churches'], { replaceUrl: true });
+  });
+
+  async function typeCity(city: string): Promise<void> {
+    const field = page.querySelector<HTMLInputElement>('#church-city')!;
+    field.value = city;
+    field.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
+  it('has unsaved changes only while something is different', async () => {
+    await setUp({ id: '1' });
+    expect(hasChanges()).toBe(false);
+    await typeCity('Madrid norte');
+    expect(hasChanges()).toBe(true);
+    await typeCity('Madrid');
+    expect(hasChanges()).toBe(false);
+  });
+
+  it('counts an added meeting as a change', async () => {
+    await setUp({ id: '1' });
+    button('Add a meeting')!.click();
+    await fixture.whenStable();
+    expect(hasChanges()).toBe(true);
+  });
+
+  it('has nothing to lose once it is saved, or in the trash', async () => {
+    await setUp({ id: '1' });
+    await typeCity('Madrid norte');
+    service.update.mockReturnValue(of(MADRID));
+    // Checked at the moment of leaving, when the guard asks
+    const seen: boolean[] = [];
+    navigate.mockImplementation(async () => {
+      seen.push(hasChanges());
+      return true;
+    });
+    await submitForm();
+    expect(seen).toEqual([false]);
+
+    TestBed.resetTestingModule();
+    await setUp({ id: '1' });
+    await typeCity('Madrid norte');
+    service.moveToTrash.mockReturnValue(of(undefined));
+    await moveToTrash();
+    expect(hasChanges()).toBe(false);
+  });
+
+  it('still has them when saving fails', async () => {
+    await setUp({ id: '1' });
+    await typeCity('Madrid norte');
+    service.update.mockReturnValue(throwError(() => new AppError('Offline', 'NETWORK_ERROR')));
+    await submitForm();
+    expect(hasChanges()).toBe(true);
   });
 
   it('moves the church to the trash after the confirmation, and goes to the list', async () => {
