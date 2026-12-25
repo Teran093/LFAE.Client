@@ -31,3 +31,11 @@ export function formatDateRange(start: string, end?: string): string {
   }
   return DATE_FORMAT.formatRange(startDate, new Date(end));
 }
+
+/**
+ * Today's date as YYYY-MM-DD in the ministry's time zone, so the server and the browser agree on
+ * what is past. ISO dates compare correctly as plain strings.
+ */
+export function todayIso(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+}

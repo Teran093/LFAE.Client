@@ -46,6 +46,32 @@
     }
   </section>
 
+  <section aria-labelledby="church-contact-title" class="dash-panel p-5 sm:p-8">
+    <h2 id="church-contact-title" class="font-display text-2xl font-bold">Contact</h2>
+    @if (church().contact; as contact) {
+      <dl class="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+        <div>
+          <dt class="text-muted">Name</dt>
+          <dd class="wrap-break-word">{{ contact.name }}</dd>
+        </div>
+        <div>
+          <dt class="text-muted">Email</dt>
+          <dd class="wrap-break-word">{{ contact.email ?? "None" }}</dd>
+        </div>
+        <div>
+          <dt class="text-muted">Phone</dt>
+          <dd>{{ contact.phone ?? "None" }}</dd>
+        </div>
+        <div>
+          <dt class="text-muted">Consent</dt>
+          <dd>Agreed on {{ agreedOn() }}</dd>
+        </div>
+      </dl>
+    } @else {
+      <p class="mt-2 text-muted">No contact yet.</p>
+    }
+  </section>
+
   <section aria-labelledby="church-texts-title" class="dash-panel p-5 sm:p-8">
     <h2 id="church-texts-title" class="font-display text-2xl font-bold">Texts</h2>
     <div class="dash-rows mt-2">

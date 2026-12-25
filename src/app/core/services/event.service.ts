@@ -10,6 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { MinistryEvent } from '../models/ministry-event';
+import { todayIso } from '../../shared/utils/dates';
 
 // TODO: replace with the API (httpResource)
 // TODO: store event photos somewhere other than public/images/events: they change with every event
@@ -103,12 +104,4 @@ function upcomingEvents(events: MinistryEvent[], today: string): MinistryEvent[]
     .filter((event) => isDevMode() || !event.sample)
     .filter((event) => (event.endDate ?? event.startDate) >= today)
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
-}
-
-/**
- * Today's date as YYYY-MM-DD in the ministry's time zone, so the server (SSR) and the browser
- * agree on which events have ended. ISO dates compare correctly as plain strings.
- */
-function todayIso(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
 }

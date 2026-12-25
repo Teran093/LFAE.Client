@@ -35,17 +35,20 @@ import { Button } from '../../../shared/components/button/button';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { parseCoordinates } from '../../../shared/utils/coordinates';
 import { notBlank } from '../../../shared/utils/form-validators';
+import { ChurchContactSection } from '../church-contact/church-contact';
+import { contactRules } from '../church-contact/church-contact-model';
 import { ChurchMeetings } from '../church-meetings/church-meetings';
 import { MeetingTypeFormDialog } from '../meeting-type-form-dialog/meeting-type-form-dialog';
 import { ChurchFormModel, ChurchMeetingModel, toFormModel, toRequest } from './church-form-model';
 
 /**
- * Adds a church or edits it, except for its contact and photos. It fills the fields only when it is
+ * Adds a church or edits it, except for its photos. It fills the fields only when it is
  * created, so a list that reloads meanwhile never erases what the person typed.
  */
 @Component({
   imports: [
     Button,
+    ChurchContactSection,
     ChurchMeetings,
     FormField,
     IconDirective,
@@ -115,6 +118,7 @@ export class ChurchForm implements OnInit {
         message: 'This meeting is already in the list. Change it or remove it.',
       })),
     );
+    contactRules(path.contact, () => this.church()?.contact ?? null);
     applyEach(path.translations, (item) => {
       maxLength(item.name, 150, { message: 'Use 150 characters or fewer.' });
       maxLength(item.city, 100, { message: 'Use 100 characters or fewer.' });
@@ -253,11 +257,17 @@ export class ChurchForm implements OnInit {
           this.formError.set('One of the meeting types no longer exists. Choose another one.');
           return undefined;
         case 'CONTACT_CONSENT_REQUIRED':
-          // The form sends the contact back untouched, so it is out of date
+          // The form asks for it when it's needed, so the saved contact is no longer the same
           this.formError.set(
             'Someone else has changed this church meanwhile. Reload the page and try again.',
           );
           return undefined;
+        case 'CONSENT_DATE_IN_FUTURE':
+          return {
+            fieldTree: this.churchForm.contact.givenAt,
+            kind: 'server',
+            message: "The day can't be in the future.",
+          };
         case 'RESOURCE_NOT_FOUND':
           this.formError.set('Someone has moved this church to the trash.');
           return undefined;

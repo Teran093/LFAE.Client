@@ -1,0 +1,210 @@
+<!-- TODO: i18n (all strings in this file) -->
+<!-- A field's message: its error once there is one, otherwise its hint -->
+<ng-template #message let-id="id" let-field="field" let-hint="hint">
+  @if (field.touched() && field.invalid()) {
+    <p [id]="id + '-error'" class="font-semibold text-danger-text">
+      {{ field.errors()[0].message }}
+    </p>
+  } @else if (hint) {
+    <p [id]="id + '-hint'" class="text-sm text-muted">{{ hint }}</p>
+  }
+</ng-template>
+
+<section aria-labelledby="church-contact-title" class="dash-panel flex flex-col gap-5 p-5 sm:p-8">
+  <div>
+    <!-- tabindex: takes the focus after removing the contact, when the pressed button is gone -->
+    <h2
+      #title
+      id="church-contact-title"
+      tabindex="-1"
+      class="font-display text-2xl font-bold outline-none"
+    >
+      Contact (optional)
+    </h2>
+    <p class="mt-1 text-muted">
+      The person visitors can write to or call. Their name, email and phone are shown on the
+      website, so they have to agree first.
+    </p>
+  </div>
+
+  @if (exists()) {
+    @let name = contact().name();
+    @let nameError = name.touched() && name.invalid();
+    <div class="flex flex-col gap-2">
+      <label for="church-contact-name" class="font-semibold">Name</label>
+      <input
+        #nameBox
+        id="church-contact-name"
+        type="text"
+        autocomplete="off"
+        class="dash-input"
+        aria-required="true"
+        [formField]="contact().name"
+        [attr.aria-invalid]="nameError"
+        [attr.aria-describedby]="nameError ? 'church-contact-name-error' : null"
+      />
+      <ng-container
+        [ngTemplateOutlet]="message"
+        [ngTemplateOutletContext]="{ id: 'church-contact-name', field: name }"
+      ></ng-container>
+    </div>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      @let email = contact().email();
+      @let emailError = email.touched() && email.invalid();
+      <div class="flex flex-col gap-2">
+        <label for="church-contact-email" class="font-semibold">Email</label>
+        <input
+          id="church-contact-email"
+          type="email"
+          autocomplete="off"
+          class="dash-input"
+          [formField]="contact().email"
+          [attr.aria-invalid]="emailError"
+          [attr.aria-describedby]="'church-contact-email' + (emailError ? '-error' : '-hint')"
+        />
+        <ng-container
+          [ngTemplateOutlet]="message"
+          [ngTemplateOutletContext]="{
+            id: 'church-contact-email',
+            field: email,
+            hint: 'An email, a phone or both.',
+          }"
+        ></ng-container>
+      </div>
+
+      @let phone = contact().phone();
+      @let phoneError = phone.touched() && phone.invalid();
+      <div class="flex flex-col gap-2">
+        <label for="church-contact-phone" class="font-semibold">Phone</label>
+        <input
+          id="church-contact-phone"
+          type="tel"
+          autocomplete="off"
+          class="dash-input"
+          [formField]="contact().phone"
+          [attr.aria-invalid]="phoneError"
+          [attr.aria-describedby]="'church-contact-phone' + (phoneError ? '-error' : '-hint')"
+        />
+        <ng-container
+          [ngTemplateOutlet]="message"
+          [ngTemplateOutletContext]="{
+            id: 'church-contact-phone',
+            field: phone,
+            hint: 'With the country code, like +351 912 345 678.',
+          }"
+        ></ng-container>
+      </div>
+    </div>
+
+    @if (asksWhoItIs()) {
+      @let person = contact().anotherPerson();
+      @let personError = person.touched() && person.invalid();
+      <fieldset [attr.aria-describedby]="personError ? 'church-contact-person-error' : null">
+        <legend class="mb-1 font-semibold">You changed the name. Is this another person?</legend>
+        <div class="flex flex-wrap gap-x-8">
+          <label class="flex min-h-11 cursor-pointer items-center gap-3">
+            <input
+              type="radio"
+              value="yes"
+              class="size-5 shrink-0 cursor-pointer accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              [formField]="contact().anotherPerson"
+            />
+            Yes, another person
+          </label>
+          <label class="flex min-h-11 cursor-pointer items-center gap-3">
+            <input
+              type="radio"
+              value="no"
+              class="size-5 shrink-0 cursor-pointer accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              [formField]="contact().anotherPerson"
+            />
+            No, I only corrected the name
+          </label>
+        </div>
+        <ng-container
+          [ngTemplateOutlet]="message"
+          [ngTemplateOutletContext]="{ id: 'church-contact-person', field: person }"
+        ></ng-container>
+      </fieldset>
+    }
+
+    @if (needsConsent()) {
+      <fieldset class="border-t border-line pt-5">
+        <!-- float: a legend sits on the border otherwise -->
+        <legend class="float-left w-full font-semibold">Their consent</legend>
+        <p class="clear-both text-muted">
+          @if (saved()) {
+            What will be published has changed, so they have to agree again.
+          } @else {
+            Ask them before you save. This is only kept as proof: it never appears on the website.
+          }
+        </p>
+
+        <div class="mt-4 grid gap-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
+          @let givenAt = contact().givenAt();
+          @let givenAtError = givenAt.touched() && givenAt.invalid();
+          <div class="flex flex-col gap-2">
+            <label for="church-contact-given-at" class="font-semibold">Day they agreed</label>
+            <input
+              id="church-contact-given-at"
+              type="date"
+              class="dash-input cursor-pointer"
+              aria-required="true"
+              [formField]="contact().givenAt"
+              [attr.aria-invalid]="givenAtError"
+              [attr.aria-describedby]="givenAtError ? 'church-contact-given-at-error' : null"
+            />
+            <ng-container
+              [ngTemplateOutlet]="message"
+              [ngTemplateOutletContext]="{ id: 'church-contact-given-at', field: givenAt }"
+            ></ng-container>
+          </div>
+
+          @let note = contact().note();
+          @let noteError = note.touched() && note.invalid();
+          <div class="flex flex-col gap-2">
+            <label for="church-contact-note" class="font-semibold">How they agreed</label>
+            <textarea
+              id="church-contact-note"
+              rows="2"
+              class="dash-input py-2.5"
+              aria-required="true"
+              [formField]="contact().note"
+              [attr.aria-invalid]="noteError"
+              [attr.aria-describedby]="'church-contact-note' + (noteError ? '-error' : '-hint')"
+            ></textarea>
+            <ng-container
+              [ngTemplateOutlet]="message"
+              [ngTemplateOutletContext]="{
+                id: 'church-contact-note',
+                field: note,
+                hint: 'Like “By email” or “On a signed paper”, and where to find it.',
+              }"
+            ></ng-container>
+          </div>
+        </div>
+      </fieldset>
+    } @else if (saved(); as saved) {
+      <p class="border-t border-line pt-5 wrap-break-word text-muted">
+        They agreed on {{ agreedOn() }}: {{ saved.currentConsent.note }}
+      </p>
+    }
+
+    <app-button class="w-fit" [outline]="true" (clicked)="remove()">
+      <span appIcon="phosphorTrash" [size]="20"></span>
+      Remove contact
+    </app-button>
+  } @else if (saved(); as saved) {
+    <p>
+      {{ saved.name }} will be removed from the website when you save the church, and their consent
+      will end.
+    </p>
+    <app-button class="w-fit" [outline]="true" (clicked)="show()">Keep the contact</app-button>
+  } @else {
+    <app-button class="w-fit" [outline]="true" (clicked)="show()">
+      <span appIcon="phosphorPlus" [size]="20"></span>
+      Add a contact
+    </app-button>
+  }
+</section>

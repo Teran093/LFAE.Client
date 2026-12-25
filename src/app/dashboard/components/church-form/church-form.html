@@ -144,6 +144,11 @@
     (typeWanted)="typeDialog.open()"
   ></app-church-meetings>
 
+  <app-church-contact
+    [contact]="churchForm.contact"
+    [saved]="church()?.contact ?? null"
+  ></app-church-contact>
+
   <section aria-labelledby="church-texts-title" class="dash-panel flex flex-col gap-5 p-5 sm:p-8">
     <div>
       <h2 id="church-texts-title" class="font-display text-2xl font-bold">Texts</h2>

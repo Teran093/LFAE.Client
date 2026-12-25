@@ -268,7 +268,7 @@ describe('ChurchForm', () => {
       expect(field('name-de')).toBeNull();
     });
 
-    it('sends back the meetings and the contact untouched: a missing one is deleted', async () => {
+    it('sends back what did not change: a missing meeting or contact is deleted', async () => {
       await setUp(LISBON);
       update.mockReturnValue(of(LISBON));
       await fill('address', '');
@@ -453,6 +453,204 @@ describe('ChurchForm', () => {
       await fixture.whenStable();
       expect(error('meeting-0-type')).toContain('no longer exists');
       expect(error('meeting-1-type')).toBeUndefined();
+    });
+  });
+
+  describe('contact', () => {
+    /** With both ways to reach them. */
+    const WITH_PHONE: DashboardChurch = {
+      ...LISBON,
+      contact: { ...LISBON.contact!, phone: '+351 912 345 678' },
+    };
+
+    function section(): HTMLElement {
+      return host.querySelector('app-church-contact')!;
+    }
+
+    async function press(text: string): Promise<void> {
+      [...section().querySelectorAll('button')]
+        .find((b) => b.textContent!.trim() === text)!
+        .click();
+      await fixture.whenStable();
+    }
+
+    function sentContact(): unknown {
+      return update.mock.calls[0][1].contact;
+    }
+
+    async function edit(church = LISBON): Promise<void> {
+      await setUp(church);
+      update.mockReturnValue(of(church));
+    }
+
+    async function answerAnotherPerson(answer: 'yes' | 'no'): Promise<void> {
+      section().querySelector<HTMLInputElement>(`input[type=radio][value=${answer}]`)!.click();
+      await fixture.whenStable();
+    }
+
+    it('adds one with its consent', async () => {
+      await setUp();
+      create.mockReturnValue(of(LISBON));
+      await fillRequired();
+      expect(field('contact-name')).toBeNull();
+      await press('Add a contact');
+      expect(document.activeElement).toBe(field('contact-name'));
+
+      await fill('contact-name', ' Ana ');
+      await fill('contact-email', 'Ana@Example.com');
+      await fill('contact-given-at', '2026-12-01');
+      await fill('contact-note', ' By email ');
+      await submitForm();
+      expect(create.mock.calls[0][0].contact).toEqual({
+        name: 'Ana',
+        email: 'ana@example.com',
+        phone: null,
+        newConsent: { givenAt: '2026-12-01', note: 'By email' },
+      });
+    });
+
+    it('asks for the name, a way to reach them and the consent', async () => {
+      await setUp();
+      await fillRequired();
+      await press('Add a contact');
+      await submitForm();
+      expect(error('contact-name')).toBe('Enter their name.');
+      expect(error('contact-email')).toBe('Enter an email address or a phone number.');
+      expect(error('contact-given-at')).toBe('Enter the day they agreed.');
+      expect(error('contact-note')).toBe('Say how they agreed.');
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it('is happy with only a phone', async () => {
+      await setUp();
+      await press('Add a contact');
+      await fill('contact-phone', '+351 912 345 678');
+      await submitForm();
+      expect(error('contact-email')).toBeUndefined();
+      expect(error('contact-phone')).toBeUndefined();
+    });
+
+    it.each([
+      ['contact-email', 'ana'],
+      ['contact-phone', 'call me'],
+      ['contact-given-at', '2999-01-01'],
+    ])('refuses %s "%s"', async (id, value) => {
+      await setUp();
+      await press('Add a contact');
+      await fill(id, value);
+      expect(error(id)).toBeDefined();
+    });
+
+    it('asks for nothing more while the contact stays the same', async () => {
+      await edit();
+      expect(field('contact-name').value).toBe('Ana');
+      expect(section().textContent).toContain('1 December 2026');
+      expect(section().textContent).toContain('Paper');
+      expect(field('contact-given-at')).toBeNull();
+      expect(section().querySelector('input[type=radio]')).toBeNull();
+    });
+
+    it.each([
+      ['email', 'new@example.com'],
+      ['phone', '+351 999 999 999'],
+    ])('needs a new consent for a new %s', async (id, value) => {
+      await edit(WITH_PHONE);
+      await fill(`contact-${id}`, value);
+      await submitForm();
+      expect(error('contact-given-at')).toBeDefined();
+      expect(update).not.toHaveBeenCalled();
+
+      await fill('contact-given-at', '2026-12-02');
+      await fill('contact-note', 'By phone');
+      await submitForm();
+      expect(sentContact()).toMatchObject({
+        [id]: value,
+        newConsent: { givenAt: '2026-12-02', note: 'By phone' },
+      });
+    });
+
+    it.each([
+      ['an email written differently', 'email', 'ANA@example.com'],
+      ['a phone written differently', 'phone', '+351912345678'],
+      ['no email', 'email', ''],
+      ['no phone', 'phone', ''],
+    ])('keeps the consent with %s', async (_, id, value) => {
+      await edit(WITH_PHONE);
+      await fill(`contact-${id}`, value);
+      await submitForm();
+      expect(sentContact()).toMatchObject({ newConsent: null });
+    });
+
+    it('keeps the consent when only the name is corrected', async () => {
+      await edit();
+      await fill('contact-name', 'Ana Silva');
+      await submitForm();
+      expect(error('contact-person')).toBe('Choose one of the two.');
+      expect(update).not.toHaveBeenCalled();
+
+      await answerAnotherPerson('no');
+      await submitForm();
+      expect(sentContact()).toEqual({
+        name: 'Ana Silva',
+        email: 'ana@example.com',
+        phone: null,
+        newConsent: null,
+      });
+    });
+
+    it('needs a new consent when another person takes over', async () => {
+      await edit();
+      await fill('contact-name', 'Rui');
+      await answerAnotherPerson('yes');
+      await submitForm();
+      expect(error('contact-note')).toBe('Say how they agreed.');
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('forgets the consent typed for a change that was undone', async () => {
+      await edit();
+      await fill('contact-email', 'new@example.com');
+      await fill('contact-given-at', '2026-12-02');
+      await fill('contact-note', 'By phone');
+      await fill('contact-email', 'ana@example.com');
+      await submitForm();
+      expect(sentContact()).toMatchObject({ newConsent: null });
+    });
+
+    it('removes the contact when saving, and can be undone before', async () => {
+      await edit();
+      await press('Remove contact');
+      expect(section().textContent).toContain('when you save');
+      expect(document.activeElement).toBe(host.querySelector('#church-contact-title'));
+
+      await press('Keep the contact');
+      expect(field('contact-name').value).toBe('Ana');
+      expect(document.activeElement).toBe(field('contact-name'));
+
+      await press('Remove contact');
+      await submitForm();
+      expect(sentContact()).toBeNull();
+    });
+
+    it('drops a contact that was never saved', async () => {
+      await setUp();
+      await press('Add a contact');
+      await fill('contact-name', 'Ana');
+      await press('Remove contact');
+      expect(section().textContent).not.toContain('when you save');
+      await press('Add a contact');
+      expect(field('contact-name').value).toBe('');
+    });
+
+    it('puts a day the API finds in the future under its field', async () => {
+      await edit();
+      await fill('contact-email', 'new@example.com');
+      await fill('contact-given-at', '2026-12-02');
+      await fill('contact-note', 'By phone');
+      update.mockReturnValue(throwError(() => new AppError('Future', 'CONSENT_DATE_IN_FUTURE')));
+      await submitForm();
+      expect(error('contact-given-at')).toContain('future');
+      expect(document.activeElement).toBe(field('contact-given-at'));
     });
   });
 

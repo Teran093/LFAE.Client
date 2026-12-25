@@ -31,7 +31,13 @@ const MADRID: DashboardChurch = {
     },
   ],
   meetings: [{ meetingTypeId: '7', weekday: 'sunday', startTime: '11:00' }],
-  contact: null,
+  contact: {
+    name: 'Ana',
+    email: null,
+    phone: '+34 600 000 000',
+    // Contributors never get the note
+    currentConsent: { givenAt: '2026-12-01', note: null, recordedAt: '2026-12-01T10:00:00Z' },
+  },
   cover: null,
   gallery: [],
   createdAt: '2026-12-20T10:00:00Z',
@@ -219,6 +225,8 @@ describe('DashboardChurchPage', () => {
     expect(text).toContain('/churches/madrid');
     expect(text).toContain('Prayer');
     expect(text).toContain('Sunday at 11:00');
+    expect(text).toContain('+34 600 000 000');
+    expect(text).toContain('Agreed on 1 December 2026');
     expect(page.querySelectorAll('[data-description] p')).toHaveLength(2);
   });
 

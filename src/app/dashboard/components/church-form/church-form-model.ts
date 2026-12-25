@@ -1,6 +1,4 @@
 import {
-  ChurchContact,
-  ChurchContactRequest,
   ChurchMeeting,
   ChurchRequest,
   ChurchTranslation,
@@ -9,6 +7,11 @@ import {
 } from '../../../core/models/dashboard-church';
 import { Weekday } from '../../../core/models/church';
 import { Language } from '../../../core/models/language';
+import {
+  ChurchContactModel,
+  toContactModel,
+  toContactRequest,
+} from '../church-contact/church-contact-model';
 import { formatCoordinates, parseCoordinates } from '../../../shared/utils/coordinates';
 
 /** A language's texts as the form edits them: a text box holds "", never null. */
@@ -36,6 +39,7 @@ export interface ChurchFormModel {
   /** Latitude and longitude in one box, as Google Maps copies them. */
   coordinates: string;
   meetings: ChurchMeetingModel[];
+  contact: ChurchContactModel;
   translations: ChurchTextsModel[];
   slug: string;
 }
@@ -54,15 +58,13 @@ export function toFormModel(
     coordinates: hasPosition ? formatCoordinates(church.latitude!, church.longitude!) : '',
     // Copies: Signal Forms marks the items of a list, and these belong to the loaded church
     meetings: (church?.meetings ?? []).map((meeting) => ({ ...meeting })),
+    contact: toContactModel(church?.contact ?? null),
     translations: toTextsModel(church?.translations ?? [], languages),
     slug: church?.slug ?? '',
   };
 }
 
-/**
- * What the API receives. Saving replaces the whole church, so what this form doesn't edit is sent
- * back as it was: leaving out the contact would delete it.
- */
+/** What the API receives. Saving replaces the whole church: whatever is left out is deleted. */
 export function toRequest(model: ChurchFormModel, church: DashboardChurch | null): ChurchRequest {
   const position = parseCoordinates(model.coordinates);
   return {
@@ -75,7 +77,7 @@ export function toRequest(model: ChurchFormModel, church: DashboardChurch | null
     longitude: position?.longitude ?? null,
     translations: filledTexts(model.translations),
     meetings: model.meetings.map(toMeeting),
-    contact: church?.contact ? sameContact(church.contact) : null,
+    contact: toContactRequest(model.contact, church?.contact ?? null),
   };
 }
 
@@ -117,11 +119,6 @@ function filledTexts(translations: ChurchTextsModel[]): ChurchTranslation[] {
 /** The form's rules make sure that a meeting is complete before it is sent. */
 function toMeeting({ meetingTypeId, weekday, startTime }: ChurchMeetingModel): ChurchMeeting {
   return { meetingTypeId, weekday: weekday as Weekday, startTime };
-}
-
-/** newConsent null: the contact and its consent stay as they are. */
-function sameContact({ name, email, phone }: ChurchContact): ChurchContactRequest {
-  return { name, email, phone, newConsent: null };
 }
 
 function textOrNull(text: string): string | null {

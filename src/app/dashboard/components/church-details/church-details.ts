@@ -4,6 +4,7 @@ import { DashboardChurch } from '../../../core/models/dashboard-church';
 import { Language } from '../../../core/models/language';
 import { MeetingTypeSummary } from '../../../core/models/meeting-type';
 import { formatService } from '../../../shared/utils/churches';
+import { formatDateRange } from '../../../shared/utils/dates';
 import { formatCoordinates } from '../../../shared/utils/coordinates';
 
 /** A church to read, for the people who can't edit it. */
@@ -25,6 +26,12 @@ export class ChurchDetails {
       when: formatService({ day: weekday, time: startTime }),
     })),
   );
+
+  /** The day the contact agreed to be published: "1 December 2026". */
+  protected readonly agreedOn = computed(() => {
+    const contact = this.church().contact;
+    return contact && formatDateRange(contact.currentConsent.givenAt);
+  });
 
   protected readonly countryName = computed(() => {
     const code = this.church().countryCode;
