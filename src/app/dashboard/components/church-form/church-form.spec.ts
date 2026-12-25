@@ -56,6 +56,9 @@ const LISBON: DashboardChurch = {
   updatedAt: '2026-12-20T10:00:00Z',
 };
 
+/** The type dialog only loads a type to edit it. */
+const NO_DETAIL = { hasValue: () => false, error: () => undefined };
+
 describe('ChurchForm', () => {
   let fixture: ComponentFixture<ChurchForm>;
   let host: HTMLElement;
@@ -94,7 +97,10 @@ describe('ChurchForm', () => {
       providers: [
         { provide: DashboardChurchService, useValue: { slugSuggestionResource, create, update } },
         { provide: CountryService, useValue: { countries: { reload: reloadCountries } } },
-        { provide: MeetingTypeService, useValue: { meetingTypes, create: createType } },
+        {
+          provide: MeetingTypeService,
+          useValue: { meetingTypes, create: createType, detailResource: () => NO_DETAIL },
+        },
         { provide: NotificationService, useValue: { success: vi.fn() } },
       ],
     });

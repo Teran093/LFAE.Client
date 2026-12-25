@@ -118,7 +118,10 @@ describe('DashboardChurchPage', () => {
           },
         },
         { provide: CountryService, useValue: { countries } },
-        { provide: MeetingTypeService, useValue: { meetingTypes } },
+        {
+          provide: MeetingTypeService,
+          useValue: { meetingTypes, detailResource: () => resource(undefined) },
+        },
         {
           provide: LanguageService,
           useValue: {

@@ -61,6 +61,12 @@ export const DASHBOARD_NAV: DashboardLinkGroup[] = [
         description: 'Choose the languages and countries the website uses.',
       },
       {
+        label: 'Meeting types',
+        link: '/dashboard/meeting-types',
+        icon: 'phosphorHandsPraying',
+        description: 'Name the kinds of meetings churches can have.',
+      },
+      {
         label: 'Users',
         link: '/dashboard/users',
         icon: 'phosphorUsers',

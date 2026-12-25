@@ -96,6 +96,14 @@ export const DASHBOARD_ROUTES: Routes = [
       },
       comingSoon('invitation-letters', 'Invitation letters'),
       {
+        path: 'meeting-types',
+        loadComponent: () =>
+          import('./pages/dashboard-meeting-types-page/dashboard-meeting-types-page').then(
+            (m) => m.DashboardMeetingTypesPage,
+          ),
+        title: 'Meeting types • Dashboard | LFAE',
+      },
+      {
         path: 'users',
         loadComponent: () =>
           import('./pages/dashboard-users-page/dashboard-users-page').then(

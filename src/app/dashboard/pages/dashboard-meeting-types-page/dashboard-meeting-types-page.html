@@ -1,0 +1,94 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="dash-page max-w-4xl">
+  <header class="dash-head">
+    <div>
+      <!-- tabindex: takes the focus after a delete, when the pressed button is gone -->
+      <h1 #title tabindex="-1" class="dash-title outline-none">Meeting types</h1>
+      <p class="dash-lead">
+        The kinds of meetings a church can have. Each name is written once, for every church.
+      </p>
+    </div>
+    @if (canAdd()) {
+      <app-button (clicked)="formDialog.open()">
+        <span appIcon="phosphorPlus" [size]="20"></span>
+        New meeting type
+      </app-button>
+    }
+  </header>
+
+  @if (types.error()) {
+    <div
+      role="alert"
+      class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+    >
+      <p>The meeting types couldn't be loaded. Check your connection and try again.</p>
+      <app-button (clicked)="types.reload()">Try again</app-button>
+    </div>
+  } @else if (list().length) {
+    <ul class="dash-panel dash-rows">
+      @for (type of list(); track type.id) {
+        <li data-type class="flex items-center gap-x-4 px-5 py-3">
+          <div
+            class="flex min-w-0 grow flex-col sm:flex-row sm:items-center sm:justify-between sm:gap-x-6"
+          >
+            <p class="min-w-0 font-semibold wrap-break-word">{{ type.name }}</p>
+            @if (type.churchCount > 0) {
+              <button
+                type="button"
+                class="text-link min-h-11 shrink-0 cursor-pointer self-start"
+                (click)="churchesDialog.open(type)"
+              >
+                {{ type.churchCount }} {{ type.churchCount === 1 ? "church" : "churches" }}
+                <span class="sr-only">with {{ type.name }}</span>
+              </button>
+            } @else {
+              <p class="flex min-h-11 shrink-0 items-center text-muted">No churches</p>
+            }
+          </div>
+
+          @if (isOwner()) {
+            <div class="flex shrink-0">
+              @if (canRename()) {
+                <button type="button" class="dash-icon-button" (click)="formDialog.open(type)">
+                  <span appIcon="tablerPencil" [size]="20"></span>
+                  <span class="sr-only">Edit {{ type.name }}</span>
+                </button>
+              }
+              <button type="button" class="dash-icon-button" (click)="askToDelete(type)">
+                <span appIcon="phosphorTrash" [size]="20"></span>
+                <span class="sr-only">Delete {{ type.name }}</span>
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (types.isLoading()) {
+    <p role="status" class="dash-panel px-5 py-8 text-muted">Loading meeting types…</p>
+  } @else {
+    <app-empty-state
+      heading="No meeting types yet"
+      text="A church's meetings need a type, so add the first one."
+      icon="phosphorHandsPraying"
+    ></app-empty-state>
+  }
+</div>
+
+<app-meeting-type-form-dialog #formDialog [languages]="languages()"></app-meeting-type-form-dialog>
+<app-meeting-type-churches-dialog
+  #churchesDialog
+  [types]="list()"
+  (replaced)="focusTitle()"
+></app-meeting-type-churches-dialog>
+
+<app-confirm-dialog
+  [heading]="'Delete ' + (typeToDelete()?.name ?? '') + '?'"
+  confirmLabel="Delete"
+  busyLabel="Deleting…"
+  [danger]="true"
+  [busy]="isDeleting()"
+  [error]="deleteError()"
+  (confirmed)="delete()"
+>
+  No church uses it. It's removed in every language.
+</app-confirm-dialog>

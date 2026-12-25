@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { AppError } from '../../../core/errors/app-error';
@@ -22,6 +23,12 @@ describe('MeetingTypeFormDialog', () => {
   let fixture: ComponentFixture<MeetingTypeFormDialog>;
   let host: HTMLElement;
   let create: ReturnType<typeof vi.fn>;
+  let update: ReturnType<typeof vi.fn>;
+  let reloadList: ReturnType<typeof vi.fn>;
+  let requestedId: () => string | undefined;
+  const detail = signal<MeetingTypeDetail | undefined>(undefined);
+  const detailError = signal<unknown>(undefined);
+  const reloadDetail = vi.fn();
   let success: ReturnType<typeof vi.fn>;
   let created: MeetingTypeDetail[];
 
@@ -32,16 +39,33 @@ describe('MeetingTypeFormDialog', () => {
     };
     HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
       this.removeAttribute('open');
+      this.dispatchEvent(new Event('close'));
     };
   });
 
   beforeEach(async () => {
     create = vi.fn();
+    update = vi.fn();
+    reloadList = vi.fn();
+    detail.set(undefined);
+    detailError.set(undefined);
+    const detailResource = (id: () => string | undefined) => {
+      requestedId = id;
+      return {
+        hasValue: () => detail() !== undefined,
+        value: detail,
+        error: detailError,
+        reload: reloadDetail,
+      };
+    };
     success = vi.fn();
     created = [];
     TestBed.configureTestingModule({
       providers: [
-        { provide: MeetingTypeService, useValue: { create } },
+        {
+          provide: MeetingTypeService,
+          useValue: { create, update, detailResource, meetingTypes: { reload: reloadList } },
+        },
         { provide: NotificationService, useValue: { success } },
       ],
     });
@@ -114,5 +138,104 @@ describe('MeetingTypeFormDialog', () => {
     expect(failure.isHandled).toBe(true);
     expect(host.querySelector('dialog')!.open).toBe(true);
     expect(created).toEqual([]);
+  });
+
+  describe('editing', () => {
+    const SAVED: MeetingTypeDetail = {
+      id: '7',
+      translations: [
+        { languageCode: 'en', name: 'Prayer' },
+        { languageCode: 'fr', name: 'Prière' },
+      ],
+      usedBy: [],
+    };
+
+    async function edit(): Promise<void> {
+      host.querySelector('dialog')!.close();
+      fixture.componentInstance.open({ id: '7', name: 'Prayer', churchCount: 1 });
+      await fixture.whenStable();
+    }
+
+    async function editLoaded(): Promise<void> {
+      await edit();
+      detail.set(SAVED);
+      await fixture.whenStable();
+    }
+
+    it('loads the names, then offers every active language and those with a name', async () => {
+      expect(requestedId()).toBeUndefined();
+      await edit();
+      expect(requestedId()).toBe('7');
+      expect(host.querySelector('h2')!.textContent).toContain('Edit Prayer');
+      expect(host.querySelector('form')).toBeNull();
+      expect(host.textContent).toContain('Loading the names…');
+
+      detail.set(SAVED);
+      await fixture.whenStable();
+      const values = [...host.querySelectorAll('input')].map((i) => [i.id.slice(-2), i.value]);
+      expect(values).toEqual([
+        ['en', 'Prayer'],
+        ['es', ''],
+        ['fr', 'Prière'],
+      ]);
+      expect(document.activeElement).toBe(input('en'));
+    });
+
+    it('saves every name, without telling the page that a type was added', async () => {
+      await editLoaded();
+      update.mockReturnValue(of(SAVED));
+      await type('en', 'Prayer meeting');
+      await submitForm();
+      expect(update).toHaveBeenCalledWith('7', {
+        translations: [
+          { languageCode: 'en', name: 'Prayer meeting' },
+          { languageCode: 'fr', name: 'Prière' },
+        ],
+      });
+      expect(success).toHaveBeenCalledWith("Prayer meeting's names were saved.");
+      expect(created).toEqual([]);
+      expect(host.querySelector('dialog')!.open).toBe(false);
+    });
+
+    it('just closes when nothing changed', async () => {
+      await editLoaded();
+      await submitForm();
+      expect(update).not.toHaveBeenCalled();
+      expect(success).not.toHaveBeenCalled();
+      expect(host.querySelector('dialog')!.open).toBe(false);
+    });
+
+    it.each([
+      ['RESOURCE_NOT_FOUND', 'Someone has deleted'],
+      ['NETWORK_ERROR', "names couldn't be saved"],
+    ])('explains %s and stays open', async (code, message) => {
+      await editLoaded();
+      update.mockReturnValue(throwError(() => new AppError('Refused', code)));
+      await type('en', 'Other');
+      await submitForm();
+      expect(host.querySelector('[data-form-error]')!.textContent).toContain(message);
+      expect(host.querySelector('dialog')!.open).toBe(true);
+      expect(reloadList).toHaveBeenCalledTimes(code === 'RESOURCE_NOT_FOUND' ? 1 : 0);
+    });
+
+    it('offers to try again when the names could not be loaded', async () => {
+      await edit();
+      detailError.set(new AppError('Offline', 'NETWORK_ERROR'));
+      await fixture.whenStable();
+      [...host.querySelectorAll('button')]
+        .find((b) => b.textContent!.includes('Try again'))!
+        .click();
+      expect(reloadDetail).toHaveBeenCalledOnce();
+    });
+
+    it('starts empty again to add another one', async () => {
+      await editLoaded();
+      host.querySelector('dialog')!.close();
+      await fixture.whenStable();
+      await open();
+      expect(host.querySelector('h2')!.textContent).toContain('New meeting type');
+      expect(input('en').value).toBe('');
+      expect(requestedId()).toBeUndefined();
+    });
   });
 });

@@ -1,10 +1,18 @@
 <!-- TODO: i18n (all strings in this file) -->
-<dialog #dialog class="dash-dialog" aria-labelledby="meeting-type-title">
+<dialog #dialog class="dash-dialog" aria-labelledby="meeting-type-title" (close)="onClose()">
   <div class="flex flex-col gap-6 p-6 sm:p-8">
     <div class="flex items-start justify-between gap-4">
-      <div>
-        <h2 id="meeting-type-title" class="font-display text-2xl font-bold">New meeting type</h2>
-        <p class="mt-1 text-muted">Every church will be able to use it.</p>
+      <div class="min-w-0">
+        <h2 id="meeting-type-title" class="font-display text-2xl font-bold wrap-break-word">
+          {{ editing() ? "Edit " + editing()!.name : "New meeting type" }}
+        </h2>
+        <p class="mt-1 text-muted">
+          {{
+            editing()
+              ? "Every church that uses it shows the new names."
+              : "Every church will be able to use it."
+          }}
+        </p>
       </div>
       <button type="button" class="dash-icon-button -mt-1 -mr-2" (click)="close()">
         <span appIcon="phosphorX" [size]="20"></span>
@@ -12,53 +20,69 @@
       </button>
     </div>
 
-    <!-- novalidate: the form shows its own messages instead of the browser's bubbles -->
-    <form novalidate class="flex flex-col gap-6" (submit)="save($event)">
-      <fieldset class="flex flex-col gap-4" aria-describedby="meeting-type-hint">
-        <legend class="font-semibold">Names</legend>
-        <p id="meeting-type-hint" class="text-muted">
-          Only {{ defaultLanguage()?.name }} is required: a language left empty shows that name.
-        </p>
-        @for (item of typeForm.translations; track item) {
-          @let language = item.languageCode().value();
-          @let name = item.name();
-          @let id = "meeting-type-name-" + language;
-          @let hasError = name.touched() && name.invalid();
-          <div class="flex flex-col gap-2">
-            <label [for]="id" class="font-semibold">{{ languageName(language) }}</label>
-            <input
-              type="text"
-              autocomplete="off"
-              class="dash-input"
-              [id]="id"
-              [attr.lang]="language"
-              [formField]="item.name"
-              [attr.aria-required]="language === defaultLanguage()?.code"
-              [attr.aria-invalid]="hasError"
-              [attr.aria-describedby]="hasError ? id + '-error' : null"
-            />
-            @if (hasError) {
-              <p [id]="id + '-error'" class="font-semibold text-danger-text">
-                {{ name.errors()[0].message }}
-              </p>
+    @if (isReady()) {
+      <!-- novalidate: the form shows its own messages instead of the browser's bubbles -->
+      <form novalidate class="flex flex-col gap-6" (submit)="save($event)">
+        <fieldset class="flex flex-col gap-4" aria-describedby="meeting-type-hint">
+          <legend class="font-semibold">Names</legend>
+          <p id="meeting-type-hint" class="text-muted">
+            Only {{ defaultLanguage()?.name }} is required: a language left empty shows that name.
+          </p>
+          @for (item of typeForm.translations; track item) {
+            @let language = item.languageCode().value();
+            @let name = item.name();
+            @let id = "meeting-type-name-" + language;
+            @let hasError = name.touched() && name.invalid();
+            <div class="flex flex-col gap-2">
+              <label [for]="id" class="font-semibold">{{ languageName(language) }}</label>
+              <input
+                type="text"
+                autocomplete="off"
+                class="dash-input"
+                [id]="id"
+                [attr.lang]="language"
+                [formField]="item.name"
+                [attr.aria-required]="language === defaultLanguage()?.code"
+                [attr.aria-invalid]="hasError"
+                [attr.aria-describedby]="hasError ? id + '-error' : null"
+              />
+              @if (hasError) {
+                <p [id]="id + '-error'" class="font-semibold text-danger-text">
+                  {{ name.errors()[0].message }}
+                </p>
+              }
+            </div>
+          }
+        </fieldset>
+
+        <!-- Always in the page, so screen readers announce the message when it appears -->
+        <div role="alert" data-form-error>
+          @if (formError(); as message) {
+            <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">{{ message }}</p>
+          }
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-3">
+          <app-button [outline]="true" (clicked)="close()">Cancel</app-button>
+          <app-button type="submit">
+            @if (editing()) {
+              {{ typeForm().submitting() ? "Saving…" : "Save names" }}
+            } @else {
+              {{ typeForm().submitting() ? "Adding…" : "Add meeting type" }}
             }
-          </div>
-        }
-      </fieldset>
-
-      <!-- Always in the page, so screen readers announce the message when it appears -->
-      <div role="alert" data-form-error>
-        @if (formError(); as message) {
-          <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">{{ message }}</p>
-        }
+          </app-button>
+        </div>
+      </form>
+    } @else if (detail.error()) {
+      <div
+        role="alert"
+        class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+      >
+        <p>The names couldn't be loaded. Check your connection and try again.</p>
+        <app-button (clicked)="detail.reload()">Try again</app-button>
       </div>
-
-      <div class="flex flex-wrap justify-end gap-3">
-        <app-button [outline]="true" (clicked)="close()">Cancel</app-button>
-        <app-button type="submit">
-          {{ typeForm().submitting() ? "Adding…" : "Add meeting type" }}
-        </app-button>
-      </div>
-    </form>
+    } @else {
+      <p role="status" class="text-muted">Loading the names…</p>
+    }
   </div>
 </dialog>
