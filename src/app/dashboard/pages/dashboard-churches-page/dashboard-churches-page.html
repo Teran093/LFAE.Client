@@ -89,31 +89,38 @@
       @if (visibleChurches().length) {
         <ul class="dash-panel dash-rows">
           @for (church of visibleChurches(); track church.id) {
-            <li
-              data-church
-              class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 px-5 py-3 md:grid-cols-[minmax(0,1fr)_9rem_12rem]"
-            >
-              <!-- On its own line on phones; the country and the date share the next one -->
-              <div class="col-span-2 min-w-0 md:col-span-1">
-                <div class="flex flex-wrap items-center gap-x-3">
-                  <a
-                    [routerLink]="['/dashboard/churches', church.id]"
-                    class="text-link inline-flex min-h-11 items-center font-semibold wrap-break-word"
-                    >{{ church.name }}</a
-                  >
-                  @if (church.type === "mission_center") {
-                    <span class="dash-pill dash-pill-contributor">Mission centre</span>
-                  }
+            <li data-church class="flex items-center gap-x-3 px-5 py-3">
+              <div
+                class="grid min-w-0 grow grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 md:grid-cols-[minmax(0,1fr)_9rem_12rem]"
+              >
+                <!-- On its own line on phones; the country and the date share the next one -->
+                <div class="col-span-2 min-w-0 md:col-span-1">
+                  <div class="flex flex-wrap items-center gap-x-3">
+                    <a
+                      [routerLink]="['/dashboard/churches', church.id]"
+                      class="text-link inline-flex min-h-11 items-center font-semibold wrap-break-word"
+                      >{{ church.name }}</a
+                    >
+                    @if (church.type === "mission_center") {
+                      <span class="dash-pill dash-pill-contributor">Mission centre</span>
+                    }
+                  </div>
+                  <p class="text-muted wrap-break-word">
+                    {{ church.city }}
+                    @if (church.localizedCity) {
+                      / {{ church.localizedCity }}
+                    }
+                  </p>
                 </div>
-                <p class="text-muted wrap-break-word">
-                  {{ church.city }}
-                  @if (church.localizedCity) {
-                    / {{ church.localizedCity }}
-                  }
-                </p>
+                <p>{{ church.country.name }}</p>
+                <p class="text-sm text-muted">Updated {{ church.updatedAt | date: "d MMM y" }}</p>
               </div>
-              <p>{{ church.country.name }}</p>
-              <p class="text-sm text-muted">Updated {{ church.updatedAt | date: "d MMM y" }}</p>
+              @if (canEdit()) {
+                <a [routerLink]="['/dashboard/churches', church.id]" class="dash-icon-button">
+                  <span appIcon="tablerPencil" [size]="20"></span>
+                  <span class="sr-only">Edit {{ church.name }}</span>
+                </a>
+              }
             </li>
           }
         </ul>

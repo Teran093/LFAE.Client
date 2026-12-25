@@ -84,7 +84,9 @@ describe('DashboardChurchesPage', () => {
 
   /** The names in the list, in order. */
   function names(): string[] {
-    return [...page.querySelectorAll('[data-church] a')].map((a) => a.textContent!.trim());
+    return [...page.querySelectorAll('[data-church] a.text-link')].map((a) =>
+      a.textContent!.trim(),
+    );
   }
 
   function link(text: string): HTMLAnchorElement | undefined {
@@ -194,6 +196,15 @@ describe('DashboardChurchesPage', () => {
     expect(link('Trash')?.getAttribute('href')).toBe(
       canSeeTrash ? '/dashboard/churches/trash' : undefined,
     );
+  });
+
+  it.each<[UserRole, string | undefined]>([
+    ['owner', '/dashboard/churches/id-madrid'],
+    ['editor', '/dashboard/churches/id-madrid'],
+    ['contributor', undefined],
+  ])('gives the role %s this edit button on a church: %s', async (role, href) => {
+    await setUp(role);
+    expect(link('Edit Church in Madrid')?.getAttribute('href')).toBe(href);
   });
 
   it('says so when there are no churches yet, without the filters', async () => {
