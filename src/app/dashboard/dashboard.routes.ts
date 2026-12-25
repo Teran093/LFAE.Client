@@ -54,7 +54,18 @@ export const DASHBOARD_ROUTES: Routes = [
         title: 'Languages and countries • Dashboard | LFAE',
       },
       comingSoon('events', 'Events'),
-      comingSoon('churches', 'Churches'),
+      {
+        path: 'churches',
+        loadComponent: () =>
+          import('./pages/dashboard-churches-page/dashboard-churches-page').then(
+            (m) => m.DashboardChurchesPage,
+          ),
+        title: 'Churches • Dashboard | LFAE',
+      },
+      comingSoon('churches/new', 'New church', ['owner', 'editor']),
+      comingSoon('churches/trash', 'Trash', ['owner']),
+      // After the two above, or it would take "new" and "trash" for ids
+      comingSoon('churches/:id', 'Church'),
       comingSoon('invitation-letters', 'Invitation letters'),
       {
         path: 'users',

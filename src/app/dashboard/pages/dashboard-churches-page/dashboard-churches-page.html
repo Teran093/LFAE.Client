@@ -1,0 +1,131 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="dash-page">
+  <header class="dash-head">
+    <div>
+      <h1 class="dash-title">Churches</h1>
+      <p class="dash-lead">The churches and mission centres shown on the website.</p>
+    </div>
+    @if (canEdit()) {
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        @if (isOwner()) {
+          <a
+            routerLink="/dashboard/churches/trash"
+            class="text-link inline-flex min-h-11 items-center gap-2"
+          >
+            <span appIcon="phosphorTrash" [size]="20"></span>
+            Trash
+          </a>
+        }
+        <app-button-link link="/dashboard/churches/new">
+          <span appIcon="phosphorPlus" [size]="20"></span>
+          New church
+        </app-button-link>
+      </div>
+    }
+  </header>
+
+  @if (churches.error()) {
+    <div
+      role="alert"
+      class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+    >
+      <p>The churches couldn't be loaded. Check your connection and try again.</p>
+      <app-button (clicked)="churches.reload()">Try again</app-button>
+    </div>
+  } @else if (churches.isLoading() && !list().length) {
+    <p role="status" class="dash-panel px-5 py-8 text-muted">Loading churches…</p>
+  } @else if (!list().length) {
+    <app-empty-state
+      heading="No churches yet"
+      text="Churches appear here once someone adds them."
+      icon="phosphorChurch"
+    ></app-empty-state>
+  } @else {
+    <div class="flex flex-col gap-6">
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <div>
+          <label for="church-country" class="sr-only">Country</label>
+          <select
+            id="church-country"
+            class="dash-input cursor-pointer sm:w-52"
+            (change)="onCountry($event)"
+          >
+            <option [value]="allCountries" [selected]="country() === allCountries">
+              All countries
+            </option>
+            @for (option of countries(); track option.code) {
+              <option [value]="option.code" [selected]="country() === option.code">
+                {{ option.name }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="relative sm:w-80">
+          <label for="church-search" class="sr-only">Search by name or city</label>
+          <span
+            appIcon="phosphorMagnifyingGlass"
+            [size]="18"
+            class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
+          ></span>
+          <input
+            #searchBox
+            id="church-search"
+            type="search"
+            autocomplete="off"
+            placeholder="Name or city"
+            class="dash-input pl-10"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </div>
+      </div>
+
+      <!-- Tells screen readers what the filters left on screen -->
+      <p role="status" class="sr-only">
+        Showing {{ visibleChurches().length }} of {{ list().length }} churches
+      </p>
+
+      @if (visibleChurches().length) {
+        <ul class="dash-panel dash-rows">
+          @for (church of visibleChurches(); track church.id) {
+            <li
+              data-church
+              class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 px-5 py-3 md:grid-cols-[minmax(0,1fr)_9rem_12rem]"
+            >
+              <!-- On its own line on phones; the country and the date share the next one -->
+              <div class="col-span-2 min-w-0 md:col-span-1">
+                <div class="flex flex-wrap items-center gap-x-3">
+                  <a
+                    [routerLink]="['/dashboard/churches', church.id]"
+                    class="text-link inline-flex min-h-11 items-center font-semibold wrap-break-word"
+                    >{{ church.name }}</a
+                  >
+                  @if (church.type === "mission_center") {
+                    <span class="dash-pill dash-pill-contributor">Mission centre</span>
+                  }
+                </div>
+                <p class="text-muted wrap-break-word">
+                  {{ church.city }}
+                  @if (church.localizedCity) {
+                    / {{ church.localizedCity }}
+                  }
+                </p>
+              </div>
+              <p>{{ church.country.name }}</p>
+              <p class="text-sm text-muted">Updated {{ church.updatedAt | date: "d MMM y" }}</p>
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-empty-state
+          heading="No churches match"
+          text="Try another country, or search for part of a name or city."
+          icon="phosphorChurch"
+        >
+          <app-button (clicked)="clearFilters()">Show all churches</app-button>
+        </app-empty-state>
+      }
+    </div>
+  }
+</div>
