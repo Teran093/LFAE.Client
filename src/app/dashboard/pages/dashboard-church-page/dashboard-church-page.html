@@ -34,6 +34,18 @@
         [meetingTypes]="meetingTypes"
         (saved)="onSaved($event)"
       ></app-church-form>
+      @if (church(); as church) {
+        <app-church-photos
+          [church]="church"
+          [languages]="languages()!"
+          (changed)="onPhotosChanged($event)"
+          (outdated)="detail.reload()"
+        ></app-church-photos>
+      } @else {
+        <p class="text-muted">
+          You can add photos once the church is added: open it from the list with its pencil.
+        </p>
+      }
     } @else if (church(); as church) {
       <app-church-details
         [church]="church"

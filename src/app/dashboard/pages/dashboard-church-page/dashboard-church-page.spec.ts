@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -12,6 +13,7 @@ import { LanguageService } from '../../../core/services/language.service';
 import { MeetingTypeService } from '../../../core/services/meeting-type.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { UnsavedChangesService } from '../../../core/services/unsaved-changes.service';
+import { ChurchPhotos } from '../../components/church-photos/church-photos';
 import { DashboardChurchPage } from './dashboard-church-page';
 
 const MADRID: DashboardChurch = {
@@ -137,7 +139,8 @@ describe('DashboardChurchPage', () => {
   }
 
   function dialog(): HTMLDialogElement {
-    return page.querySelector('app-confirm-dialog dialog')!;
+    // The last one: the photos have their own
+    return [...page.querySelectorAll<HTMLDialogElement>('app-confirm-dialog dialog')].at(-1)!;
   }
 
   async function submitForm(): Promise<void> {
@@ -312,6 +315,65 @@ describe('DashboardChurchPage', () => {
     await fixture.whenStable();
     expect(page.querySelector('form')).toBeNull();
     expect(page.textContent).toContain('Loading');
+  });
+
+  describe('photos', () => {
+    const COVER = {
+      id: '5',
+      url: 'https://images.example/5.webp',
+      width: 1920,
+      height: 1080,
+      translations: [{ languageCode: 'en', altText: 'The front door', caption: null }],
+    };
+
+    function photos(): ChurchPhotos {
+      return fixture.debugElement.query(By.directive(ChurchPhotos)).componentInstance;
+    }
+
+    it('come after saving a new church', async () => {
+      await setUp();
+      expect(page.querySelector('app-church-photos')).toBeNull();
+      expect(page.textContent).toContain('add photos once');
+    });
+
+    it('stay with the church when they change, without touching what is typed', async () => {
+      await setUp({ id: '1' });
+      await typeCity('Madrid norte');
+      photos().changed.emit({ cover: COVER, gallery: [] });
+      await fixture.whenStable();
+      expect(photos().church().cover).toBe(COVER);
+      expect(page.querySelector<HTMLInputElement>('#church-city')!.value).toBe('Madrid norte');
+      expect(hasChanges()).toBe(true);
+    });
+
+    it('are loaded again when someone else changed them, keeping what is typed', async () => {
+      const detail = resource<DashboardChurch>(MADRID);
+      await setUp({ id: '1', detail });
+      await typeCity('Madrid norte');
+      photos().outdated.emit();
+      expect(detail.reload).toHaveBeenCalledOnce();
+
+      detail.status.set('error');
+      await fixture.whenStable();
+      expect(page.querySelector<HTMLInputElement>('#church-city')!.value).toBe('Madrid norte');
+    });
+
+    it('count as unsaved while their dialog holds something new', async () => {
+      await setUp({ id: '1' });
+      vi.spyOn(photos(), 'hasChanges').mockReturnValue(true);
+      expect(hasChanges()).toBe(true);
+    });
+
+    it('can be seen by contributors, not changed', async () => {
+      await setUp({
+        id: '1',
+        role: 'contributor',
+        detail: resource<DashboardChurch>({ ...MADRID, cover: COVER }),
+      });
+      expect(page.querySelector('app-church-photos')).toBeNull();
+      expect(page.querySelector('img')!.getAttribute('src')).toBe(COVER.url);
+      expect(page.textContent).toContain('The front door');
+    });
   });
 
   it('says so when the church is gone', async () => {

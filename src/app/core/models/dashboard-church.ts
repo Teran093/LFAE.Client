@@ -81,6 +81,16 @@ export interface DashboardImage {
   translations: ImageTranslation[];
 }
 
+/** The cover is one wide photo at the top of the church's page; the gallery holds up to 20. */
+export type ImageKind = 'cover' | 'gallery';
+
+/** The photos of a church, as they are shown and changed together. */
+export interface ChurchPhotoSet {
+  cover: DashboardImage | null;
+  /** In the order chosen in the dashboard. */
+  gallery: DashboardImage[];
+}
+
 /** What reading a church and saving it have in common. */
 interface ChurchFields {
   type: ChurchType;
@@ -97,12 +107,9 @@ interface ChurchFields {
 }
 
 /** One church with everything the form edits (`GET /api/dashboard/churches/{id}`). */
-export interface DashboardChurch extends ChurchFields {
+export interface DashboardChurch extends ChurchFields, ChurchPhotoSet {
   id: string;
   contact: ChurchContact | null;
-  cover: DashboardImage | null;
-  /** In the order chosen in the dashboard. */
-  gallery: DashboardImage[];
   /** ISO instants. */
   createdAt: string;
   updatedAt: string;

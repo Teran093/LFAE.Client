@@ -101,4 +101,36 @@
       }
     </div>
   </section>
+
+  <section aria-labelledby="church-photos-title" class="dash-panel p-5 sm:p-8">
+    <h2 id="church-photos-title" class="font-display text-2xl font-bold">Photos</h2>
+    @if (photos().length) {
+      <ul class="dash-rows mt-2">
+        @for (photo of photos(); track photo.id) {
+          <li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-4 last:pb-0">
+            <!-- <img>, not NgOptimizedImage: the API's photos have only one size -->
+            <img
+              [src]="photo.url"
+              [width]="photo.width"
+              [height]="photo.height"
+              loading="lazy"
+              alt=""
+              class="h-18 w-24 shrink-0 rounded-md bg-select object-cover"
+            />
+            <div class="min-w-0 flex-1 wrap-break-word">
+              @if (photo.isCover) {
+                <p class="font-semibold">Cover</p>
+              }
+              <p>{{ photo.altText }}</p>
+              @if (photo.caption) {
+                <p class="text-sm text-muted">Caption: {{ photo.caption }}</p>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="mt-2 text-muted">No photos yet.</p>
+    }
+  </section>
 </div>

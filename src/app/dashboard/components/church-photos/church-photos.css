@@ -1,0 +1,17 @@
+/* The row being dragged, and the gap it leaves in the list */
+.cdk-drag-preview {
+  border-radius: 0.5rem;
+  background: var(--color-panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.3;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cdk-drag-animating,
+  .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+    transition: transform 0.2s ease;
+  }
+}

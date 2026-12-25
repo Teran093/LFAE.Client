@@ -5,6 +5,8 @@ import {
   simpleYoutube,
 } from '@ng-icons/simple-icons';
 import {
+  phosphorArrowDown,
+  phosphorArrowUp,
   phosphorArrowUpRight,
   phosphorBrowser,
   phosphorCalendarBlank,
@@ -14,6 +16,7 @@ import {
   phosphorClock,
   phosphorClockCounterClockwise,
   phosphorCopy,
+  phosphorDotsSixVertical,
   phosphorEmpty,
   phosphorEnvelope,
   phosphorEnvelopeSimple,
@@ -22,6 +25,7 @@ import {
   phosphorGlobe,
   phosphorHandHeart,
   phosphorHouse,
+  phosphorImage,
   phosphorList,
   phosphorMagnifyingGlass,
   phosphorMapPin,
@@ -65,6 +69,10 @@ import { lucideHome } from '@ng-icons/lucide';
  */
 export const NG_ICON_LIST = {
   // Phosphor icons
+  phosphorArrowDown,
+  phosphorArrowUp,
+  phosphorDotsSixVertical,
+  phosphorImage,
   phosphorEmpty,
   phosphorEnvelope,
   phosphorEnvelopeSimple,

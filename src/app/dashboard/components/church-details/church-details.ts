@@ -46,6 +46,17 @@ export class ChurchDetails {
     return formatCoordinates(latitude, longitude);
   });
 
+  /** The cover first, then the gallery, with their texts in the default language. */
+  protected readonly photos = computed(() => {
+    const { cover, gallery } = this.church();
+    return [...(cover ? [cover] : []), ...gallery].map((photo) => ({
+      ...photo,
+      isCover: photo === cover,
+      altText: photo.translations[0]?.altText,
+      caption: photo.translations[0]?.caption,
+    }));
+  });
+
   /** The texts with their language's name, the descriptions split into paragraphs. */
   protected readonly texts = computed(() =>
     this.church().translations.map((texts) => ({

@@ -2,7 +2,7 @@ import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../../core/errors/app-error';
-import { DashboardChurch } from '../../../core/models/dashboard-church';
+import { ChurchPhotoSet, DashboardChurch } from '../../../core/models/dashboard-church';
 import { AuthService } from '../../../core/services/auth.service';
 import { CountryService } from '../../../core/services/country.service';
 import { DashboardChurchService } from '../../../core/services/dashboard-church.service';
@@ -17,6 +17,7 @@ import { lastValue } from '../../../shared/utils/last-value';
 import { canEditChurches } from '../../../shared/utils/roles';
 import { ChurchDetails } from '../../components/church-details/church-details';
 import { ChurchForm } from '../../components/church-form/church-form';
+import { ChurchPhotos } from '../../components/church-photos/church-photos';
 import { ConfirmDialog } from '../../components/confirm-dialog/confirm-dialog';
 
 /** One church: a form for owners and editors, only its details for contributors. */
@@ -25,6 +26,7 @@ import { ConfirmDialog } from '../../components/confirm-dialog/confirm-dialog';
     Button,
     ChurchDetails,
     ChurchForm,
+    ChurchPhotos,
     ConfirmDialog,
     EmptyState,
     IconDirective,
@@ -36,6 +38,7 @@ import { ConfirmDialog } from '../../components/confirm-dialog/confirm-dialog';
 export class DashboardChurchPage {
   private readonly confirmDialog = viewChild(ConfirmDialog);
   private readonly form = viewChild(ChurchForm);
+  private readonly photos = viewChild(ChurchPhotos);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly churchService = inject(DashboardChurchService);
@@ -53,10 +56,10 @@ export class DashboardChurchPage {
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? undefined;
   protected readonly isNew = this.id === undefined;
   protected readonly detail = this.churchService.detailResource(() => this.id);
-  /** The church, or null for a new one, while loading and after an error. */
-  protected readonly church = computed(() =>
-    this.detail.hasValue() ? (this.detail.value() ?? null) : null,
-  );
+  /** Kept if a later reload fails, as the lists above: losing it would close the form. */
+  private readonly loadedChurch = lastValue(this.detail);
+  /** The church, or null for a new one and until it loads. */
+  protected readonly church = computed(() => this.loadedChurch() ?? null);
   protected readonly canEdit = computed(() => canEditChurches(this.auth.user()?.role));
 
   protected readonly isGone = computed(() => {
@@ -92,7 +95,10 @@ export class DashboardChurchPage {
   constructor() {
     // canEdit: once the session ends the form is gone, and nothing can be saved
     inject(UnsavedChangesService).watch(
-      () => !this.isFinished && this.canEdit() && (this.form()?.hasChanges() ?? false),
+      () =>
+        !this.isFinished &&
+        this.canEdit() &&
+        ((this.form()?.hasChanges() ?? false) || (this.photos()?.hasChanges() ?? false)),
     );
     // Another page or person may have changed them. It does nothing while they are still loading
     this.countryList.reload();
@@ -114,6 +120,14 @@ export class DashboardChurchPage {
     this.notifications.success(`${this.nameOf(church)} was ${this.isNew ? 'added' : 'saved'}.`);
     // replaceUrl: the browser's "back" doesn't return to a form that is already finished
     void this.router.navigate(['/dashboard/churches'], { replaceUrl: true });
+  }
+
+  /** Photos are saved on their own: keep them with the church, without touching the form. */
+  protected onPhotosChanged(photos: ChurchPhotoSet): void {
+    const church = this.church();
+    if (church) {
+      this.detail.set({ ...church, ...photos });
+    }
   }
 
   protected askToMove(): void {

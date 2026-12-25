@@ -1,0 +1,180 @@
+<!-- TODO: i18n (all strings in this file) -->
+<section aria-labelledby="church-photos-title" class="dash-panel flex flex-col gap-6 p-5 sm:p-8">
+  <div>
+    <!-- tabindex: takes the focus after deleting a photo, when the pressed button is gone -->
+    <h2
+      #title
+      id="church-photos-title"
+      tabindex="-1"
+      class="font-display text-2xl font-bold outline-none"
+    >
+      Photos
+    </h2>
+    <p class="mt-1 text-muted">
+      They are saved at once, without “Save church”. Only add photos of people who agreed to be
+      published.
+    </p>
+  </div>
+
+  <!-- Always in the page, so screen readers announce the messages when they appear -->
+  <div role="alert" data-photos-error class="empty:hidden">
+    @if (error(); as message) {
+      <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">{{ message }}</p>
+    }
+  </div>
+  <p role="status" data-order-status class="sr-only">{{ orderStatus() }}</p>
+
+  <!-- <img>, not NgOptimizedImage: the API's photos have one size each, so there is no smaller one -->
+  <div data-cover class="flex flex-col items-start gap-4">
+    <h3 class="text-lg">Cover</h3>
+    @if (cover(); as photo) {
+      <img
+        [src]="photo.url"
+        [width]="photo.width"
+        [height]="photo.height"
+        alt=""
+        class="max-h-72 w-full rounded-lg bg-select object-contain"
+      />
+      <p class="wrap-break-word">{{ textsOf(photo)?.altText }}</p>
+      <div class="flex flex-wrap items-center gap-3">
+        <app-button [outline]="true" (clicked)="photoDialog.open('cover')">
+          <span appIcon="phosphorImage" [size]="20"></span>
+          Replace cover
+        </app-button>
+        <button type="button" class="dash-icon-button" (click)="photoDialog.open('cover', photo)">
+          <span appIcon="tablerPencil" [size]="20"></span>
+          <span class="sr-only">Edit the texts of the cover</span>
+        </button>
+        <button type="button" class="dash-icon-button" (click)="askToDelete(photo)">
+          <span appIcon="phosphorTrash" [size]="20"></span>
+          <span class="sr-only">Delete cover</span>
+        </button>
+      </div>
+    } @else {
+      <p class="text-muted">The wide photo at the top of the church's page. There is none yet.</p>
+      <app-button [outline]="true" (clicked)="photoDialog.open('cover')">
+        <span appIcon="phosphorPlus" [size]="20"></span>
+        Add a cover
+      </app-button>
+    }
+  </div>
+
+  <div class="flex flex-col items-start gap-4 border-t border-line pt-6">
+    <h3 class="text-lg">Gallery</h3>
+    @if (gallery().length) {
+      <!-- parent: the preview stays inside the dashboard's theme, or it would lose its dark colors -->
+      <ul
+        cdkDropList
+        class="dash-rows w-full"
+        [cdkDropListDisabled]="gallery().length < 2"
+        (cdkDropListDropped)="onDrop($event)"
+      >
+        @for (photo of gallery(); track photo.id; let i = $index; let first = $first) {
+          @let last = i === gallery().length - 1;
+          <li
+            cdkDrag
+            cdkDragLockAxis="y"
+            cdkDragPreviewContainer="parent"
+            data-photo
+            class="flex flex-wrap items-center gap-x-4 gap-y-2 py-4"
+          >
+            <img
+              [src]="photo.url"
+              [width]="photo.width"
+              [height]="photo.height"
+              loading="lazy"
+              draggable="false"
+              alt=""
+              class="h-18 w-24 shrink-0 rounded-md bg-select object-cover"
+            />
+            <div class="min-w-0 flex-1 wrap-break-word">
+              <p data-alt>{{ textsOf(photo)?.altText }}</p>
+              @if (textsOf(photo)?.caption; as caption) {
+                <p class="text-sm text-muted">Caption: {{ caption }}</p>
+              }
+            </div>
+            <div class="flex w-full items-center justify-end sm:w-auto">
+              @if (gallery().length > 1) {
+                <!-- Only for the mouse and touch: the two buttons next to it do the same -->
+                <span
+                  cdkDragHandle
+                  aria-hidden="true"
+                  title="Drag to reorder"
+                  class="mr-auto grid size-11 cursor-grab place-items-center text-muted active:cursor-grabbing"
+                >
+                  <span appIcon="phosphorDotsSixVertical" [size]="20"></span>
+                </span>
+                <!-- aria-disabled, not disabled: the focus must not be lost when reaching an end -->
+                <button
+                  type="button"
+                  data-move-up
+                  class="dash-icon-button aria-disabled:cursor-default aria-disabled:opacity-40"
+                  [attr.aria-disabled]="first"
+                  (click)="moveWithButton(i, -1)"
+                >
+                  <span appIcon="phosphorArrowUp" [size]="20"></span>
+                  <span class="sr-only">Move photo {{ i + 1 }} up</span>
+                </button>
+                <button
+                  type="button"
+                  data-move-down
+                  class="dash-icon-button aria-disabled:cursor-default aria-disabled:opacity-40"
+                  [attr.aria-disabled]="last"
+                  (click)="moveWithButton(i, 1)"
+                >
+                  <span appIcon="phosphorArrowDown" [size]="20"></span>
+                  <span class="sr-only">Move photo {{ i + 1 }} down</span>
+                </button>
+              }
+              <button
+                type="button"
+                class="dash-icon-button"
+                (click)="photoDialog.open('gallery', photo)"
+              >
+                <span appIcon="tablerPencil" [size]="20"></span>
+                <span class="sr-only">Edit the texts of photo {{ i + 1 }}</span>
+              </button>
+              <button type="button" class="dash-icon-button" (click)="askToDelete(photo)">
+                <span appIcon="phosphorTrash" [size]="20"></span>
+                <span class="sr-only">Delete photo {{ i + 1 }}</span>
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="text-muted">There are no photos yet.</p>
+    }
+
+    @if (isFull()) {
+      <p class="text-muted">
+        The gallery has {{ maxPhotos }} photos, the most it can hold. Delete one to add another.
+      </p>
+    } @else {
+      <app-button [outline]="true" (clicked)="photoDialog.open('gallery')">
+        <span appIcon="phosphorPlus" [size]="20"></span>
+        Add a photo
+      </app-button>
+    }
+  </div>
+</section>
+
+<app-photo-form-dialog
+  #photoDialog
+  [churchId]="church().id"
+  [languages]="languages()"
+  (saved)="onSaved($event)"
+></app-photo-form-dialog>
+
+<app-confirm-dialog
+  heading="Delete this photo?"
+  confirmLabel="Delete photo"
+  busyLabel="Deleting…"
+  [danger]="true"
+  [busy]="isDeleting()"
+  [error]="deleteError()"
+  (confirmed)="delete()"
+>
+  “{{ deleting() ? textsOf(deleting()!)?.altText : "" }}” disappears from the website and can't be
+  recovered.
+</app-confirm-dialog>

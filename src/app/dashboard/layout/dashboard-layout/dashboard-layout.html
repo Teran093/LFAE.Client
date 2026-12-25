@@ -47,10 +47,12 @@
 
   <!--
     The only scrolling element: the window never scrolls (see CLAUDE.md). `relative` keeps absolute
-    elements (e.g. sr-only text) inside it: otherwise they make the whole window taller
+    elements (e.g. sr-only text) inside it: otherwise they make the whole window taller.
+    `cdkScrollable` lets dragged rows scroll it when they reach an edge
   -->
   <main
     #main
+    cdkScrollable
     id="dashboard-main"
     tabindex="-1"
     class="relative min-h-0 grow overflow-y-auto outline-none"

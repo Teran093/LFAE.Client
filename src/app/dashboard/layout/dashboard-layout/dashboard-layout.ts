@@ -1,4 +1,5 @@
 import { Component, ElementRef, viewChild } from '@angular/core';
+import { CdkScrollable } from '@angular/cdk/scrolling';
 import { NgOptimizedImage } from '@angular/common';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { IconDirective } from '../../../shared/directives/icon.directive';
@@ -10,6 +11,7 @@ import { Toaster } from '../../../shared/components/toaster/toaster';
 /** Shell of the dashboard: the sidebar (a drawer on small screens) and the current page. */
 @Component({
   imports: [
+    CdkScrollable,
     NgOptimizedImage,
     RouterLink,
     RouterOutlet,
