@@ -1,7 +1,8 @@
 import { Church, ServiceTime, Weekday } from '../../core/models/church';
 
+/** The days of the week, Monday first. */
 // TODO: i18n
-const WEEKDAYS: Record<Weekday, string> = {
+export const WEEKDAY_NAMES: Record<Weekday, string> = {
   monday: 'Monday',
   tuesday: 'Tuesday',
   wednesday: 'Wednesday',
@@ -13,7 +14,7 @@ const WEEKDAYS: Record<Weekday, string> = {
 
 /** A service for people: "Sunday at 10:00". */
 export function formatService(service: ServiceTime): string {
-  return `${WEEKDAYS[service.day]} at ${service.time}`; // TODO: i18n
+  return `${WEEKDAY_NAMES[service.day]} at ${service.time}`; // TODO: i18n
 }
 
 /** Directions in Google Maps, from the church's coordinates (exact, unlike the address). */

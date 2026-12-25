@@ -9,6 +9,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { CountryService } from '../../../core/services/country.service';
 import { DashboardChurchService } from '../../../core/services/dashboard-church.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { MeetingTypeService } from '../../../core/services/meeting-type.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { DashboardChurchPage } from './dashboard-church-page';
 
@@ -29,7 +30,7 @@ const MADRID: DashboardChurch = {
       description: 'First paragraph.\n\nSecond one.',
     },
   ],
-  meetings: [],
+  meetings: [{ meetingTypeId: '7', weekday: 'sunday', startTime: '11:00' }],
   contact: null,
   cover: null,
   gallery: [],
@@ -56,6 +57,7 @@ describe('DashboardChurchPage', () => {
   let fixture: ComponentFixture<DashboardChurchPage>;
   let page: HTMLElement;
   let countries: ReturnType<typeof resource<object[]>>;
+  let meetingTypes: ReturnType<typeof resource<object[]>>;
   let requestedId: () => string | undefined;
   let service: Record<'create' | 'update' | 'moveToTrash', ReturnType<typeof vi.fn>>;
   let success: ReturnType<typeof vi.fn>;
@@ -79,6 +81,7 @@ describe('DashboardChurchPage', () => {
     countries = resource<object[]>([
       { code: 'ES', name: 'Spain', translations: [], churchCount: 1 },
     ]);
+    meetingTypes = resource<object[]>([{ id: '7', name: 'Prayer', churchCount: 0 }]);
     service = { create: vi.fn(), update: vi.fn(), moveToTrash: vi.fn() };
     success = vi.fn();
     TestBed.configureTestingModule({
@@ -100,6 +103,7 @@ describe('DashboardChurchPage', () => {
           },
         },
         { provide: CountryService, useValue: { countries } },
+        { provide: MeetingTypeService, useValue: { meetingTypes } },
         {
           provide: LanguageService,
           useValue: {
@@ -144,9 +148,10 @@ describe('DashboardChurchPage', () => {
     expect(page.querySelector<HTMLInputElement>('#church-city')!.value).toBe('');
     expect(button('Move to trash')).toBeUndefined();
     expect(countries.reload).toHaveBeenCalled();
+    expect(meetingTypes.reload).toHaveBeenCalled();
   });
 
-  it('opens a church to edit it, and says when it is saved', async () => {
+  it('opens a church to edit it, and goes back to the list once it is saved', async () => {
     await setUp({ id: '1' });
     expect(requestedId()).toBe('1');
     expect(page.querySelector('h1')!.textContent).toContain('Church in Madrid');
@@ -157,11 +162,10 @@ describe('DashboardChurchPage', () => {
     );
     await submitForm();
     expect(success).toHaveBeenCalledWith('Madrid centre was saved.');
-    expect(page.querySelector('h1')!.textContent).toContain('Madrid centre');
-    expect(navigate).not.toHaveBeenCalled();
+    expect(navigate).toHaveBeenCalledWith(['/dashboard/churches'], { replaceUrl: true });
   });
 
-  it('opens the new church once it is added', async () => {
+  it('goes back to the list once a new church is added', async () => {
     await setUp();
     service.create.mockReturnValue(of(MADRID));
     const values = {
@@ -178,8 +182,7 @@ describe('DashboardChurchPage', () => {
     }
     await submitForm();
     expect(success).toHaveBeenCalledWith('Church in Madrid was added.');
-    // replaceUrl: "back" goes to the list, not to an empty form
-    expect(navigate).toHaveBeenCalledWith(['/dashboard/churches', '1'], { replaceUrl: true });
+    expect(navigate).toHaveBeenCalledWith(['/dashboard/churches'], { replaceUrl: true });
   });
 
   it('moves the church to the trash after the confirmation, and goes to the list', async () => {
@@ -214,6 +217,8 @@ describe('DashboardChurchPage', () => {
     const text = page.textContent!;
     expect(text).toContain('Spain');
     expect(text).toContain('/churches/madrid');
+    expect(text).toContain('Prayer');
+    expect(text).toContain('Sunday at 11:00');
     expect(page.querySelectorAll('[data-description] p')).toHaveLength(2);
   });
 
@@ -224,9 +229,23 @@ describe('DashboardChurchPage', () => {
     city.dispatchEvent(new Event('input'));
 
     countries.status.set('error');
+    meetingTypes.status.set('error');
     await fixture.whenStable();
     expect(page.querySelector('#church-city')).toBe(city);
     expect(city.value).toBe('Madrid norte');
+  });
+
+  it('waits for the lists before opening the form', async () => {
+    await setUp({ id: '1' });
+    fixture.destroy();
+    // As httpResource with a default value: it already has [] while it loads
+    meetingTypes.value.set([]);
+    meetingTypes.status.set('loading');
+    fixture = TestBed.createComponent(DashboardChurchPage);
+    page = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    expect(page.querySelector('form')).toBeNull();
+    expect(page.textContent).toContain('Loading');
   });
 
   it('says so when the church is gone', async () => {

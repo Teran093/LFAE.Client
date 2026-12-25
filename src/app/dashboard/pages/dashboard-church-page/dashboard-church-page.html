@@ -22,12 +22,16 @@
       text="Someone may have moved it to the trash, where an owner can restore it."
       icon="phosphorChurch"
     ></app-empty-state>
-  } @else if ((isNew || church()) && languages()?.length && countries()) {
+  } @else if (
+    (isNew || church()) && languages()?.length && countries() && meetingTypes();
+    as meetingTypes
+  ) {
     @if (canEdit()) {
       <app-church-form
         [church]="church()"
         [languages]="languages()!"
         [countries]="countries()!"
+        [meetingTypes]="meetingTypes"
         (saved)="onSaved($event)"
       ></app-church-form>
     } @else if (church(); as church) {
@@ -35,6 +39,7 @@
         [church]="church"
         [languages]="languages()!"
         [countries]="countries()!"
+        [meetingTypes]="meetingTypes"
       ></app-church-details>
     }
   } @else if (hasFailed()) {

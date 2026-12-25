@@ -2,6 +2,8 @@ import { Component, computed, input } from '@angular/core';
 import { CountrySummary } from '../../../core/models/country';
 import { DashboardChurch } from '../../../core/models/dashboard-church';
 import { Language } from '../../../core/models/language';
+import { MeetingTypeSummary } from '../../../core/models/meeting-type';
+import { formatService } from '../../../shared/utils/churches';
 import { formatCoordinates } from '../../../shared/utils/coordinates';
 
 /** A church to read, for the people who can't edit it. */
@@ -14,6 +16,15 @@ export class ChurchDetails {
   public readonly church = input.required<DashboardChurch>();
   public readonly languages = input.required<Language[]>();
   public readonly countries = input.required<CountrySummary[]>();
+  public readonly meetingTypes = input.required<MeetingTypeSummary[]>();
+
+  /** The meetings with their type's name, e.g. "Sunday at 10:00". */
+  protected readonly meetings = computed(() =>
+    this.church().meetings.map(({ meetingTypeId, weekday, startTime }) => ({
+      type: this.meetingTypes().find((type) => type.id === meetingTypeId)?.name,
+      when: formatService({ day: weekday, time: startTime }),
+    })),
+  );
 
   protected readonly countryName = computed(() => {
     const code = this.church().countryCode;

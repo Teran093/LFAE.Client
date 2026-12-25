@@ -7,6 +7,7 @@ import { AuthService } from '../../../core/services/auth.service';
 import { CountryService } from '../../../core/services/country.service';
 import { DashboardChurchService } from '../../../core/services/dashboard-church.service';
 import { LanguageService } from '../../../core/services/language.service';
+import { MeetingTypeService } from '../../../core/services/meeting-type.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
@@ -39,10 +40,12 @@ export class DashboardChurchPage {
   private readonly notifications = inject(NotificationService);
   private readonly languageList = inject(LanguageService).languages;
   private readonly countryList = inject(CountryService).countries;
+  private readonly meetingTypeList = inject(MeetingTypeService).meetingTypes;
 
   /** The form's lists: undefined until they load, and kept if a later reload fails. */
   protected readonly languages = lastValue(this.languageList);
   protected readonly countries = lastValue(this.countryList);
+  protected readonly meetingTypes = lastValue(this.meetingTypeList);
 
   /** Undefined on /churches/new. */
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? undefined;
@@ -59,7 +62,12 @@ export class DashboardChurchPage {
     return error instanceof AppError && error.code === 'RESOURCE_NOT_FOUND';
   });
 
-  private readonly resources = [this.languageList, this.countryList, this.detail];
+  private readonly resources = [
+    this.languageList,
+    this.countryList,
+    this.meetingTypeList,
+    this.detail,
+  ];
   protected readonly hasFailed = computed(() =>
     this.resources.some((resource) => resource.error()),
   );
@@ -79,6 +87,7 @@ export class DashboardChurchPage {
   constructor() {
     // Another page or person may have changed them. It does nothing while they are still loading
     this.countryList.reload();
+    this.meetingTypeList.reload();
   }
 
   /** Loads again only what failed. */
@@ -91,14 +100,10 @@ export class DashboardChurchPage {
   }
 
   protected onSaved(church: DashboardChurch): void {
-    if (this.isNew) {
-      this.notifications.success(`${this.nameOf(church)} was added.`); // TODO: i18n
-      // replaceUrl: "back" goes to the list, not to an empty form
-      void this.router.navigate(['/dashboard/churches', church.id], { replaceUrl: true });
-      return;
-    }
-    this.detail.set(church);
-    this.notifications.success(`${this.nameOf(church)} was saved.`); // TODO: i18n
+    // TODO: i18n
+    this.notifications.success(`${this.nameOf(church)} was ${this.isNew ? 'added' : 'saved'}.`);
+    // replaceUrl: the browser's "back" doesn't return to a form that is already finished
+    void this.router.navigate(['/dashboard/churches'], { replaceUrl: true });
   }
 
   protected askToMove(): void {

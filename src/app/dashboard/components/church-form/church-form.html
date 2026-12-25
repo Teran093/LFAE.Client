@@ -11,7 +11,7 @@
 </ng-template>
 
 <!-- novalidate: the form shows its own messages instead of the browser's bubbles -->
-<form novalidate class="flex flex-col gap-6" (submit)="save($event)">
+<form novalidate data-church class="flex flex-col gap-6" (submit)="save($event)">
   <section aria-labelledby="church-place-title" class="dash-panel flex flex-col gap-5 p-5 sm:p-8">
     <h2 id="church-place-title" class="font-display text-2xl font-bold">Place</h2>
 
@@ -137,6 +137,12 @@
       ></ng-container>
     </div>
   </section>
+
+  <app-church-meetings
+    [meetings]="churchForm.meetings"
+    [types]="types()"
+    (typeWanted)="typeDialog.open()"
+  ></app-church-meetings>
 
   <section aria-labelledby="church-texts-title" class="dash-panel flex flex-col gap-5 p-5 sm:p-8">
     <div>
@@ -303,3 +309,10 @@
     </app-button>
   </div>
 </form>
+
+<!-- Outside the form above: a form can't hold another one -->
+<app-meeting-type-form-dialog
+  #typeDialog
+  [languages]="languages()"
+  (created)="useNewType($event)"
+></app-meeting-type-form-dialog>

@@ -64,7 +64,7 @@
         @apply translate-y-0.5 -rotate-135;
       }
       &::picker(select) {
-        @apply my-1 max-h-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-muted bg-panel p-1 text-ink shadow-lg;
+        @apply my-1 max-h-92 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-muted bg-panel p-1 text-ink shadow-lg;
       }
 
       & option {

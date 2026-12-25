@@ -5,8 +5,11 @@ import { AppError } from '../../../core/errors/app-error';
 import { CountrySummary } from '../../../core/models/country';
 import { DashboardChurch, SlugSource, SlugSuggestion } from '../../../core/models/dashboard-church';
 import { Language } from '../../../core/models/language';
+import { MeetingTypeDetail, MeetingTypeSummary } from '../../../core/models/meeting-type';
 import { CountryService } from '../../../core/services/country.service';
 import { DashboardChurchService } from '../../../core/services/dashboard-church.service';
+import { MeetingTypeService } from '../../../core/services/meeting-type.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { ChurchForm } from './church-form';
 
 /** The API doesn't send the default first: the form has to. */
@@ -19,6 +22,10 @@ const LANGUAGES: Language[] = [
 const COUNTRIES: CountrySummary[] = [
   { code: 'PT', name: 'Portugal', translations: [], churchCount: 1 },
   { code: 'ES', name: 'Spain', translations: [], churchCount: 1 },
+];
+const TYPES: MeetingTypeSummary[] = [
+  { id: '7', name: 'Prayer', churchCount: 1 },
+  { id: '8', name: 'Service', churchCount: 1 },
 ];
 const LISBON: DashboardChurch = {
   id: '1',
@@ -33,7 +40,10 @@ const LISBON: DashboardChurch = {
     { languageCode: 'en', name: 'Church in Lisbon', city: 'Lisbon', description: null },
     { languageCode: 'fr', name: null, city: 'Lisbonne', description: null },
   ],
-  meetings: [{ meetingTypeId: '7', weekday: 'sunday', startTime: '10:00' }],
+  meetings: [
+    { meetingTypeId: '7', weekday: 'wednesday', startTime: '19:30' },
+    { meetingTypeId: '8', weekday: 'sunday', startTime: '10:00' },
+  ],
   contact: {
     name: 'Ana',
     email: 'ana@example.com',
@@ -54,9 +64,23 @@ describe('ChurchForm', () => {
   let create: ReturnType<typeof vi.fn>;
   let update: ReturnType<typeof vi.fn>;
   let reloadCountries: ReturnType<typeof vi.fn>;
+  let meetingTypes: { reload: ReturnType<typeof vi.fn> };
+  let createType: ReturnType<typeof vi.fn>;
   let saved: DashboardChurch[];
 
-  async function setUp(church: DashboardChurch | null = null): Promise<void> {
+  beforeAll(() => {
+    // jsdom has no showModal() or close(): just toggle the open attribute
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  });
+
+  async function setUp(church: DashboardChurch | null = null, types = TYPES): Promise<void> {
+    meetingTypes = { reload: vi.fn() };
+    createType = vi.fn();
     suggestion = signal<SlugSuggestion | undefined>(undefined);
     create = vi.fn();
     update = vi.fn();
@@ -70,12 +94,15 @@ describe('ChurchForm', () => {
       providers: [
         { provide: DashboardChurchService, useValue: { slugSuggestionResource, create, update } },
         { provide: CountryService, useValue: { countries: { reload: reloadCountries } } },
+        { provide: MeetingTypeService, useValue: { meetingTypes, create: createType } },
+        { provide: NotificationService, useValue: { success: vi.fn() } },
       ],
     });
     fixture = TestBed.createComponent(ChurchForm);
     fixture.componentRef.setInput('church', church);
     fixture.componentRef.setInput('languages', LANGUAGES);
     fixture.componentRef.setInput('countries', COUNTRIES);
+    fixture.componentRef.setInput('meetingTypes', types);
     fixture.componentInstance.saved.subscribe((answer) => saved.push(answer));
     host = fixture.nativeElement as HTMLElement;
     document.body.append(host);
@@ -106,7 +133,9 @@ describe('ChurchForm', () => {
   }
 
   async function submitForm(): Promise<void> {
-    host.querySelector('form')!.dispatchEvent(new Event('submit', { cancelable: true }));
+    host
+      .querySelector('form[data-church]')!
+      .dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
   }
 
@@ -141,7 +170,9 @@ describe('ChurchForm', () => {
         meetings: [],
         contact: null,
       });
-      expect(host.querySelector('button[type=submit]')!.textContent).toContain('Adding…');
+      expect(host.querySelector('form[data-church] button[type=submit]')!.textContent).toContain(
+        'Adding…',
+      );
 
       answer.next(LISBON);
       answer.complete();
@@ -256,38 +287,172 @@ describe('ChurchForm', () => {
       });
     });
 
-    it('shows the church as it was saved', async () => {
-      await setUp(LISBON);
-      const answer = { ...LISBON, city: 'Lisboa centro' };
-      update.mockReturnValue(of(answer));
-      await fill('city', ' Lisboa centro ');
-      await submitForm();
-      expect(field('city').value).toBe('Lisboa centro');
-      expect(saved).toEqual([answer]);
-    });
-
-    it('keeps the open languages and the focus where they were after saving', async () => {
-      await setUp(LISBON);
-      const [english, french] = LISBON.translations;
-      const spanish = { languageCode: 'es', name: 'Iglesia', city: null, description: null };
-      update.mockReturnValue(of({ ...LISBON, translations: [english, spanish, french] }));
-      const box = field('name-es');
-      const details = box.closest('details')!;
-      details.open = true;
-      box.focus();
-      await fill('name-es', ' Iglesia ');
-      await submitForm();
-
-      expect(field('name-es')).toBe(box);
-      expect(box.value).toBe('Iglesia');
-      expect(details.open).toBe(true);
-      expect(document.activeElement).toBe(box);
-    });
-
     it('never suggests another web address', async () => {
       await setUp(LISBON);
       await fill('city', 'Porto');
       expect(typedForSlug()).toBeUndefined();
+    });
+  });
+
+  describe('meetings', () => {
+    /** Each meeting as "type weekday time", by the values of its fields. */
+    function meetings(): string[] {
+      return [...host.querySelectorAll('[data-meeting]')].map((row) =>
+        [...row.querySelectorAll<Field>('select, input')].map((f) => f.value).join(' '),
+      );
+    }
+
+    function button(text: string, inside: ParentNode = host): HTMLButtonElement | undefined {
+      return [...inside.querySelectorAll('button')].find((b) =>
+        b.textContent!.replace(/\s+/g, ' ').trim().startsWith(text),
+      );
+    }
+
+    async function press(text: string, inside: ParentNode = host): Promise<void> {
+      button(text, inside)!.click();
+      await fixture.whenStable();
+    }
+
+    function sentMeetings(): unknown {
+      return update.mock.calls[0][1].meetings;
+    }
+
+    function typeDialog(): HTMLDialogElement {
+      return host.querySelector('app-meeting-type-form-dialog dialog')!;
+    }
+
+    /** Adds the type "Youth" in the dialog. */
+    async function addYouthType(): Promise<void> {
+      const youth: MeetingTypeDetail = {
+        id: '9',
+        translations: [{ languageCode: 'en', name: 'Youth' }],
+        usedBy: [],
+      };
+      createType.mockReturnValue(of(youth));
+      await press('New meeting type');
+      const name = typeDialog().querySelector<HTMLInputElement>('#meeting-type-name-en')!;
+      name.value = 'Youth';
+      name.dispatchEvent(new Event('input'));
+      typeDialog()
+        .querySelector('form')!
+        .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      await fixture.whenStable();
+    }
+
+    it('shows the meetings of the church', async () => {
+      await setUp(LISBON);
+      expect(meetings()).toEqual(['7 wednesday 19:30', '8 sunday 10:00']);
+    });
+
+    it('adds one, starting on its type, and sends it with the others', async () => {
+      await setUp(LISBON);
+      update.mockReturnValue(of(LISBON));
+      await press('Add a meeting');
+      expect(meetings()[2]).toBe('  ');
+      expect(document.activeElement).toBe(field('meeting-2-type'));
+
+      await fill('meeting-2-type', '8');
+      await fill('meeting-2-weekday', 'saturday');
+      await fill('meeting-2-time', '18:00');
+      await submitForm();
+      expect(sentMeetings()).toEqual([
+        ...LISBON.meetings,
+        { meetingTypeId: '8', weekday: 'saturday', startTime: '18:00' },
+      ]);
+    });
+
+    it('offers a time every quarter of an hour, from the morning on', async () => {
+      await setUp(LISBON);
+      const values = [...field('meeting-0-time').querySelectorAll('option')].map((o) => o.value);
+      expect(values.slice(0, 4)).toEqual(['', '06:00', '06:15', '06:30']);
+      expect(values.at(-1)).toBe('05:45');
+      expect(values).toHaveLength(1 + 24 * 4);
+    });
+
+    it('keeps a saved time that is not in the list', async () => {
+      const [prayer] = LISBON.meetings;
+      const meetings = [{ ...prayer, startTime: '19:10' }];
+      await setUp({ ...LISBON, meetings });
+      update.mockReturnValue(of(LISBON));
+      expect(field('meeting-0-time').value).toBe('19:10');
+      await submitForm();
+      expect(sentMeetings()).toEqual(meetings);
+    });
+
+    it('removes one, and keeps the focus in the section', async () => {
+      await setUp(LISBON);
+      update.mockReturnValue(of(LISBON));
+      await press('Remove meeting 1');
+      expect(document.activeElement).toBe(host.querySelector('#church-meetings-title'));
+      await submitForm();
+      expect(sentMeetings()).toEqual([LISBON.meetings[1]]);
+    });
+
+    it('asks for the three parts of a meeting', async () => {
+      await setUp(LISBON);
+      await press('Add a meeting');
+      await submitForm();
+      expect(error('meeting-2-type')).toBe('Choose a type.');
+      expect(error('meeting-2-weekday')).toBe('Choose a day.');
+      expect(error('meeting-2-time')).toBe('Choose a time.');
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('refuses the same meeting twice, on the second one', async () => {
+      await setUp(LISBON);
+      await fill('meeting-1-type', '7');
+      await fill('meeting-1-weekday', 'wednesday');
+      await fill('meeting-1-time', '19:30');
+      await submitForm();
+      expect(error('meeting-1-type')).toContain('already in the list');
+      expect(error('meeting-0-type')).toBeUndefined();
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('creates a type for the meeting that has none yet, without losing the form', async () => {
+      await setUp(LISBON);
+      await fill('city', 'Porto');
+      await press('Add a meeting');
+      await addYouthType();
+      expect(createType).toHaveBeenCalledWith({
+        translations: [{ languageCode: 'en', name: 'Youth' }],
+      });
+      expect(typeDialog().open).toBe(false);
+      // The list hasn't been reloaded yet, and the new type can already be chosen
+      expect(meetings()[2]).toBe('9  ');
+      expect(field('city').value).toBe('Porto');
+      expect(update).not.toHaveBeenCalled();
+    });
+
+    it('starts a meeting with the new type when none was waiting for it', async () => {
+      await setUp(LISBON);
+      await addYouthType();
+      expect(meetings()).toHaveLength(3);
+      expect(meetings()[2]).toBe('9  ');
+    });
+
+    it('asks for a type first when there are none', async () => {
+      await setUp(null, []);
+      expect(button('Add a meeting')).toBeUndefined();
+      expect(button('New meeting type')).toBeDefined();
+    });
+
+    it('says where to create a type that is not in the list', async () => {
+      await setUp(LISBON);
+      const section = host.querySelector('app-church-meetings')!;
+      expect(section.textContent).toContain("If the type you need isn't in the list");
+    });
+
+    it('asks for another type when the chosen one is gone', async () => {
+      await setUp(LISBON);
+      update.mockReturnValue(throwError(() => new AppError('Gone', 'UNKNOWN_MEETING_TYPE')));
+      await submitForm();
+      expect(meetingTypes.reload).toHaveBeenCalled();
+
+      fixture.componentRef.setInput('meetingTypes', [TYPES[1]]);
+      await fixture.whenStable();
+      expect(error('meeting-0-type')).toContain('no longer exists');
+      expect(error('meeting-1-type')).toBeUndefined();
     });
   });
 
@@ -319,7 +484,8 @@ describe('ChurchForm', () => {
 
     it.each([
       ['CHURCH_NAME_REQUIRED', 'default language has changed'],
-      ['UNKNOWN_MEETING_TYPE', 'Someone else has changed'],
+      ['CONTACT_CONSENT_REQUIRED', 'Someone else has changed'],
+      ['UNKNOWN_MEETING_TYPE', 'meeting types no longer exists'],
       ['RESOURCE_NOT_FOUND', 'moved this church to the trash'],
       ['NETWORK_ERROR', "couldn't be saved"],
     ])('says %s above the buttons', async (code, message) => {

@@ -30,6 +30,22 @@
     </dl>
   </section>
 
+  <section aria-labelledby="church-meetings-title" class="dash-panel p-5 sm:p-8">
+    <h2 id="church-meetings-title" class="font-display text-2xl font-bold">Weekly meetings</h2>
+    @if (meetings().length) {
+      <ul class="dash-rows mt-2">
+        @for (meeting of meetings(); track $index) {
+          <li class="py-3 last:pb-0">
+            <p class="font-semibold">{{ meeting.type }}</p>
+            <p class="text-muted">{{ meeting.when }}</p>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="mt-2 text-muted">No meetings yet.</p>
+    }
+  </section>
+
   <section aria-labelledby="church-texts-title" class="dash-panel p-5 sm:p-8">
     <h2 id="church-texts-title" class="font-display text-2xl font-bold">Texts</h2>
     <div class="dash-rows mt-2">

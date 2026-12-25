@@ -20,26 +20,38 @@ import {
   submit,
   TreeValidationResult,
   validate,
+  validateTree,
 } from '@angular/forms/signals';
 import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../../core/errors/app-error';
 import { CountrySummary } from '../../../core/models/country';
 import { DashboardChurch, SlugSource } from '../../../core/models/dashboard-church';
 import { Language } from '../../../core/models/language';
+import { MeetingTypeDetail, MeetingTypeSummary } from '../../../core/models/meeting-type';
 import { CountryService } from '../../../core/services/country.service';
 import { DashboardChurchService } from '../../../core/services/dashboard-church.service';
+import { MeetingTypeService } from '../../../core/services/meeting-type.service';
 import { Button } from '../../../shared/components/button/button';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { parseCoordinates } from '../../../shared/utils/coordinates';
 import { notBlank } from '../../../shared/utils/form-validators';
-import { ChurchFormModel, toFormModel, toRequest } from './church-form-model';
+import { ChurchMeetings } from '../church-meetings/church-meetings';
+import { MeetingTypeFormDialog } from '../meeting-type-form-dialog/meeting-type-form-dialog';
+import { ChurchFormModel, ChurchMeetingModel, toFormModel, toRequest } from './church-form-model';
 
 /**
- * Adds a church or edits it, except for its meetings, contact and photos. It reads its inputs only
- * when it is created, so a list that reloads meanwhile never erases what the person typed.
+ * Adds a church or edits it, except for its contact and photos. It fills the fields only when it is
+ * created, so a list that reloads meanwhile never erases what the person typed.
  */
 @Component({
-  imports: [Button, FormField, IconDirective, NgTemplateOutlet],
+  imports: [
+    Button,
+    ChurchMeetings,
+    FormField,
+    IconDirective,
+    MeetingTypeFormDialog,
+    NgTemplateOutlet,
+  ],
   selector: 'app-church-form',
   templateUrl: './church-form.html',
   host: { class: 'block' },
@@ -47,17 +59,27 @@ import { ChurchFormModel, toFormModel, toRequest } from './church-form-model';
 export class ChurchForm implements OnInit {
   private readonly churchService = inject(DashboardChurchService);
   private readonly countryService = inject(CountryService);
+  private readonly meetingTypeList = inject(MeetingTypeService).meetingTypes;
 
   /** The church to edit; null to add one. */
   public readonly church = input.required<DashboardChurch | null>();
   public readonly languages = input.required<Language[]>();
   public readonly countries = input.required<CountrySummary[]>();
+  public readonly meetingTypes = input.required<MeetingTypeSummary[]>();
   /** The church as the API saved it. */
   public readonly saved = output<DashboardChurch>();
 
   /** A failure that belongs to no field (network, server error), shown above the button. */
   protected readonly formError = signal<string | null>(null);
   protected readonly defaultLanguage = computed(() => this.languages().find((l) => l.isDefault));
+
+  /** Types created from this form: they can be chosen before the list comes back with them. */
+  private readonly createdTypes = signal<MeetingTypeSummary[]>([]);
+  protected readonly types = computed(() => {
+    const listed = new Set(this.meetingTypes().map((type) => type.id));
+    const missing = this.createdTypes().filter((type) => !listed.has(type.id));
+    return [...this.meetingTypes(), ...missing];
+  });
 
   private readonly model = signal<ChurchFormModel>(toFormModel(null, []));
 
@@ -75,6 +97,23 @@ export class ChurchForm implements OnInit {
             message: 'Enter two numbers with a comma between them, like 38.7223, -9.1393.',
           }
         : undefined,
+    );
+    applyEach(path.meetings, (item) => {
+      required(item.meetingTypeId, { message: 'Choose a type.' });
+      validate(item.meetingTypeId, ({ value }) =>
+        value() && !this.types().some((type) => type.id === value())
+          ? { kind: 'unknownType', message: 'This type no longer exists. Choose another one.' }
+          : undefined,
+      );
+      required(item.weekday, { message: 'Choose a day.' });
+      required(item.startTime, { message: 'Choose a time.' });
+    });
+    validateTree(path.meetings, ({ value, fieldTree }) =>
+      repeatedMeetings(value()).map((index) => ({
+        fieldTree: fieldTree[index].meetingTypeId,
+        kind: 'repeated',
+        message: 'This meeting is already in the list. Change it or remove it.',
+      })),
     );
     applyEach(path.translations, (item) => {
       maxLength(item.name, 150, { message: 'Use 150 characters or fewer.' });
@@ -134,6 +173,22 @@ export class ChurchForm implements OnInit {
     this.isSlugTyped = (event.target as HTMLInputElement).value !== '';
   }
 
+  /** Gives the new type to the first meeting without one, or starts a meeting with it. */
+  protected useNewType(type: MeetingTypeDetail): void {
+    // Its first name is the one in the default language
+    const name = type.translations[0].name;
+    this.createdTypes.update((types) => [...types, { id: type.id, name, churchCount: 0 }]);
+
+    const meetings = this.model().meetings;
+    const waiting = meetings.findIndex((meeting) => !meeting.meetingTypeId);
+    if (waiting >= 0) {
+      this.churchForm.meetings[waiting].meetingTypeId().value.set(type.id);
+    } else {
+      const added: ChurchMeetingModel = { meetingTypeId: type.id, weekday: '', startTime: '' };
+      this.churchForm.meetings().value.set([...meetings, added]);
+    }
+  }
+
   /** Sends the whole church; errors the API finds go next to their field or above the button. */
   protected async save(event: Event): Promise<void> {
     event.preventDefault();
@@ -156,22 +211,7 @@ export class ChurchForm implements OnInit {
     const answer = await firstValueFrom(
       church ? this.churchService.update(church.id, body) : this.churchService.create(body),
     );
-    this.showSaved(answer);
     this.saved.emit(answer);
-  }
-
-  /**
-   * Shows the texts as they were stored (trimmed). Each language keeps its item, copied with
-   * `...current`: Signal Forms recognises it, so its fields aren't drawn again and lose the focus.
-   */
-  private showSaved(church: DashboardChurch): void {
-    const saved = toFormModel(church, this.languages());
-    const translations = this.model().translations.map((current) => {
-      const { languageCode } = current;
-      const texts = saved.translations.find((item) => item.languageCode === languageCode);
-      return { ...current, ...(texts ?? { name: '', city: '', description: '' }) };
-    });
-    this.churchForm().reset({ ...saved, translations });
   }
 
   /** Puts a failed save next to the field it is about, otherwise above the button. */
@@ -208,8 +248,12 @@ export class ChurchForm implements OnInit {
           );
           return undefined;
         case 'UNKNOWN_MEETING_TYPE':
+          // Once the list comes back without it, the meeting's own field says so too
+          this.meetingTypeList.reload();
+          this.formError.set('One of the meeting types no longer exists. Choose another one.');
+          return undefined;
         case 'CONTACT_CONSENT_REQUIRED':
-          // Both come from what this form sends back untouched, so it is out of date
+          // The form sends the contact back untouched, so it is out of date
           this.formError.set(
             'Someone else has changed this church meanwhile. Reload the page and try again.',
           );
@@ -223,4 +267,19 @@ export class ChurchForm implements OnInit {
     this.formError.set("The church couldn't be saved. Check your connection and try again.");
     return undefined;
   }
+}
+
+/** The places in the list of the meetings that repeat an earlier one: same type, day and time. */
+function repeatedMeetings(meetings: ChurchMeetingModel[]): number[] {
+  const seen = new Set<string>();
+  const repeated: number[] = [];
+  meetings.forEach(({ meetingTypeId, weekday, startTime }, index) => {
+    const isComplete = meetingTypeId && weekday && startTime;
+    const key = `${meetingTypeId} ${weekday} ${startTime}`;
+    if (isComplete && seen.has(key)) {
+      repeated.push(index);
+    }
+    seen.add(key);
+  });
+  return repeated;
 }
