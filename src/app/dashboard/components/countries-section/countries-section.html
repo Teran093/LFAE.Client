@@ -1,0 +1,96 @@
+<!-- TODO: i18n (all strings in this file) -->
+<section aria-labelledby="countries-title" class="flex flex-col gap-4">
+  <div>
+    <!-- tabindex: takes the focus after a delete, when the pressed button is gone -->
+    <h2
+      #title
+      id="countries-title"
+      tabindex="-1"
+      class="font-display text-2xl font-bold outline-none"
+    >
+      Countries
+    </h2>
+    <p class="mt-1 text-muted">The countries a church can be in.</p>
+  </div>
+
+  @if (countries.error()) {
+    <div
+      role="alert"
+      class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+    >
+      <p>The countries couldn't be loaded. Check your connection and try again.</p>
+      <app-button (clicked)="countries.reload()">Try again</app-button>
+    </div>
+  } @else if (countries.isLoading() && !list().length) {
+    <p role="status" class="dash-panel px-5 py-8 text-muted">Loading countries…</p>
+  } @else if (list().length) {
+    <ul class="dash-panel dash-rows">
+      @for (country of list(); track country.code) {
+        <li
+          data-country
+          class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-4 sm:grid-cols-[auto_minmax(0,1fr)_8rem_auto]"
+        >
+          <span
+            class="grid size-10 place-items-center rounded-lg bg-select font-display font-bold text-ink"
+          >
+            {{ country.code }}
+          </span>
+
+          <div class="min-w-0">
+            <p class="font-semibold wrap-break-word">{{ country.name }}</p>
+            @if (otherNames(country); as names) {
+              <p class="text-muted wrap-break-word">{{ names }}</p>
+            }
+          </div>
+
+          <!-- Under the name on phones, its own column from sm up -->
+          <div class="col-start-2 row-start-2 sm:col-start-3 sm:row-start-1">
+            @if (country.churchCount > 0) {
+              <button
+                type="button"
+                class="text-link min-h-11 cursor-pointer"
+                (click)="showChurches(country)"
+              >
+                {{ country.churchCount }} {{ country.churchCount === 1 ? "church" : "churches" }}
+                <span class="sr-only">in {{ country.name }}</span>
+              </button>
+            } @else {
+              <span class="text-muted">No churches</span>
+            }
+          </div>
+
+          @if (isOwner()) {
+            <button
+              type="button"
+              class="dash-icon-button col-start-3 row-start-1 sm:col-start-4"
+              (click)="askToDelete(country)"
+            >
+              <span appIcon="phosphorTrash" [size]="20"></span>
+              <span class="sr-only">Delete {{ country.name }}</span>
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-empty-state
+      heading="No countries yet"
+      text="Churches need a country, so add at least one."
+      icon="phosphorGlobe"
+    ></app-empty-state>
+  }
+</section>
+
+<app-country-churches-dialog></app-country-churches-dialog>
+
+<app-confirm-dialog
+  [heading]="'Delete ' + (countryToDelete()?.name ?? '') + '?'"
+  confirmLabel="Delete"
+  busyLabel="Deleting…"
+  [danger]="true"
+  [busy]="isDeleting()"
+  [error]="deleteError()"
+  (confirmed)="delete()"
+>
+  It's removed in every language, and new churches can't choose it. You can add it again later.
+</app-confirm-dialog>

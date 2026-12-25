@@ -2,13 +2,13 @@
 <div class="dash-page">
   <header>
     <h1 class="dash-title">Languages and countries</h1>
-    <p class="dash-lead">Choose which languages the website offers and which one it opens in.</p>
+    <p class="dash-lead">Choose the website's languages and the countries a church can be in.</p>
   </header>
-  <!-- TODO: rebuild as a list (option A) when this page gets its full design; countries are still missing -->
+  <!-- TODO: rebuild as a list (option A) when this page gets its full design -->
   <div class="flex gap-4">
     <!-- Languages list -->
     <section class="dash-panel flex basis-xs flex-col gap-5 p-5">
-      <h2>Languages</h2>
+      <h2 class="font-display text-2xl font-bold">Languages</h2>
       <div class="flex flex-col gap-3">
         @if (languages.isLoading()) {
           <div>
@@ -80,4 +80,6 @@
       </div>
     </section>
   </div>
+
+  <app-countries-section></app-countries-section>
 </div>

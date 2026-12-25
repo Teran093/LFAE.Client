@@ -27,7 +27,7 @@ export class CountryService {
   /**
    * The names and churches of the country `code` returns; no request while it returns undefined.
    * Call it where `inject()` works (e.g. a component's field): the resource is destroyed with
-   * that component, so a dialog opened again never shows old data.
+   * that component. It only loads when the code changes; call its `reload()` to refresh.
    */
   public detailResource(
     code: () => string | undefined,

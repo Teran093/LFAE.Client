@@ -5,11 +5,12 @@ import { Language, LanguageUpdate } from '../../../core/models/language';
 import { SelectOption } from '../../../shared/components/select-option/select-option';
 import { Checkbox } from '../../../shared/components/checkbox/checkbox';
 import { Button } from '../../../shared/components/button/button';
+import { CountriesSection } from '../../components/countries-section/countries-section';
 import { AppIconName } from '../../../shared/directives/icon.directive';
 
-/** Languages of the website: which ones are active and which one is the default. */
+/** The website's languages (which are active, which is the default) and its countries. */
 @Component({
-  imports: [Select, SelectOption, Checkbox, Button],
+  imports: [Select, SelectOption, Checkbox, Button, CountriesSection],
   selector: 'app-dashboard-languages-page',
   templateUrl: './dashboard-languages-page.html',
 })

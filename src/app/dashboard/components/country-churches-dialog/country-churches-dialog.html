@@ -1,0 +1,44 @@
+<!-- TODO: i18n (all strings in this file) -->
+<dialog #dialog class="dash-dialog" aria-labelledby="country-churches-title">
+  @if (country(); as country) {
+    <div class="flex flex-col gap-5 p-6 sm:p-8">
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <h2 id="country-churches-title" class="font-display text-2xl font-bold">
+            Churches in {{ country.name }}
+          </h2>
+          <p class="mt-1 text-muted">
+            A country can only be deleted when it has no churches. Those in the trash count too.
+          </p>
+        </div>
+        <button type="button" class="dash-icon-button -mt-1 -mr-2" (click)="close()">
+          <span appIcon="phosphorX" [size]="20"></span>
+          <span class="sr-only">Close</span>
+        </button>
+      </div>
+
+      @if (detail.isLoading()) {
+        <p role="status" class="text-muted">Loading churches…</p>
+      } @else if (detail.error()) {
+        <div
+          role="alert"
+          class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+        >
+          <p>The churches couldn't be loaded. Check your connection and try again.</p>
+          <app-button (clicked)="detail.reload()">Try again</app-button>
+        </div>
+      } @else {
+        <ul class="dash-rows">
+          @for (church of churches(); track church.id) {
+            <li class="py-3 first:pt-0 last:pb-0">
+              <p class="font-semibold">{{ church.name }}</p>
+              <p class="text-muted">{{ church.city }}</p>
+            </li>
+          } @empty {
+            <li>No church uses this country now.</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</dialog>
