@@ -30,7 +30,8 @@ export class SelectOption<T> {
 
   protected selected = computed(() => {
     const father = this.father();
-    return !!father && this.value() !== undefined && father.value() === this.value();
+    // undefined counts too: it's the value of an "All" or "None" option
+    return !!father && father.value() === this.value();
   });
 
   protected classes = computed(() => {

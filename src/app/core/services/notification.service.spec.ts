@@ -28,6 +28,20 @@ describe('NotificationService', () => {
     ]);
   });
 
+  it.each([
+    'UNKNOWN_COUNTRY_CODE',
+    'COUNTRY_EXISTS',
+    'COUNTRY_NAME_REQUIRED',
+    'COUNTRY_NAME_TAKEN',
+    'COUNTRY_IN_USE',
+    'DUPLICATE_LANGUAGE',
+  ])('has its own message for %s', (code) => {
+    service.showErrorByCode(code, 'Fallback.');
+
+    const text = service.toasts()[0].text;
+    expect(['An unexpected error occurred.', 'Fallback.', 'Unknown error']).not.toContain(text);
+  });
+
   it('keeps only the three newest', () => {
     ['1', '2', '3', '4'].forEach((text) => service.success(text));
 

@@ -45,6 +45,41 @@
     @apply min-h-11 w-full rounded-lg border border-muted bg-panel px-3.5 text-base text-ink placeholder:text-muted focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink;
   }
 
+  /*
+   * A <select class="dash-input">: its list looks like the rest of the dashboard, and the browser
+   * still handles the keyboard and screen readers. Browsers without base-select show their own list.
+   */
+  @supports (appearance: base-select) {
+    select.dash-input {
+      &,
+      &::picker(select) {
+        appearance: base-select;
+      }
+      @apply flex items-center gap-2;
+
+      &::picker-icon {
+        @apply ml-auto size-2 shrink-0 -translate-y-0.5 rotate-45 border-r-2 border-b-2 border-muted transition-[rotate,translate] duration-150 content-[''] motion-reduce:transition-none;
+      }
+      &:open::picker-icon {
+        @apply translate-y-0.5 -rotate-135;
+      }
+      &::picker(select) {
+        @apply my-1 max-h-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-lg border border-muted bg-panel p-1 text-ink shadow-lg;
+      }
+
+      & option {
+        @apply flex min-h-11 cursor-pointer items-center gap-3 rounded-md px-3 py-2 whitespace-normal hover:bg-select focus-visible:bg-select focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink;
+      }
+      & option:checked {
+        @apply font-semibold;
+      }
+      /* The check goes after the text, as in app-select */
+      & option::checkmark {
+        @apply order-1 ml-auto;
+      }
+    }
+  }
+
   /* Role pill. Owner: gold text and border, never a gold tint behind gold text (it drops under 4.5:1) */
   .dash-pill {
     @apply inline-flex items-center rounded-full border px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap;
@@ -74,6 +109,27 @@
   /* Small square button with only an icon (close); give it an sr-only label */
   .dash-icon-button {
     @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-muted transition-colors duration-150 hover:bg-select hover:text-ink focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none;
+  }
+
+  /*
+   * On/off button (role="switch"); give it an sr-only label. The button is 44px tall for easy
+   * tapping, the track is ::before and the knob ::after. On: filled, with the knob to the right.
+   */
+  .dash-switch {
+    @apply relative h-11 w-12 shrink-0 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-ink;
+
+    &::before {
+      @apply absolute inset-x-0 top-1/2 h-7 -translate-y-1/2 rounded-full border-2 border-muted bg-panel transition-colors duration-150 content-[''] motion-reduce:transition-none;
+    }
+    &::after {
+      @apply absolute top-1/2 left-1.5 size-4 -translate-y-1/2 rounded-full bg-muted transition-[translate,background-color] duration-150 content-[''] motion-reduce:transition-none;
+    }
+    &[aria-checked="true"]::before {
+      @apply border-ink bg-ink;
+    }
+    &[aria-checked="true"]::after {
+      @apply translate-x-5 bg-panel;
+    }
   }
 
   /* Confirm button of an action that takes access away; sized like app-button (medium) */

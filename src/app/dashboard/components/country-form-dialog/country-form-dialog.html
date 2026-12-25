@@ -1,0 +1,111 @@
+<!-- TODO: i18n (all strings in this file) -->
+<!-- cdkScrollable: the open list of countries follows its field when the dialog scrolls -->
+<dialog #dialog cdkScrollable class="dash-dialog" aria-labelledby="country-form-title">
+  <div class="flex flex-col gap-6 p-6 sm:p-8">
+    <div class="flex items-start justify-between gap-4">
+      <h2 id="country-form-title" class="min-w-0 font-display text-2xl font-bold wrap-break-word">
+        {{ editing() ? "Edit " + editing()?.name : "Add a country" }}
+      </h2>
+      <button type="button" class="dash-icon-button -mt-1 -mr-2" (click)="close()">
+        <span appIcon="phosphorX" [size]="20"></span>
+        <span class="sr-only">Close</span>
+      </button>
+    </div>
+
+    <!-- novalidate: the form shows its own messages instead of the browser's bubbles -->
+    <form novalidate class="flex flex-col gap-6" (submit)="save($event)">
+      @if (!editing()) {
+        @if (codes.error()) {
+          <div
+            role="alert"
+            class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+          >
+            <p>The countries couldn't be loaded. Check your connection and try again.</p>
+            <app-button (clicked)="codes.reload()">Try again</app-button>
+          </div>
+        } @else {
+          @let code = countryForm.code();
+          <div class="flex flex-col gap-2">
+            <label for="country-code" class="font-semibold">Country</label>
+            <app-combobox
+              inputId="country-code"
+              [placeholder]="codes.isLoading() ? 'Loading countries…' : 'Type to search'"
+              [options]="countryOptions()"
+              [formField]="countryForm.code"
+              [describedBy]="code.touched() && code.invalid() ? 'country-code-error' : null"
+              (valueChange)="fillNames($event)"
+            ></app-combobox>
+            @if (code.touched() && code.errors().length) {
+              <p id="country-code-error" class="font-semibold text-danger-text">
+                {{ code.errors()[0].message }}
+              </p>
+            }
+          </div>
+        }
+      }
+
+      @if (countryForm.translations.length) {
+        <fieldset class="flex flex-col gap-4" aria-describedby="country-names-hint">
+          <legend class="font-semibold">Names</legend>
+          <p id="country-names-hint" class="text-muted">
+            @if (!editing()) {
+              These are suggestions, so check them before saving.
+            }
+            Only {{ defaultLanguage()?.name }} is required: a language left empty shows that name.
+          </p>
+          <!-- Tracked by field, not by language: another country has new fields, and an input tied to
+               an old one breaks the page (NG01904) -->
+          @for (item of countryForm.translations; track item) {
+            @let language = item.languageCode().value();
+            @let name = item.name();
+            @let id = "country-name-" + language;
+            @let hasError = name.touched() && name.invalid();
+            <div class="flex flex-col gap-2">
+              <label [for]="id" class="font-semibold">{{ languageName(language) }}</label>
+              <input
+                type="text"
+                autocomplete="off"
+                class="dash-input"
+                [id]="id"
+                [attr.lang]="language"
+                [formField]="item.name"
+                [attr.aria-required]="language === defaultLanguage()?.code"
+                [attr.aria-invalid]="hasError"
+                [attr.aria-describedby]="
+                  hasError ? id + '-error' : suggested().has(language) ? id + '-hint' : null
+                "
+              />
+              @if (hasError) {
+                <p [id]="id + '-error'" class="font-semibold text-danger-text">
+                  {{ name.errors()[0].message }}
+                </p>
+              } @else if (suggested().has(language)) {
+                <p [id]="id + '-hint'" class="text-sm text-muted">
+                  A suggestion, not saved yet. Check it before saving.
+                </p>
+              }
+            </div>
+          }
+        </fieldset>
+      }
+
+      <!-- Always in the page, so screen readers announce the message when it appears -->
+      <div role="alert" data-form-error>
+        @if (formError(); as message) {
+          <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">{{ message }}</p>
+        }
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-3">
+        <app-button [outline]="true" (clicked)="close()">Cancel</app-button>
+        <app-button type="submit">
+          @if (editing()) {
+            {{ countryForm().submitting() ? "Saving…" : "Save names" }}
+          } @else {
+            {{ countryForm().submitting() ? "Adding…" : "Add country" }}
+          }
+        </app-button>
+      </div>
+    </form>
+  </div>
+</dialog>

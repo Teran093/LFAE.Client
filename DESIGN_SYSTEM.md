@@ -190,6 +190,10 @@ never a large background.
   (the Google logo by "Last signed in", a broken link for "Not linked to Google").
   A deactivated user shows a hollow dot and the word "Deactivated"; don't fade the row (faded
   text fails AA).
+- **Lists to choose from:** a native `<select class="dash-input">` (its list is styled with
+  `base-select`), or `app-combobox` when there are too many options to scroll, as it has a search.
+- **On/off settings:** `<button role="switch" class="dash-switch">`, saved at once and confirmed by
+  a toast, next to the state in words. See `languages-section`.
 - **Role pills:** owner = `tertiary` text and 1 px `tertiary` border on the panel (a gold tint
   behind gold text drops below 4.5:1); editor = ink text and an ink border on `select`;
   contributor = ink text and a `muted` border. Classes: `.dash-pill .dash-pill-<role>`.

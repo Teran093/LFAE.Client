@@ -12,7 +12,8 @@ export type ActivityAction =
   | 'deactivate'
   | 'activate'
   | 'sessions_revoke'
-  | 'google_unlink';
+  | 'google_unlink'
+  | 'default_change';
 
 /** Why a Google sign-in was refused. Only owners see it; the person is just told "no access". */
 export type LoginRejectionReason =

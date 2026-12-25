@@ -1,5 +1,5 @@
 import { ActivityAction, ActivityEntry } from '../core/models/activity';
-import { describeActivity } from './activity-labels';
+import { ACTIVITY_KINDS, describeActivity } from './activity-labels';
 
 /** A line by Isaac on the user Ana, with this action. */
 function line(action: ActivityAction, changes: Partial<ActivityEntry> = {}): ActivityEntry {
@@ -37,10 +37,29 @@ describe('describeActivity', () => {
     expect(read(line(action))).toBe(sentence);
   });
 
-  it('names the kind of target when it is not a user', () => {
-    expect(read(line('update', { targetType: 'language', targetName: 'Português' }))).toBe(
-      'Isaac edited the language Português',
-    );
+  it('names the kind of target when it is a country', () => {
+    const entry = line('update', { targetType: 'country', targetId: 'BE', targetName: 'Belgium' });
+    expect(read(entry)).toBe('Isaac edited the country Belgium');
+  });
+
+  it.each<[ActivityAction, string]>([
+    ['activate', 'Isaac turned on the language French'],
+    ['deactivate', 'Isaac turned off the language French'],
+    ['default_change', 'Isaac made French the default language'],
+    // Lines from before the API told these changes apart
+    ['update', 'Isaac edited the language French'],
+  ])('%s on a language', (action, sentence) => {
+    const language = { targetType: 'language', targetId: 'fr', targetName: 'French' };
+    expect(read(line(action, language))).toBe(sentence);
+  });
+
+  it('always names a language in English, whatever the default was when it was logged', () => {
+    const entry = line('activate', {
+      targetType: 'language',
+      targetId: 'en',
+      targetName: 'Anglais',
+    });
+    expect(read(entry)).toBe('Isaac turned on the language English');
   });
 
   it('describes sign-ins without a target', () => {
@@ -64,5 +83,12 @@ describe('describeActivity', () => {
     expect(read(line('delete', { userId: null, userDisplayName: null }))).toBe(
       'The system deleted Ana',
     );
+  });
+});
+
+describe('ACTIVITY_KINDS', () => {
+  it('lets owners filter by countries', () => {
+    const chip = ACTIVITY_KINDS.find((kind) => kind.label === 'Countries');
+    expect(chip?.filter).toEqual({ targetType: 'country' });
   });
 });

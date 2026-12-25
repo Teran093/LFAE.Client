@@ -72,6 +72,15 @@ keyboard). Still to do: look at each one in the browser, read its code and adjus
 - [ ] `footer`
 - [ ] `public-layout`: `scrollToTop` (the skip link and the scroll area are reviewed).
 
+## Design review
+
+- [ ] **A full design review of the whole site with the `frontend-design` skill** (Isaac, 2026-12-24):
+      every public page, the public layout and the dashboard, for visual direction, typography,
+      layout and anything that reads as a generic template. The brand and product rules in
+      [CLAUDE.md](CLAUDE.md) and [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) win over the skill's defaults.
+      For the future: after the churches adaptation, and before launch. Findings go here as tasks,
+      and each change keeps the "Before finishing UI work" checks (AXE, keyboard, 360/768/1280).
+
 ## Dark mode
 
 Today the dashboard follows the system theme and the public site is light only. The plan, the
@@ -89,6 +98,12 @@ tokens and the measured contrast are in "Dark mode (plan)" in [DESIGN_SYSTEM.md]
 
 ## Dashboard
 
+- [ ] **Make `app-select` work with the keyboard**, in its own branch: the arrows do nothing and Tab
+      skips the options (WCAG 2.1.1). Copy how `app-combobox` does it (`aria-activedescendant`, a
+      list that also opens inside a `<dialog>`), and let a `<label>` name it. Until then only the
+      demo page uses it: use a native `<select class="dash-input">`.
+- [ ] **Make the website's language picker follow the dashboard's languages** once the texts are
+      translated: today `SiteLanguageService` has a fixed list (see its TODO).
 - [ ] **Extract `dash-text-field` and `dash-radio-group` when building the events form.** The
       "Add user" dialog (`user-form-dialog`) writes its label, input, error and radio cards by
       hand. Once the events form needs the same pieces, move them to shared components.
