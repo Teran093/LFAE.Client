@@ -40,8 +40,10 @@ const MADRID: DashboardChurch = {
 /** Just the parts of httpResource the page reads. `undefined`: it has no value. */
 function resource<T>(initial: T | undefined, failure?: unknown) {
   const value = signal(initial);
+  const status = signal(failure ? 'error' : initial === undefined ? 'loading' : 'resolved');
   return {
-    hasValue: () => value() !== undefined,
+    status,
+    hasValue: () => status() !== 'error' && value() !== undefined,
     value,
     set: (next: T) => value.set(next),
     isLoading: () => initial === undefined && !failure,
@@ -53,7 +55,7 @@ function resource<T>(initial: T | undefined, failure?: unknown) {
 describe('DashboardChurchPage', () => {
   let fixture: ComponentFixture<DashboardChurchPage>;
   let page: HTMLElement;
-  let countries: { reload: ReturnType<typeof vi.fn> };
+  let countries: ReturnType<typeof resource<object[]>>;
   let requestedId: () => string | undefined;
   let service: Record<'create' | 'update' | 'moveToTrash', ReturnType<typeof vi.fn>>;
   let success: ReturnType<typeof vi.fn>;
@@ -74,7 +76,9 @@ describe('DashboardChurchPage', () => {
   ): Promise<void> {
     const { id, role = 'editor' } = options;
     const detail = options.detail ?? resource(id ? MADRID : undefined);
-    countries = resource([{ code: 'ES', name: 'Spain', translations: [], churchCount: 1 }]);
+    countries = resource<object[]>([
+      { code: 'ES', name: 'Spain', translations: [], churchCount: 1 },
+    ]);
     service = { create: vi.fn(), update: vi.fn(), moveToTrash: vi.fn() };
     success = vi.fn();
     TestBed.configureTestingModule({
@@ -211,6 +215,18 @@ describe('DashboardChurchPage', () => {
     expect(text).toContain('Spain');
     expect(text).toContain('/churches/madrid');
     expect(page.querySelectorAll('[data-description] p')).toHaveLength(2);
+  });
+
+  it('keeps the form and what is typed when a list fails to reload', async () => {
+    await setUp({ id: '1' });
+    const city = page.querySelector<HTMLInputElement>('#church-city')!;
+    city.value = 'Madrid norte';
+    city.dispatchEvent(new Event('input'));
+
+    countries.status.set('error');
+    await fixture.whenStable();
+    expect(page.querySelector('#church-city')).toBe(city);
+    expect(city.value).toBe('Madrid norte');
   });
 
   it('says so when the church is gone', async () => {

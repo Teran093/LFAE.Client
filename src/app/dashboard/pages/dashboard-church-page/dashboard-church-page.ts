@@ -11,6 +11,7 @@ import { NotificationService } from '../../../core/services/notification.service
 import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { lastValue } from '../../../shared/utils/last-value';
 import { canEditChurches } from '../../../shared/utils/roles';
 import { ChurchDetails } from '../../components/church-details/church-details';
 import { ChurchForm } from '../../components/church-form/church-form';
@@ -36,8 +37,12 @@ export class DashboardChurchPage {
   private readonly router = inject(Router);
   private readonly churchService = inject(DashboardChurchService);
   private readonly notifications = inject(NotificationService);
-  protected readonly languages = inject(LanguageService).languages;
-  protected readonly countries = inject(CountryService).countries;
+  private readonly languageList = inject(LanguageService).languages;
+  private readonly countryList = inject(CountryService).countries;
+
+  /** The form's lists: undefined until they load, and kept if a later reload fails. */
+  protected readonly languages = lastValue(this.languageList);
+  protected readonly countries = lastValue(this.countryList);
 
   /** Undefined on /churches/new. */
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id') ?? undefined;
@@ -54,16 +59,9 @@ export class DashboardChurchPage {
     return error instanceof AppError && error.code === 'RESOURCE_NOT_FOUND';
   });
 
-  /** The form needs all three before it opens: it reads them only once. */
-  protected readonly isReady = computed(
-    () =>
-      this.languages.hasValue() &&
-      this.languages.value().length > 0 &&
-      this.countries.hasValue() &&
-      (this.isNew || this.church() !== null),
-  );
+  private readonly resources = [this.languageList, this.countryList, this.detail];
   protected readonly hasFailed = computed(() =>
-    [this.languages, this.countries, this.detail].some((resource) => resource.error()),
+    this.resources.some((resource) => resource.error()),
   );
 
   protected readonly heading = computed(() => {
@@ -80,12 +78,12 @@ export class DashboardChurchPage {
 
   constructor() {
     // Another page or person may have changed them. It does nothing while they are still loading
-    this.countries.reload();
+    this.countryList.reload();
   }
 
   /** Loads again only what failed. */
   protected retry(): void {
-    for (const resource of [this.languages, this.countries, this.detail]) {
+    for (const resource of this.resources) {
       if (resource.error()) {
         resource.reload();
       }
