@@ -27,25 +27,28 @@
     as meetingTypes
   ) {
     @if (canEdit()) {
-      <app-church-form
-        [church]="church()"
-        [languages]="languages()!"
-        [countries]="countries()!"
-        [meetingTypes]="meetingTypes"
-        (saved)="onSaved($event)"
-      ></app-church-form>
-      @if (church(); as church) {
-        <app-church-photos
-          [church]="church"
+      <!-- inert: what changed while the photos are being saved could be left out -->
+      <div class="flex flex-col gap-6" [attr.inert]="isSavingPhotos() ? '' : null">
+        <app-church-form
+          [church]="church()"
           [languages]="languages()!"
-          (changed)="onPhotosChanged($event)"
+          [countries]="countries()!"
+          [meetingTypes]="meetingTypes"
+          (saved)="onSaved($event)"
+        ></app-church-form>
+        <app-church-photos
+          [church]="loadedChurch() ?? null"
+          [languages]="languages()!"
           (outdated)="detail.reload()"
         ></app-church-photos>
-      } @else {
-        <p class="text-muted">
-          You can add photos once the church is added: open it from the list with its pencil.
-        </p>
-      }
+      </div>
+      <app-save-bar
+        formId="church-form"
+        [label]="church() ? 'Save church' : 'Add church'"
+        [busy]="isBusy()"
+        [status]="saveStatus()"
+        [error]="saveError()"
+      ></app-save-bar>
     } @else if (church(); as church) {
       <app-church-details
         [church]="church"

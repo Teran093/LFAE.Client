@@ -1,8 +1,8 @@
-import { Component, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../../core/errors/app-error';
-import { ChurchPhotoSet, DashboardChurch } from '../../../core/models/dashboard-church';
+import { DashboardChurch } from '../../../core/models/dashboard-church';
 import { AuthService } from '../../../core/services/auth.service';
 import { CountryService } from '../../../core/services/country.service';
 import { DashboardChurchService } from '../../../core/services/dashboard-church.service';
@@ -19,6 +19,7 @@ import { ChurchDetails } from '../../components/church-details/church-details';
 import { ChurchForm } from '../../components/church-form/church-form';
 import { ChurchPhotos } from '../../components/church-photos/church-photos';
 import { ConfirmDialog } from '../../components/confirm-dialog/confirm-dialog';
+import { SaveBar } from '../../components/save-bar/save-bar';
 
 /** One church: a form for owners and editors, only its details for contributors. */
 @Component({
@@ -31,6 +32,7 @@ import { ConfirmDialog } from '../../components/confirm-dialog/confirm-dialog';
     EmptyState,
     IconDirective,
     RouterLink,
+    SaveBar,
   ],
   selector: 'app-dashboard-church-page',
   templateUrl: './dashboard-church-page.html',
@@ -57,9 +59,11 @@ export class DashboardChurchPage {
   protected readonly isNew = this.id === undefined;
   protected readonly detail = this.churchService.detailResource(() => this.id);
   /** Kept if a later reload fails, as the lists above: losing it would close the form. */
-  private readonly loadedChurch = lastValue(this.detail);
+  protected readonly loadedChurch = lastValue(this.detail);
+  /** The church once saved, while its photos are still to be saved. */
+  private readonly savedChurch = signal<DashboardChurch | null>(null);
   /** The church, or null for a new one and until it loads. */
-  protected readonly church = computed(() => this.loadedChurch() ?? null);
+  protected readonly church = computed(() => this.savedChurch() ?? this.loadedChurch() ?? null);
   protected readonly canEdit = computed(() => canEditChurches(this.auth.user()?.role));
 
   protected readonly isGone = computed(() => {
@@ -87,12 +91,27 @@ export class DashboardChurchPage {
 
   /** Saved or in the trash: there is nothing left to lose. */
   private isFinished = false;
+  private isDestroyed = false;
+
+  protected readonly isSavingPhotos = signal(false);
+  private readonly photosError = signal<string | null>(null);
+  /** isLoading: the photos are loaded again when someone else changed them. */
+  protected readonly isBusy = computed(
+    () => (this.form()?.isSaving() ?? false) || this.isSavingPhotos() || this.detail.isLoading(),
+  );
+  protected readonly saveError = computed(() => this.form()?.error() ?? this.photosError());
+  // TODO: i18n
+  protected readonly saveStatus = computed(() => {
+    const isChanged = this.form()?.hasChanges() || this.photos()?.isChanged();
+    return this.photos()?.progress() ?? (isChanged ? 'Unsaved changes' : '');
+  });
 
   /** The move to the trash: its progress and its error. */
   protected readonly isMoving = signal(false);
   protected readonly moveError = signal<string | null>(null);
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => (this.isDestroyed = true));
     // canEdit: once the session ends the form is gone, and nothing can be saved
     inject(UnsavedChangesService).watch(
       () =>
@@ -114,20 +133,27 @@ export class DashboardChurchPage {
     }
   }
 
-  protected onSaved(church: DashboardChurch): void {
+  /** The church is saved; now its photos. If one fails, the page stays open to try again. */
+  protected async onSaved(church: DashboardChurch): Promise<void> {
+    // From here on, saving again changes this church: a new one must not be added twice
+    this.savedChurch.set(church);
+    this.photosError.set(null);
+    this.isSavingPhotos.set(true);
+    const problem = await this.photos()!.save(church.id);
+    this.isSavingPhotos.set(false);
+    if (this.isDestroyed) {
+      return;
+    }
+    if (problem) {
+      // TODO: i18n
+      this.photosError.set(`The church was saved, but not all its photos. ${problem}`);
+      return;
+    }
     this.isFinished = true;
     // TODO: i18n
     this.notifications.success(`${this.nameOf(church)} was ${this.isNew ? 'added' : 'saved'}.`);
     // replaceUrl: the browser's "back" doesn't return to a form that is already finished
     void this.router.navigate(['/dashboard/churches'], { replaceUrl: true });
-  }
-
-  /** Photos are saved on their own: keep them with the church, without touching the form. */
-  protected onPhotosChanged(photos: ChurchPhotoSet): void {
-    const church = this.church();
-    if (church) {
-      this.detail.set({ ...church, ...photos });
-    }
   }
 
   protected askToMove(): void {

@@ -31,7 +31,6 @@ import { MeetingTypeDetail, MeetingTypeSummary } from '../../../core/models/meet
 import { CountryService } from '../../../core/services/country.service';
 import { DashboardChurchService } from '../../../core/services/dashboard-church.service';
 import { MeetingTypeService } from '../../../core/services/meeting-type.service';
-import { Button } from '../../../shared/components/button/button';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { parseCoordinates } from '../../../shared/utils/coordinates';
 import { notBlank } from '../../../shared/utils/form-validators';
@@ -42,12 +41,12 @@ import { MeetingTypeFormDialog } from '../meeting-type-form-dialog/meeting-type-
 import { ChurchFormModel, ChurchMeetingModel, toFormModel, toRequest } from './church-form-model';
 
 /**
- * Adds a church or edits it, except for its photos. It fills the fields only when it is
- * created, so a list that reloads meanwhile never erases what the person typed.
+ * Adds a church or edits it, except for its photos. Its button is outside, in the page's save bar.
+ * It fills the fields when it is created and after saving, so a list that reloads meanwhile never
+ * erases what the person typed.
  */
 @Component({
   imports: [
-    Button,
     ChurchContactSection,
     ChurchMeetings,
     FormField,
@@ -72,8 +71,10 @@ export class ChurchForm implements OnInit {
   /** The church as the API saved it. */
   public readonly saved = output<DashboardChurch>();
 
-  /** A failure that belongs to no field (network, server error), shown above the button. */
-  protected readonly formError = signal<string | null>(null);
+  private readonly formError = signal<string | null>(null);
+  /** A failure that belongs to no field (network, server error): the page shows it. */
+  public readonly error = this.formError.asReadonly();
+
   protected readonly defaultLanguage = computed(() => this.languages().find((l) => l.isDefault));
 
   /** Types created from this form: they can be chosen before the list comes back with them. */
@@ -86,7 +87,7 @@ export class ChurchForm implements OnInit {
 
   private readonly model = signal<ChurchFormModel>(toFormModel(null, []));
   /** The fields as they were at the start, as text, to know whether something is different. */
-  private startedWith = '';
+  private readonly startedWith = signal('');
 
   // TODO: i18n (messages). The limits are those in LFAE.Api's ChurchRequest
   protected readonly churchForm = form(this.model, (path) => {
@@ -141,6 +142,9 @@ export class ChurchForm implements OnInit {
     });
   });
 
+  /** True while the church is sent. */
+  public readonly isSaving = computed(() => this.churchForm().submitting());
+
   /** What to suggest a web address from; undefined until there is something typed. */
   private readonly slugSource = signal<SlugSource | undefined>(undefined);
   private readonly suggestion = this.churchService.slugSuggestionResource(this.slugSource);
@@ -157,13 +161,12 @@ export class ChurchForm implements OnInit {
   }
 
   public ngOnInit(): void {
-    this.churchForm().reset(toFormModel(this.church(), this.languages()));
-    this.startedWith = JSON.stringify(this.model());
+    this.startFrom(this.church());
   }
 
   /** Whether something is different from the start. Undoing a change by hand counts as no change. */
   public hasChanges(): boolean {
-    return JSON.stringify(this.model()) !== this.startedWith;
+    return JSON.stringify(this.model()) !== this.startedWith();
   }
 
   protected languageName(code: string): string {
@@ -201,7 +204,7 @@ export class ChurchForm implements OnInit {
     }
   }
 
-  /** Sends the whole church; errors the API finds go next to their field or above the button. */
+  /** Sends the whole church; errors the API finds go next to their field or next to the button. */
   protected async save(event: Event): Promise<void> {
     event.preventDefault();
     this.formError.set(null);
@@ -217,16 +220,24 @@ export class ChurchForm implements OnInit {
     this.churchForm().errorSummary()[0]?.fieldTree().focusBoundControl();
   }
 
+  /** Fills the fields; what differs from now on is a change. */
+  private startFrom(church: DashboardChurch | null): void {
+    this.churchForm().reset(toFormModel(church, this.languages()));
+    this.startedWith.set(JSON.stringify(this.model()));
+  }
+
   private async send(): Promise<void> {
     const church = this.church();
     const body = toRequest(this.model(), church);
     const answer = await firstValueFrom(
       church ? this.churchService.update(church.id, body) : this.churchService.create(body),
     );
+    // The page stays open while the photos are saved, and longer if one fails
+    this.startFrom(answer);
     this.saved.emit(answer);
   }
 
-  /** Puts a failed save next to the field it is about, otherwise above the button. */
+  /** Puts a failed save next to the field it is about, otherwise next to the button. */
   private saveError(error: unknown): TreeValidationResult {
     if (error instanceof AppError) {
       // The form shows the error itself: the global handler must not notify again

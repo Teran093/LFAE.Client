@@ -1,5 +1,5 @@
 <!-- TODO: i18n (all strings in this file) -->
-<dialog #dialog class="dash-dialog" aria-labelledby="photo-form-title" (cancel)="onCancel($event)">
+<dialog #dialog class="dash-dialog" aria-labelledby="photo-form-title">
   <div class="flex flex-col gap-6 p-6 sm:p-8">
     <div class="flex items-start justify-between gap-4">
       <h2 id="photo-form-title" class="font-display text-2xl font-bold">{{ heading() }}</h2>
@@ -10,13 +10,13 @@
     </div>
 
     <!-- novalidate: the form shows its own messages instead of the browser's bubbles -->
-    <form novalidate class="flex flex-col gap-6" (submit)="save($event)">
+    <form novalidate class="flex flex-col gap-6" (submit)="accept($event)">
       <!-- <img>, not NgOptimizedImage: these addresses are temporary or come from the API -->
       @if (editing(); as photo) {
         <img
           [src]="photo.url"
-          [width]="photo.width"
-          [height]="photo.height"
+          [attr.width]="photo.width"
+          [attr.height]="photo.height"
           alt=""
           class="max-h-72 w-full rounded-lg bg-select object-contain"
         />
@@ -143,22 +143,9 @@
         }
       </div>
 
-      <!-- Always in the page, so screen readers announce the message when it appears -->
-      <div role="alert">
-        @if (formError(); as message) {
-          <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">{{ message }}</p>
-        }
-      </div>
-
       <div class="flex flex-wrap justify-end gap-3">
         <app-button [outline]="true" (clicked)="close()">Cancel</app-button>
-        <app-button type="submit">
-          @if (editing()) {
-            {{ photoForm().submitting() ? "Saving…" : "Save texts" }}
-          } @else {
-            {{ photoForm().submitting() ? "Uploading…" : "Upload photo" }}
-          }
-        </app-button>
+        <app-button type="submit">{{ editing() ? "Done" : "Add photo" }}</app-button>
       </div>
     </form>
   </div>

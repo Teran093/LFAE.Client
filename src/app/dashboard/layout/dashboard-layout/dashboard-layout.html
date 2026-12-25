@@ -48,14 +48,15 @@
   <!--
     The only scrolling element: the window never scrolls (see CLAUDE.md). `relative` keeps absolute
     elements (e.g. sr-only text) inside it: otherwise they make the whole window taller.
-    `cdkScrollable` lets dragged rows scroll it when they reach an edge
+    `cdkScrollable` lets dragged rows scroll it when they reach an edge. The scroll padding keeps the
+    focused field from ending up under a page's save bar
   -->
   <main
     #main
     cdkScrollable
     id="dashboard-main"
     tabindex="-1"
-    class="relative min-h-0 grow overflow-y-auto outline-none"
+    class="relative min-h-0 grow overflow-y-auto outline-none has-[app-save-bar]:scroll-pb-32"
   >
     <router-outlet (activate)="scrollToTop()"></router-outlet>
   </main>

@@ -120,7 +120,7 @@ describe('ChurchForm', () => {
   }
 
   function formAlert(): string {
-    return host.querySelector('[data-form-error]')!.textContent!.trim();
+    return fixture.componentInstance.error() ?? '';
   }
 
   /** Types in a field and leaves it, as a person would. */
@@ -170,14 +170,25 @@ describe('ChurchForm', () => {
         meetings: [],
         contact: null,
       });
-      expect(host.querySelector('form[data-church] button[type=submit]')!.textContent).toContain(
-        'Adding…',
-      );
+      expect(fixture.componentInstance.isSaving()).toBe(true);
 
       answer.next(LISBON);
       answer.complete();
       await fixture.whenStable();
       expect(saved).toEqual([LISBON]);
+      // The form finishes a moment after handing over the answer
+      await new Promise((resolve) => setTimeout(resolve));
+      expect(fixture.componentInstance.isSaving()).toBe(false);
+    });
+
+    it('goes on from what the API saved: it may stay open while the photos are saved', async () => {
+      await setUp();
+      create.mockReturnValue(of(LISBON));
+      await fillRequired();
+      expect(fixture.componentInstance.hasChanges()).toBe(true);
+      await submitForm();
+      expect(fixture.componentInstance.hasChanges()).toBe(false);
+      expect(field('city').value).toBe('Lisboa');
     });
 
     it('sends the type, the address and the coordinates', async () => {
@@ -686,7 +697,7 @@ describe('ChurchForm', () => {
       ['UNKNOWN_MEETING_TYPE', 'meeting types no longer exists'],
       ['RESOURCE_NOT_FOUND', 'moved this church to the trash'],
       ['NETWORK_ERROR', "couldn't be saved"],
-    ])('says %s above the buttons', async (code, message) => {
+    ])('says %s next to the button', async (code, message) => {
       const failure = await refuse(code);
       expect(formAlert()).toContain(message);
       expect(failure.isHandled).toBe(true);

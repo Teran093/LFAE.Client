@@ -1,7 +1,7 @@
 <!-- TODO: i18n (all strings in this file) -->
 <section aria-labelledby="church-photos-title" class="dash-panel flex flex-col gap-6 p-5 sm:p-8">
   <div>
-    <!-- tabindex: takes the focus after deleting a photo, when the pressed button is gone -->
+    <!-- tabindex: takes the focus when the pressed button is gone, and when a photo can't be saved -->
     <h2
       #title
       id="church-photos-title"
@@ -11,15 +11,24 @@
       Photos
     </h2>
     <p class="mt-1 text-muted">
-      They are saved at once, without “Save church”. Only add photos of people who agreed to be
+      The website shows them once you save the church. Only add photos of people who agreed to be
       published.
     </p>
   </div>
 
-  <!-- Always in the page, so screen readers announce the messages when they appear -->
-  <div role="alert" data-photos-error class="empty:hidden">
-    @if (error(); as message) {
-      <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">{{ message }}</p>
+  <!-- Always in the page, so screen readers announce the message when it appears -->
+  <div role="status" class="empty:hidden">
+    @if (lastRemoved(); as removed) {
+      <div
+        data-removed
+        class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg bg-select py-2 pr-2 pl-4"
+      >
+        <p class="min-w-0 wrap-break-word">
+          “{{ textsOf(removed.photo)?.altText }}”
+          {{ removed.photo.file ? "was removed." : "will be deleted when you save." }}
+        </p>
+        <app-button [outline]="true" (clicked)="undoRemove()">Undo</app-button>
+      </div>
     }
   </div>
   <p role="status" data-order-status class="sr-only">{{ orderStatus() }}</p>
@@ -30,12 +39,15 @@
     @if (cover(); as photo) {
       <img
         [src]="photo.url"
-        [width]="photo.width"
-        [height]="photo.height"
+        [attr.width]="photo.width"
+        [attr.height]="photo.height"
         alt=""
         class="max-h-72 w-full rounded-lg bg-select object-contain"
       />
       <p class="wrap-break-word">{{ textsOf(photo)?.altText }}</p>
+      @if (isPending(photo)) {
+        <p class="dash-pill dash-pill-off">Not saved yet</p>
+      }
       <div class="flex flex-wrap items-center gap-3">
         <app-button [outline]="true" (clicked)="photoDialog.open('cover')">
           <span appIcon="phosphorImage" [size]="20"></span>
@@ -45,7 +57,7 @@
           <span appIcon="tablerPencil" [size]="20"></span>
           <span class="sr-only">Edit the texts of the cover</span>
         </button>
-        <button type="button" class="dash-icon-button" (click)="askToDelete(photo)">
+        <button type="button" class="dash-icon-button" (click)="remove('cover', photo)">
           <span appIcon="phosphorTrash" [size]="20"></span>
           <span class="sr-only">Delete cover</span>
         </button>
@@ -80,8 +92,8 @@
           >
             <img
               [src]="photo.url"
-              [width]="photo.width"
-              [height]="photo.height"
+              [attr.width]="photo.width"
+              [attr.height]="photo.height"
               loading="lazy"
               draggable="false"
               alt=""
@@ -91,6 +103,9 @@
               <p data-alt>{{ textsOf(photo)?.altText }}</p>
               @if (textsOf(photo)?.caption; as caption) {
                 <p class="text-sm text-muted">Caption: {{ caption }}</p>
+              }
+              @if (isPending(photo)) {
+                <p class="dash-pill dash-pill-off mt-1">Not saved yet</p>
               }
             </div>
             <div class="flex w-full items-center justify-end sm:w-auto">
@@ -134,7 +149,7 @@
                 <span appIcon="tablerPencil" [size]="20"></span>
                 <span class="sr-only">Edit the texts of photo {{ i + 1 }}</span>
               </button>
-              <button type="button" class="dash-icon-button" (click)="askToDelete(photo)">
+              <button type="button" class="dash-icon-button" (click)="remove('gallery', photo)">
                 <span appIcon="phosphorTrash" [size]="20"></span>
                 <span class="sr-only">Delete photo {{ i + 1 }}</span>
               </button>
@@ -161,20 +176,6 @@
 
 <app-photo-form-dialog
   #photoDialog
-  [churchId]="church().id"
   [languages]="languages()"
-  (saved)="onSaved($event)"
+  (chosen)="onChosen($event)"
 ></app-photo-form-dialog>
-
-<app-confirm-dialog
-  heading="Delete this photo?"
-  confirmLabel="Delete photo"
-  busyLabel="Deleting…"
-  [danger]="true"
-  [busy]="isDeleting()"
-  [error]="deleteError()"
-  (confirmed)="delete()"
->
-  “{{ deleting() ? textsOf(deleting()!)?.altText : "" }}” disappears from the website and can't be
-  recovered.
-</app-confirm-dialog>

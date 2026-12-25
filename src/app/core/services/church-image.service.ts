@@ -5,7 +5,7 @@ import { DashboardImage, ImageKind, ImageTranslation } from '../models/dashboard
 import { API_BASE_URL, backendUnavailableError } from '../tokens/api-base-url';
 
 /**
- * A church's photos. Owners and editors change them, and each change is on the website at once.
+ * A church's photos. Owners and editors change them, and each request is on the website at once.
  * Reading them comes with the church (`DashboardChurchService.detailResource`).
  */
 @Service()

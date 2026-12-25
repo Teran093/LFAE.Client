@@ -12,15 +12,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { applyEach, form, FormField, maxLength, submit, validate } from '@angular/forms/signals';
-import { firstValueFrom } from 'rxjs';
-import { AppError } from '../../../core/errors/app-error';
-import { DashboardImage, ImageKind, ImageTranslation } from '../../../core/models/dashboard-church';
+import { ImageKind, ImageTranslation } from '../../../core/models/dashboard-church';
 import { Language } from '../../../core/models/language';
-import { ChurchImageService } from '../../../core/services/church-image.service';
-import { NotificationService } from '../../../core/services/notification.service';
 import { PhotoConverterService, PhotoError } from '../../../core/services/photo-converter.service';
 import { Button } from '../../../shared/components/button/button';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { PhotoDraft } from '../church-photos/church-photos-model';
 
 /** The API refuses wider photos (IMAGE_TOO_WIDE). Only the cover is shown at full width. */
 const MAX_WIDTH: Record<ImageKind, number> = { cover: 1920, gallery: 1200 };
@@ -32,15 +29,18 @@ interface PhotoTextsModel {
   caption: string;
 }
 
-/** A photo just saved, and where it goes. */
-export interface SavedPhoto {
+/** A photo added or edited in the dialog, and where it goes. */
+export interface ChosenPhoto {
   kind: ImageKind;
-  photo: DashboardImage;
+  photo: PhotoDraft;
 }
 
+/** Makes up ids for the photos the API doesn't have yet. */
+let nextId = 0;
+
 /**
- * Adds a photo to a church, or edits a photo's texts, in a native modal <dialog>. The photo and its
- * description are sent together, so there is never a photo without one.
+ * Chooses a photo for a church, or edits a photo's texts, in a native modal <dialog>. It sends
+ * nothing: the page keeps the photo until the church is saved.
  */
 @Component({
   imports: [Button, FormField, IconDirective],
@@ -53,25 +53,20 @@ export class PhotoFormDialog {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly chooser = viewChild<ElementRef<HTMLElement>>('chooser');
   private readonly injector = inject(Injector);
-  private readonly images = inject(ChurchImageService);
   private readonly converter = inject(PhotoConverterService);
-  private readonly notifications = inject(NotificationService);
 
-  public readonly churchId = input.required<string>();
   public readonly languages = input.required<Language[]>();
-  public readonly saved = output<SavedPhoto>();
+  public readonly chosen = output<ChosenPhoto>();
 
   protected readonly kind = signal<ImageKind>('gallery');
   /** The photo whose texts are edited; null when adding one. */
-  protected readonly editing = signal<DashboardImage | null>(null);
-  /** The chosen photo, ready to upload. */
+  protected readonly editing = signal<PhotoDraft | null>(null);
+  /** The chosen photo, already converted. */
   private readonly photo = signal<Blob | null>(null);
   /** The chosen photo's temporary address, only valid in this tab. */
   protected readonly previewUrl = signal<string | null>(null);
   protected readonly isPreparing = signal(false);
   protected readonly photoError = signal<string | null>(null);
-  /** A failure that belongs to no field, shown above the buttons. */
-  protected readonly formError = signal<string | null>(null);
   protected readonly defaultLanguage = computed(() => this.languages().find((l) => l.isDefault));
 
   // TODO: i18n
@@ -109,11 +104,10 @@ export class PhotoFormDialog {
   }
 
   /** Opens to add a photo, or to edit the texts of `editing`. */
-  public open(kind: ImageKind, editing: DashboardImage | null = null): void {
+  public open(kind: ImageKind, editing: PhotoDraft | null = null): void {
     this.kind.set(kind);
     this.editing.set(editing);
     this.forgetPhoto();
-    this.formError.set(null);
     this.photoForm().reset({ texts: toTextsModel(editing, this.languages()) });
     this.startedWith = JSON.stringify(this.model());
     this.dialog().nativeElement.showModal();
@@ -134,16 +128,7 @@ export class PhotoFormDialog {
   }
 
   protected close(): void {
-    // While it uploads, the result would arrive with the dialog gone
-    if (!this.photoForm().submitting()) {
-      this.dialog().nativeElement.close();
-    }
-  }
-
-  protected onCancel(event: Event): void {
-    if (this.photoForm().submitting()) {
-      event.preventDefault();
-    }
+    this.dialog().nativeElement.close();
   }
 
   protected languageName(code: string): string {
@@ -179,27 +164,18 @@ export class PhotoFormDialog {
     }
   }
 
-  protected async save(event: Event): Promise<void> {
+  protected async accept(event: Event): Promise<void> {
     event.preventDefault();
-    this.formError.set(null);
     const isPhotoMissing = !this.editing() && !this.photo();
     if (isPhotoMissing && !this.photoError()) {
       this.photoError.set(
         this.isPreparing() ? 'Wait until the photo is ready.' : 'Choose a photo.', // TODO: i18n
       );
     }
+    // submit() shows what is missing in the texts, and runs this only when they are right
     await submit(this.photoForm, async () => {
-      if (isPhotoMissing) {
-        return;
-      }
-      try {
-        await this.send();
-      } catch (error) {
-        if (error instanceof AppError) {
-          // The dialog shows the error itself: the global handler must not notify again
-          error.markAsHandled();
-        }
-        this.formError.set(errorMessage(error));
+      if (!isPhotoMissing) {
+        this.handOver();
       }
     });
     if (isPhotoMissing) {
@@ -209,18 +185,24 @@ export class PhotoFormDialog {
     }
   }
 
-  private async send(): Promise<void> {
-    const editing = this.editing();
-    const texts = toTranslations(this.model().texts);
-    const answer = editing
-      ? this.images.updateTexts(this.churchId(), editing.id, texts)
-      : this.images.upload(this.churchId(), this.kind(), this.photo()!, texts);
-    const photo = await firstValueFrom(answer);
-    this.dialog().nativeElement.close();
+  /** Gives the photo to the page and closes. */
+  private handOver(): void {
+    const translations = toTranslations(this.model().texts);
+    const photo: PhotoDraft = {
+      ...(this.editing() ?? {
+        id: `new-${nextId++}`,
+        url: this.previewUrl()!,
+        width: null,
+        height: null,
+        file: this.photo(),
+      }),
+      translations,
+    };
+    // The page shows the preview from now on, so its address must stay valid
+    this.previewUrl.set(null);
     this.forgetPhoto();
-    // TODO: i18n
-    this.notifications.success(editing ? 'The texts were saved.' : 'The photo was added.');
-    this.saved.emit({ kind: this.kind(), photo });
+    this.close();
+    this.chosen.emit({ kind: this.kind(), photo });
   }
 
   /** Drops the chosen photo, also one still being prepared, and frees its memory. */
@@ -241,7 +223,7 @@ export class PhotoFormDialog {
  * One item per active language, the default first, plus the inactive ones with texts: saving
  * replaces all of them, so one left out would be deleted.
  */
-function toTextsModel(photo: DashboardImage | null, languages: Language[]): PhotoTextsModel[] {
+function toTextsModel(photo: PhotoDraft | null, languages: Language[]): PhotoTextsModel[] {
   const saved = new Map(photo?.translations.map((texts) => [texts.languageCode, texts]));
   return [...languages]
     .sort((a, b) => Number(b.isDefault) - Number(a.isDefault))
@@ -275,22 +257,4 @@ function photoProblem(error: unknown): string {
     default:
       return "This file couldn't be opened. Choose a JPG or PNG photo.";
   }
-}
-
-function errorMessage(error: unknown): string {
-  // TODO: i18n
-  if (error instanceof AppError) {
-    switch (error.code) {
-      case 'IMAGE_STORAGE_UNAVAILABLE':
-        return "Photos can't be stored yet. Everything else on this page can be saved.";
-      case 'GALLERY_FULL':
-        return 'The gallery is full. Delete a photo before adding another one.';
-      case 'IMAGE_ALT_REQUIRED':
-        // The form already asks for it, so the default language changed meanwhile
-        return "The website's default language has changed. Reload the page and try again.";
-      case 'RESOURCE_NOT_FOUND':
-        return 'Someone has deleted this photo or moved the church to the trash. Reload the page.';
-    }
-  }
-  return "The photo couldn't be saved. Check your connection and try again.";
 }
