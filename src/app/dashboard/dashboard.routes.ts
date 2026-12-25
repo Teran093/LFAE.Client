@@ -74,7 +74,16 @@ export const DASHBOARD_ROUTES: Routes = [
         canActivate: [roleGuard],
         canDeactivate: [unsavedChangesGuard],
       },
-      comingSoon('churches/trash', 'Trash', ['owner']),
+      {
+        path: 'churches/trash',
+        loadComponent: () =>
+          import('./pages/dashboard-churches-trash-page/dashboard-churches-trash-page').then(
+            (m) => m.DashboardChurchesTrashPage,
+          ),
+        title: 'Trash • Dashboard | LFAE',
+        data: { roles: ['owner'] },
+        canActivate: [roleGuard],
+      },
       // After the two above, or it would take "new" and "trash" for ids
       {
         path: 'churches/:id',

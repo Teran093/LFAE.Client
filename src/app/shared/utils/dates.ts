@@ -14,6 +14,8 @@ const MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 });
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
 /** Day and month of an ISO date as separate parts, for date badges: { day: "5", month: "Dec 2026" }. */
 export function dateBadge(date: string): { day: string; month: string } {
   const value = new Date(date);
@@ -38,4 +40,13 @@ export function formatDateRange(start: string, end?: string): string {
  */
 export function todayIso(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date());
+}
+
+/**
+ * Days from now until an ISO instant, or 0 once it has passed. Part of a day counts as one, so "0"
+ * always means that the time is over.
+ */
+export function daysUntil(instant: string, now = new Date()): number {
+  const milliseconds = new Date(instant).getTime() - now.getTime();
+  return Math.max(0, Math.ceil(milliseconds / MS_PER_DAY));
 }
