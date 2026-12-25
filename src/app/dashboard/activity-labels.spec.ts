@@ -37,11 +37,29 @@ describe('describeActivity', () => {
     expect(read(line(action))).toBe(sentence);
   });
 
-  it.each([
-    ['language', 'Português', 'Isaac edited the language Português'],
-    ['country', 'Belgium', 'Isaac edited the country Belgium'],
-  ])('names the kind of target when it is a %s', (targetType, targetName, sentence) => {
-    expect(read(line('update', { targetType, targetName }))).toBe(sentence);
+  it('names the kind of target when it is a country', () => {
+    const entry = line('update', { targetType: 'country', targetId: 'BE', targetName: 'Belgium' });
+    expect(read(entry)).toBe('Isaac edited the country Belgium');
+  });
+
+  it.each<[ActivityAction, string]>([
+    ['activate', 'Isaac turned on the language French'],
+    ['deactivate', 'Isaac turned off the language French'],
+    ['default_change', 'Isaac made French the default language'],
+    // Lines from before the API told these changes apart
+    ['update', 'Isaac edited the language French'],
+  ])('%s on a language', (action, sentence) => {
+    const language = { targetType: 'language', targetId: 'fr', targetName: 'French' };
+    expect(read(line(action, language))).toBe(sentence);
+  });
+
+  it('always names a language in English, whatever the default was when it was logged', () => {
+    const entry = line('activate', {
+      targetType: 'language',
+      targetId: 'en',
+      targetName: 'Anglais',
+    });
+    expect(read(entry)).toBe('Isaac turned on the language English');
   });
 
   it('describes sign-ins without a target', () => {

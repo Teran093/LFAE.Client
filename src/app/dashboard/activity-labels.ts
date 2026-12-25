@@ -24,11 +24,26 @@ const TARGET_NOUNS: Record<string, string> = {
   country: 'the country ',
 };
 
-/** The line's sentence. Names are the ones stored with the line, not looked up again. */
+/** Names languages in English, the dashboard's language. fallback "none": undefined if unknown. */
+const LANGUAGE_NAMES = new Intl.DisplayNames('en', { type: 'language', fallback: 'none' });
+
+/**
+ * The target's name as stored with the line, except for languages: theirs was stored in the default
+ * language of that moment ("Anglais"), so the same one would show under several names.
+ */
+function targetName(entry: ActivityEntry): string {
+  if (entry.targetType === 'language' && entry.targetId) {
+    return LANGUAGE_NAMES.of(entry.targetId) ?? entry.targetName ?? entry.targetId;
+  }
+  return entry.targetName ?? 'someone';
+}
+
+/** The line's sentence. */
 // TODO: i18n
 export function describeActivity(entry: ActivityEntry): ActivitySentence {
   const actor = entry.userDisplayName ?? 'The system';
-  const target = entry.targetName ?? 'someone';
+  const target = targetName(entry);
+  const isLanguage = entry.targetType === 'language';
   const noun = TARGET_NOUNS[entry.targetType ?? ''] ?? '';
   const sentence = (before: string, after = ''): ActivitySentence => ({
     actor,
@@ -62,13 +77,16 @@ export function describeActivity(entry: ActivityEntry): ActivitySentence {
     case 'role_change':
       return sentence('changed', "'s role");
     case 'deactivate':
-      return sentence('deactivated');
+      return sentence(isLanguage ? 'turned off' : 'deactivated');
     case 'activate':
-      return sentence('reactivated');
+      return sentence(isLanguage ? 'turned on' : 'reactivated');
     case 'sessions_revoke':
       return sentence('signed', ' out everywhere');
     case 'google_unlink':
       return sentence('unlinked', "'s Google account");
+    case 'default_change':
+      // Only languages have a default, and the sentence already says so: no noun
+      return { actor, before: 'made', target, after: ' the default language' };
   }
 }
 
