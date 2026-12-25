@@ -76,6 +76,27 @@
     @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-muted transition-colors duration-150 hover:bg-select hover:text-ink focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none;
   }
 
+  /*
+   * On/off button (role="switch"); give it an sr-only label. The button is 44px tall for easy
+   * tapping, the track is ::before and the knob ::after. On: filled, with the knob to the right.
+   */
+  .dash-switch {
+    @apply relative h-11 w-12 shrink-0 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-ink;
+
+    &::before {
+      @apply absolute inset-x-0 top-1/2 h-7 -translate-y-1/2 rounded-full border-2 border-muted bg-panel transition-colors duration-150 content-[''] motion-reduce:transition-none;
+    }
+    &::after {
+      @apply absolute top-1/2 left-1.5 size-4 -translate-y-1/2 rounded-full bg-muted transition-[translate,background-color] duration-150 content-[''] motion-reduce:transition-none;
+    }
+    &[aria-checked="true"]::before {
+      @apply border-ink bg-ink;
+    }
+    &[aria-checked="true"]::after {
+      @apply translate-x-5 bg-panel;
+    }
+  }
+
   /* Confirm button of an action that takes access away; sized like app-button (medium) */
   .dash-button-danger {
     @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-danger px-4 py-2 font-semibold text-white transition-colors duration-150 select-none hover:bg-[color-mix(in_oklch,var(--color-danger)_85%,black)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink motion-reduce:transition-none;

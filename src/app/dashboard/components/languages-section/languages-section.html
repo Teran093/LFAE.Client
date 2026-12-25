@@ -1,0 +1,110 @@
+<!-- TODO: i18n (all strings in this file) -->
+<section aria-labelledby="languages-title" class="flex flex-col gap-4">
+  <div>
+    <!-- tabindex: takes the focus after changing the default, when the pressed button is gone -->
+    <h2
+      #title
+      id="languages-title"
+      tabindex="-1"
+      class="font-display text-2xl font-bold outline-none"
+    >
+      Languages
+    </h2>
+    <p class="mt-1 text-muted">
+      The languages the website is offered in. The default one is always active.
+    </p>
+  </div>
+
+  @if (languages.error()) {
+    <div
+      role="alert"
+      class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+    >
+      <p>The languages couldn't be loaded. Check your connection and try again.</p>
+      <app-button (clicked)="languages.reload()">Try again</app-button>
+    </div>
+  } @else if (languages.isLoading() && !list().length) {
+    <p role="status" class="dash-panel px-5 py-8 text-muted">Loading languages…</p>
+  } @else {
+    <ul class="dash-panel dash-rows">
+      @for (language of list(); track language.code) {
+        <!-- Fixed column widths, so every row lines up, the default (no switch) too -->
+        <li
+          data-language
+          class="grid min-h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 px-5 py-2.5"
+          [class]="
+            isOwner()
+              ? 'sm:grid-cols-[auto_minmax(0,1fr)_8rem_9rem_3rem]'
+              : 'sm:grid-cols-[auto_minmax(0,1fr)_5rem]'
+          "
+        >
+          <span
+            class="grid size-10 place-items-center rounded-lg bg-select font-display font-bold text-ink uppercase"
+          >
+            {{ language.code }}
+          </span>
+
+          <p class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 font-semibold">
+            {{ language.name }}
+            @if (language.isDefault) {
+              <span class="dash-pill border-ink bg-select text-ink">Default</span>
+            }
+          </p>
+
+          <!-- One line under the name on phones, their own columns from sm up -->
+          <div class="col-start-2 row-start-2 flex flex-wrap items-center gap-x-4 sm:contents">
+            <!-- A dot next to the word: the color is never the only sign -->
+            <span class="inline-flex items-center gap-2">
+              @if (language.active) {
+                <span aria-hidden="true" class="size-2.5 rounded-full bg-success"></span>
+                Active
+              } @else {
+                <span aria-hidden="true" class="size-2.5 rounded-full border-2 border-muted"></span>
+                Off
+              }
+            </span>
+
+            @if (isOwner() && language.active && !language.isDefault) {
+              <button
+                type="button"
+                class="text-link min-h-11 cursor-pointer justify-self-start sm:col-start-4"
+                (click)="askToMakeDefault(language)"
+              >
+                Make <span class="sr-only">{{ language.name }} the </span>default
+              </button>
+            }
+          </div>
+
+          @if (isOwner() && !language.isDefault) {
+            <button
+              type="button"
+              role="switch"
+              class="dash-switch col-start-3 row-start-1 sm:col-start-5"
+              [attr.aria-checked]="language.active"
+              (click)="toggle(language)"
+            >
+              <span class="sr-only">{{ language.name }} active</span>
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<app-confirm-dialog
+  [heading]="'Make ' + (newDefault()?.name ?? '') + ' the default?'"
+  confirmLabel="Make default"
+  busyLabel="Saving…"
+  [busy]="isSaving()"
+  [error]="defaultError()"
+  (confirmed)="makeDefault()"
+>
+  Anything without a translation will show its text in {{ newDefault()?.name }}.
+  @if (unnamedCountries(); as count) {
+    <p class="mt-3 font-semibold text-ink">
+      {{ count }} {{ count === 1 ? "country has" : "countries have" }} no name in
+      {{ newDefault()?.name }}, so the website may show only a code. Add the names first.
+    </p>
+  }
+</app-confirm-dialog>
