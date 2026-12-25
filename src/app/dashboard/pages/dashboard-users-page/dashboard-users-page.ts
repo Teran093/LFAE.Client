@@ -7,6 +7,7 @@ import { DashboardUser } from '../../../core/models/dashboard-user';
 import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { searchText } from '../../../shared/utils/search-text';
 import { ROLE_LABELS } from '../../role-labels';
 import { ChipGroup, ChipOption } from '../../components/chip-group/chip-group';
 import { UserFormDialog } from '../../components/user-form-dialog/user-form-dialog';
@@ -66,7 +67,7 @@ export class DashboardUsersPage {
 
   /** Users that match the search (name or email, ignoring case and accents) and the chosen role. */
   protected readonly searched = computed(() => {
-    const query = this.normalize(this.search());
+    const query = searchText(this.search());
     const role = this.role();
     return this.list().filter((user) => {
       return this.matchesRole(user, role) && this.matchesSearch(user, query);
@@ -110,8 +111,8 @@ export class DashboardUsersPage {
     if (query === '') {
       return true;
     }
-    const nameMatches = this.normalize(user.displayName).includes(query);
-    const emailMatches = this.normalize(user.email).includes(query);
+    const nameMatches = searchText(user.displayName).includes(query);
+    const emailMatches = searchText(user.email).includes(query);
     return nameMatches || emailMatches;
   }
 
@@ -126,14 +127,5 @@ export class DashboardUsersPage {
       case 'unlinked':
         return !user.linkedToGoogle;
     }
-  }
-
-  /** Text ready to compare: trimmed, lowercase, no accents (NFD splits "ã" into "a" + "~"). */
-  private normalize(text: string): string {
-    return text
-      .trim()
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '');
   }
 }
