@@ -1,0 +1,136 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="flex flex-col gap-6">
+  <section aria-labelledby="church-place-title" class="dash-panel p-5 sm:p-8">
+    <h2 id="church-place-title" class="font-display text-2xl font-bold">Place</h2>
+    <dl class="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+      <div>
+        <dt class="text-muted">Type</dt>
+        <dd>{{ church().type === "mission_center" ? "Mission centre" : "Church" }}</dd>
+      </div>
+      <div>
+        <dt class="text-muted">Country</dt>
+        <dd>{{ countryName() }}</dd>
+      </div>
+      <div>
+        <dt class="text-muted">City</dt>
+        <dd>{{ church().city }}</dd>
+      </div>
+      <div>
+        <dt class="text-muted">Address</dt>
+        <dd>{{ church().address ?? "Not published" }}</dd>
+      </div>
+      <div>
+        <dt class="text-muted">Position on the map</dt>
+        <dd>{{ coordinates() ?? "None" }}</dd>
+      </div>
+      <div>
+        <dt class="text-muted">Web address</dt>
+        <dd class="wrap-break-word">/churches/{{ church().slug }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="church-meetings-title" class="dash-panel p-5 sm:p-8">
+    <h2 id="church-meetings-title" class="font-display text-2xl font-bold">Weekly meetings</h2>
+    @if (meetings().length) {
+      <ul class="dash-rows mt-2">
+        @for (meeting of meetings(); track $index) {
+          <li class="py-3 last:pb-0">
+            <p class="font-semibold">{{ meeting.type }}</p>
+            <p class="text-muted">{{ meeting.when }}</p>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="mt-2 text-muted">No meetings yet.</p>
+    }
+  </section>
+
+  <section aria-labelledby="church-contact-title" class="dash-panel p-5 sm:p-8">
+    <h2 id="church-contact-title" class="font-display text-2xl font-bold">Contact</h2>
+    @if (church().contact; as contact) {
+      <dl class="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+        <div>
+          <dt class="text-muted">Name</dt>
+          <dd class="wrap-break-word">{{ contact.name }}</dd>
+        </div>
+        <div>
+          <dt class="text-muted">Email</dt>
+          <dd class="wrap-break-word">{{ contact.email ?? "None" }}</dd>
+        </div>
+        <div>
+          <dt class="text-muted">Phone</dt>
+          <dd>{{ contact.phone ?? "None" }}</dd>
+        </div>
+        <div>
+          <dt class="text-muted">Consent</dt>
+          <dd>Agreed on {{ agreedOn() }}</dd>
+        </div>
+      </dl>
+    } @else {
+      <p class="mt-2 text-muted">No contact yet.</p>
+    }
+  </section>
+
+  <section aria-labelledby="church-texts-title" class="dash-panel p-5 sm:p-8">
+    <h2 id="church-texts-title" class="font-display text-2xl font-bold">Texts</h2>
+    <div class="dash-rows mt-2">
+      @for (item of texts(); track item.languageCode) {
+        <div class="flex flex-col gap-2 py-4 last:pb-0">
+          <h3 class="text-lg">{{ item.language }}</h3>
+          @if (item.name) {
+            <p [attr.lang]="item.languageCode">{{ item.name }}</p>
+          }
+          @if (item.city) {
+            <p class="text-muted">
+              City: <span [attr.lang]="item.languageCode">{{ item.city }}</span>
+            </p>
+          }
+          @if (item.paragraphs.length) {
+            <div
+              data-description
+              class="flex max-w-prose flex-col gap-3"
+              [attr.lang]="item.languageCode"
+            >
+              @for (paragraph of item.paragraphs; track $index) {
+                <p class="whitespace-pre-line">{{ paragraph }}</p>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="church-photos-title" class="dash-panel p-5 sm:p-8">
+    <h2 id="church-photos-title" class="font-display text-2xl font-bold">Photos</h2>
+    @if (photos().length) {
+      <ul class="dash-rows mt-2">
+        @for (photo of photos(); track photo.id) {
+          <li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-4 last:pb-0">
+            <!-- <img>, not NgOptimizedImage: the API's photos have only one size -->
+            <img
+              [src]="photo.url"
+              [width]="photo.width"
+              [height]="photo.height"
+              loading="lazy"
+              alt=""
+              class="h-18 w-24 shrink-0 rounded-md bg-select object-cover"
+            />
+            <div class="min-w-0 flex-1 wrap-break-word">
+              @if (photo.isCover) {
+                <p class="font-semibold">Cover</p>
+              }
+              <p>{{ photo.altText }}</p>
+              @if (photo.caption) {
+                <p class="text-sm text-muted">Caption: {{ photo.caption }}</p>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="mt-2 text-muted">No photos yet.</p>
+    }
+  </section>
+</div>

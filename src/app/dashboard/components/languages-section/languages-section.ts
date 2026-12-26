@@ -15,6 +15,7 @@ import { CountryService } from '../../../core/services/country.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { Button } from '../../../shared/components/button/button';
+import { reloadOnReturn } from '../../../shared/utils/reload-on-return';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 
 /**
@@ -61,6 +62,10 @@ export class LanguagesSection {
       .value()
       .filter((country) => !country.translations.some((t) => t.languageCode === code)).length;
   });
+
+  constructor() {
+    reloadOnReturn(this.languages);
+  }
 
   /** Turns a language on or off at once: it's easy to undo, so there is no confirmation. */
   protected async toggle(language: Language): Promise<void> {

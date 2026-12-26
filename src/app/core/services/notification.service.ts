@@ -1,8 +1,8 @@
 import { Service, signal } from '@angular/core';
 import { ERROR_I18N_KEYS } from '../errors/app-error';
 
-/** A success closes itself after a few seconds; an error stays until the person closes it. */
-export type ToastKind = 'success' | 'error';
+/** An error stays until the person closes it; the others close themselves after a few seconds. */
+export type ToastKind = 'success' | 'info' | 'error';
 
 /** One message on screen. */
 export interface Toast {
@@ -28,6 +28,11 @@ export class NotificationService {
     this.add('success', text);
   }
 
+  /** Tells something that is neither good nor bad ("There are no changes to save."). */
+  public info(text: string): number {
+    return this.add('info', text);
+  }
+
   /** Shows the translated message for an error code, or `fallbackMessage` if it has none. */
   public showErrorByCode(errorCode: string, fallbackMessage?: string): void {
     const i18nKey = ERROR_I18N_KEYS[errorCode] || 'ERRORS.UNKNOWN';
@@ -35,8 +40,8 @@ export class NotificationService {
     this.add('error', this.translateKey(i18nKey, fallbackMessage));
   }
 
-  public showError(message: string): void {
-    this.add('error', message);
+  public showError(message: string): number {
+    return this.add('error', message);
   }
 
   public dismiss(id: number): void {
@@ -45,9 +50,11 @@ export class NotificationService {
 
   // No `alert()`: failed API calls must not pop browser dialogs for visitors.
   // TODO: add app-toaster to the public layout too; until then its errors are only logged.
-  private add(kind: ToastKind, text: string): void {
+  /** Returns the message's id, for dismiss() once it is out of date. */
+  private add(kind: ToastKind, text: string): number {
     const toast: Toast = { id: this.nextId++, kind, text };
     this.list.update((toasts) => [...toasts, toast].slice(-MAX_TOASTS));
+    return toast.id;
   }
 
   private translateKey(key: string, fallback?: string): string {
@@ -89,6 +96,38 @@ export class NotificationService {
       'ERRORS.COUNTRY_IN_USE':
         "This country can't be deleted: it still has churches, perhaps in the trash.",
       'ERRORS.DUPLICATE_LANGUAGE': 'Each language can only appear once.',
+      'ERRORS.CHURCH_NAME_REQUIRED': "Add the church's name in the default language before saving.",
+      'ERRORS.CHURCH_CHANGED':
+        'This church has changed since you opened it. Reload the page and try again.',
+      'ERRORS.CHURCH_SLUG_TAKEN':
+        'Another church already uses this web address. Choose a different one.',
+      'ERRORS.CHURCH_SLUG_IN_TRASH':
+        'A church in the trash uses this web address. Choose a different one, or ask an owner to restore that church.',
+      'ERRORS.CONTACT_CONSENT_REQUIRED':
+        "Record the person's consent before publishing a new contact, email or phone.",
+      'ERRORS.CONSENT_DATE_IN_FUTURE': "The day of the consent can't be in the future.",
+      'ERRORS.DUPLICATE_MEETING': 'The same meeting appears twice. Remove one of them.',
+      'ERRORS.UNKNOWN_MEETING_TYPE':
+        'One of the meeting types no longer exists. Reload the page and try again.',
+      'ERRORS.MEETING_TYPE_NAME_REQUIRED':
+        "Add the meeting type's name in the default language before saving.",
+      'ERRORS.MEETING_TYPE_NAME_TAKEN':
+        'Another meeting type already has this name in the same language.',
+      'ERRORS.MEETING_TYPE_IN_USE':
+        "This meeting type can't be deleted: some churches still use it, perhaps in the trash. Replace it with another one.",
+      'ERRORS.SAME_MEETING_TYPE': 'Choose a different meeting type as the replacement.',
+      'ERRORS.GALLERY_CHANGED': 'Someone else changed these photos. Reload the page and try again.',
+      'ERRORS.GALLERY_FULL': 'The gallery is full. Delete a photo before adding another.',
+      'ERRORS.IMAGE_ALT_REQUIRED': 'Describe the photo in the default language before saving.',
+      'ERRORS.COVER_CAPTION_NOT_ALLOWED': "The cover photo can't have a caption.",
+      'ERRORS.IMAGE_TOO_LARGE': 'The photo is larger than 2 MB. Choose a smaller one.',
+      'ERRORS.IMAGE_TOO_WIDE': 'The photo is too wide. Choose a smaller one.',
+      'ERRORS.IMAGE_NOT_WEBP': "This photo couldn't be read. Choose a different one.",
+      'ERRORS.IMAGE_ANIMATED': "Animated images can't be used. Choose a still photo.",
+      'ERRORS.IMAGE_HAS_METADATA':
+        'The photo still holds private data, such as where it was taken. Choose it again.',
+      'ERRORS.IMAGE_STORAGE_UNAVAILABLE':
+        "Photos can't be uploaded yet. Everything else can be saved.",
     };
     return mockTranslations[key] || fallback || 'Unknown error';
   }

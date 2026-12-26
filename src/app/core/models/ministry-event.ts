@@ -18,8 +18,8 @@ export interface MinistryEvent {
   /** City and country, e.g. "Madrid, Spain". */
   location: string;
   venue?: string;
-  /** Id of the church that hosts the event, when there is one. */
-  churchId?: string;
+  /** Slug of the church that hosts the event, when there is one. */
+  churchSlug?: string;
   status: RegistrationStatus;
   /** Registration form, shown only while registration is open. */
   registrationUrl?: string;

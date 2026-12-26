@@ -1,0 +1,13 @@
+<!-- TODO: i18n (all strings in this file) -->
+<app-confirm-dialog
+  [heading]="'Move ' + (church()?.name ?? 'this church') + ' to the trash?'"
+  confirmLabel="Move to trash"
+  busyLabel="Moving…"
+  [danger]="true"
+  [busy]="isMoving()"
+  [error]="error()"
+  (confirmed)="move()"
+>
+  It disappears from the website at once. An owner can restore it within 90 days; after that, it's
+  deleted for good.
+</app-confirm-dialog>

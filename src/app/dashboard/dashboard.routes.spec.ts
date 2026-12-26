@@ -18,6 +18,18 @@ describe('DASHBOARD_ROUTES', () => {
     }
   });
 
+  it.each([
+    ['churches/new', ['owner', 'editor']],
+    ['churches/trash', ['owner']],
+  ])('opens %s only for %s, before churches/:id takes it', (path, roles) => {
+    const route = layoutRoutes().get(path)!;
+    expect(route.canActivate).toContain(roleGuard);
+    expect(route.data?.['roles']).toEqual(roles);
+
+    const paths = [...layoutRoutes().keys()];
+    expect(paths.indexOf(path)).toBeLessThan(paths.indexOf('churches/:id'));
+  });
+
   it('gives every sidebar link the same roles as its route', () => {
     const links = DASHBOARD_NAV.flatMap((group) => group.links);
     for (const link of links) {

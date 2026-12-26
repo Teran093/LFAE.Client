@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   DOCUMENT,
+  effect,
   ElementRef,
   inject,
   Injector,
@@ -82,7 +83,7 @@ export class ContactForm {
   private turnstileStarted = false;
 
   protected readonly languages = inject(SiteLanguageService).languages;
-  protected readonly churches = inject(ChurchService).all;
+  protected readonly churches = inject(ChurchService).list;
   protected readonly email = CONTACT_EMAIL;
   protected readonly model = signal<ContactModel>({ ...EMPTY });
   protected readonly status = signal<SendStatus>('idle');
@@ -125,11 +126,10 @@ export class ContactForm {
   });
 
   constructor() {
-    // Coming from a church (/contact-us?church=gijon), the form opens with that church chosen.
-    // Set after the first render: on a fresh page load the <select> must have its options first.
-    const churchId = inject(ActivatedRoute).snapshot.queryParamMap.get('church');
-    if (churchId && this.churches().some((church) => church.id === churchId)) {
-      afterNextRender(() => this.model.update((model) => ({ ...model, church: churchId })));
+    // Coming from a church (/contact-us?church=gijon), the form opens with that church chosen
+    const slug = inject(ActivatedRoute).snapshot.queryParamMap.get('church');
+    if (slug) {
+      this.chooseOnceLoaded(slug);
     }
     // Leaving the page must not leave the widget (and its timers) behind
     inject(DestroyRef).onDestroy(() => {
@@ -170,6 +170,21 @@ export class ContactForm {
   protected focusField(event: Event, id: string): void {
     event.preventDefault();
     this.document.getElementById(id)?.focus();
+  }
+
+  /** The list arrives after the form, and the <select> must have its options before its value. */
+  private chooseOnceLoaded(slug: string): void {
+    const choosing = effect(() => {
+      if (!this.churches().length) {
+        return;
+      }
+      choosing.destroy();
+      if (this.churches().some((church) => church.slug === slug)) {
+        afterNextRender(() => this.model.update((model) => ({ ...model, church: slug })), {
+          injector: this.injector,
+        });
+      }
+    });
   }
 
   private async send(): Promise<void> {

@@ -2,10 +2,10 @@ import { afterNextRender, Component, DestroyRef, inject, input, output } from '@
 import { Toast as ToastMessage } from '../../../core/services/notification.service';
 import { IconDirective } from '../../directives/icon.directive';
 
-/** How long a success stays on screen, while nobody hovers or focuses it. */
-const SUCCESS_MS = 6000;
+/** How long a message stays on screen, while nobody hovers or focuses it. */
+const VISIBLE_MS = 6000;
 
-/** One message of `app-toaster`. A success closes itself; an error waits for its close button. */
+/** One message of `app-toaster`. It closes itself; an error waits for its close button. */
 @Component({
   imports: [IconDirective],
   selector: 'app-toast',
@@ -34,11 +34,11 @@ export class Toast {
   }
 
   protected startTimer(): void {
-    if (this.toast().kind !== 'success' || this.hovered || this.focused) {
+    if (this.toast().kind === 'error' || this.hovered || this.focused) {
       return;
     }
     this.stopTimer();
-    this.timer = setTimeout(() => this.dismissed.emit(), SUCCESS_MS);
+    this.timer = setTimeout(() => this.dismissed.emit(), VISIBLE_MS);
   }
 
   protected stopTimer(): void {

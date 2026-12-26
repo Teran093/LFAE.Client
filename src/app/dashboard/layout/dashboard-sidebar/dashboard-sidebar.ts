@@ -3,6 +3,7 @@ import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { AuthService } from '../../../core/services/auth.service';
+import { UnsavedChangesService } from '../../../core/services/unsaved-changes.service';
 import { AppError } from '../../../core/errors/app-error';
 import { DASHBOARD_DEV_LINK, DASHBOARD_NAV, visibleGroups } from '../dashboard-links';
 import { ROLE_LABELS } from '../../role-labels';
@@ -20,6 +21,7 @@ export class DashboardSidebar {
 
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly unsavedChanges = inject(UnsavedChangesService);
 
   protected readonly user = this.auth.user;
   protected readonly groups = computed(() => visibleGroups(DASHBOARD_NAV, this.user()?.role));
@@ -33,9 +35,13 @@ export class DashboardSidebar {
   protected readonly signOutFailed = signal(false);
 
   /** Ends the session on the server, then shows the login page. */
-  protected signOut(): void {
+  protected async signOut(): Promise<void> {
     // Not disabled while it runs: a disabled button would drop the keyboard focus
     if (this.signingOut()) {
+      return;
+    }
+    // Asked here, before the session ends: the route's guard would be too late
+    if (!(await this.unsavedChanges.canLeave())) {
       return;
     }
     this.signingOut.set(true);

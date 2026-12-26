@@ -1,0 +1,93 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="dash-page max-w-4xl">
+  <header class="flex flex-col items-start gap-2">
+    <a routerLink="/dashboard/churches" class="text-link inline-flex min-h-11 items-center gap-2">
+      <span appIcon="phosphorArrowLeftBold" [size]="16"></span>
+      All churches
+    </a>
+    <div>
+      <h1 #title tabindex="-1" class="dash-title outline-none">Trash</h1>
+      <p class="dash-lead">
+        Churches here aren't on the website. After 90 days, the weekly clean-up deletes them for
+        good.
+      </p>
+    </div>
+  </header>
+
+  <!-- Always in the page, so screen readers announce the message when it appears -->
+  <div role="alert" data-error class="empty:hidden">
+    @if (error(); as message) {
+      <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-4">{{ message }}</p>
+    }
+  </div>
+
+  @if (churches.error()) {
+    <div
+      role="alert"
+      class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+    >
+      <p>The trash couldn't be loaded. Check your connection and try again.</p>
+      <app-button (clicked)="churches.reload()">Try again</app-button>
+    </div>
+  } @else if (list().length) {
+    <ul class="dash-panel dash-rows">
+      @for (item of list(); track item.church.id) {
+        <li
+          data-church
+          class="flex flex-col gap-4 px-5 py-4 md:flex-row md:items-center md:justify-between md:gap-6"
+        >
+          <div class="min-w-0">
+            <p class="font-semibold wrap-break-word">{{ item.church.name }}</p>
+            <p class="text-muted wrap-break-word">
+              {{ item.church.city }}, {{ item.church.country.name }}
+            </p>
+            <p class="mt-1 text-sm text-muted">
+              Moved here
+              @if (item.church.deletedByName) {
+                by {{ item.church.deletedByName }}
+              }
+              on {{ item.church.deletedAt | date: "d MMM y" }}
+            </p>
+            <p
+              class="mt-1 text-sm"
+              [class.font-semibold]="item.isSoon"
+              [class.text-muted]="!item.isSoon"
+            >
+              {{ item.timeLeft }}
+            </p>
+          </div>
+          <div class="flex shrink-0 flex-wrap gap-3">
+            <app-button (clicked)="restore(item.church)">
+              {{ restoringId() === item.church.id ? "Restoring…" : "Restore" }}
+              <span class="sr-only">{{ item.church.name }}</span>
+            </app-button>
+            <app-button [outline]="true" (clicked)="askToDelete(item.church)">
+              Delete for good
+              <span class="sr-only">{{ item.church.name }}</span>
+            </app-button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else if (churches.isLoading()) {
+    <p role="status" class="dash-panel px-5 py-8 text-muted">Loading the trash…</p>
+  } @else {
+    <app-empty-state
+      heading="The trash is empty"
+      text="Churches moved to the trash wait here for 90 days, in case you need them back."
+      icon="phosphorTrash"
+    ></app-empty-state>
+  }
+</div>
+
+<app-confirm-dialog
+  [heading]="'Delete ' + (deleting()?.name ?? 'this church') + ' for good?'"
+  confirmLabel="Delete for good"
+  busyLabel="Deleting…"
+  [danger]="true"
+  [busy]="isDeleting()"
+  [error]="deleteError()"
+  (confirmed)="deleteForGood()"
+>
+  Its texts, meetings and photos are deleted too. This can't be undone.
+</app-confirm-dialog>

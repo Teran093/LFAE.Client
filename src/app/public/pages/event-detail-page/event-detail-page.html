@@ -37,7 +37,7 @@
           {{ event.location }}
           @if (church(); as church) {
             <br />
-            <app-text-link [link]="'/churches/' + church.id">{{ church.name }}</app-text-link>
+            <app-text-link [link]="'/churches/' + church.slug">{{ church.name }}</app-text-link>
           }
         </dd>
       </div>

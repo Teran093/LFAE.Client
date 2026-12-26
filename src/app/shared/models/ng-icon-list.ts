@@ -5,6 +5,8 @@ import {
   simpleYoutube,
 } from '@ng-icons/simple-icons';
 import {
+  phosphorArrowDown,
+  phosphorArrowUp,
   phosphorArrowUpRight,
   phosphorBrowser,
   phosphorCalendarBlank,
@@ -14,6 +16,7 @@ import {
   phosphorClock,
   phosphorClockCounterClockwise,
   phosphorCopy,
+  phosphorDotsSixVertical,
   phosphorEmpty,
   phosphorEnvelope,
   phosphorEnvelopeSimple,
@@ -21,7 +24,9 @@ import {
   phosphorFolderOpen,
   phosphorGlobe,
   phosphorHandHeart,
+  phosphorHandsPraying,
   phosphorHouse,
+  phosphorImage,
   phosphorList,
   phosphorMagnifyingGlass,
   phosphorMapPin,
@@ -36,6 +41,7 @@ import {
   phosphorTranslate,
   phosphorTrash,
   phosphorUsers,
+  phosphorInfo,
   phosphorWarningCircle,
   phosphorX,
 } from '@ng-icons/phosphor-icons/regular';
@@ -65,12 +71,17 @@ import { lucideHome } from '@ng-icons/lucide';
  */
 export const NG_ICON_LIST = {
   // Phosphor icons
+  phosphorArrowDown,
+  phosphorArrowUp,
+  phosphorDotsSixVertical,
+  phosphorImage,
   phosphorEmpty,
   phosphorEnvelope,
   phosphorEnvelopeSimple,
   phosphorFolderOpen,
   phosphorGlobe,
   phosphorHandHeart,
+  phosphorHandsPraying,
   phosphorArrowUpRight,
   phosphorBrowser,
   phosphorCalendarBlank,
@@ -96,6 +107,7 @@ export const NG_ICON_LIST = {
   phosphorTranslate,
   phosphorTrash,
   phosphorUsers,
+  phosphorInfo,
   phosphorWarningCircle,
   phosphorX,
   phosphorCaretDownFill,

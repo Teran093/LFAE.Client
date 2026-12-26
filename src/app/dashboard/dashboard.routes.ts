@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { DashboardLayout } from './layout/dashboard-layout/dashboard-layout';
 import { authGuard } from '../core/guards/auth.guard';
 import { roleGuard } from '../core/guards/role.guard';
+import { unsavedChangesGuard } from '../core/guards/unsaved-changes.guard';
 import { UserRole } from '../core/models/current-user';
 
 /**
@@ -54,8 +55,54 @@ export const DASHBOARD_ROUTES: Routes = [
         title: 'Languages and countries • Dashboard | LFAE',
       },
       comingSoon('events', 'Events'),
-      comingSoon('churches', 'Churches'),
+      {
+        path: 'churches',
+        loadComponent: () =>
+          import('./pages/dashboard-churches-page/dashboard-churches-page').then(
+            (m) => m.DashboardChurchesPage,
+          ),
+        title: 'Churches • Dashboard | LFAE',
+      },
+      {
+        path: 'churches/new',
+        loadComponent: () =>
+          import('./pages/dashboard-church-page/dashboard-church-page').then(
+            (m) => m.DashboardChurchPage,
+          ),
+        title: 'New church • Dashboard | LFAE',
+        data: { roles: ['owner', 'editor'] },
+        canActivate: [roleGuard],
+        canDeactivate: [unsavedChangesGuard],
+      },
+      {
+        path: 'churches/trash',
+        loadComponent: () =>
+          import('./pages/dashboard-churches-trash-page/dashboard-churches-trash-page').then(
+            (m) => m.DashboardChurchesTrashPage,
+          ),
+        title: 'Trash • Dashboard | LFAE',
+        data: { roles: ['owner'] },
+        canActivate: [roleGuard],
+      },
+      // After the two above, or it would take "new" and "trash" for ids
+      {
+        path: 'churches/:id',
+        loadComponent: () =>
+          import('./pages/dashboard-church-page/dashboard-church-page').then(
+            (m) => m.DashboardChurchPage,
+          ),
+        title: 'Church • Dashboard | LFAE',
+        canDeactivate: [unsavedChangesGuard],
+      },
       comingSoon('invitation-letters', 'Invitation letters'),
+      {
+        path: 'meeting-types',
+        loadComponent: () =>
+          import('./pages/dashboard-meeting-types-page/dashboard-meeting-types-page').then(
+            (m) => m.DashboardMeetingTypesPage,
+          ),
+        title: 'Meeting types • Dashboard | LFAE',
+      },
       {
         path: 'users',
         loadComponent: () =>

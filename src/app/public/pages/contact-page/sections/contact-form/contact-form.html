@@ -100,8 +100,8 @@
       <label for="contact-church" class="font-bold">Nearest church</label>
       <select id="contact-church" class="form-input" [formField]="contactForm.church">
         <option value="">I don't know yet</option>
-        @for (church of churches(); track church.id) {
-          <option [value]="church.id">{{ church.name }}</option>
+        @for (church of churches(); track church.slug) {
+          <option [value]="church.slug">{{ church.name }}</option>
         }
       </select>
     </div>

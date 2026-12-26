@@ -1,0 +1,78 @@
+<!-- TODO: i18n (all strings in this file) -->
+<app-edit-header
+  [heading]="heading()"
+  backLink="/dashboard/churches"
+  backLabel="All churches"
+  [formId]="hasForm() ? 'church-form' : null"
+  [label]="church() ? 'Save church' : 'Add church'"
+  [busy]="isBusy()"
+  [status]="saveStatus()"
+></app-edit-header>
+
+<div class="dash-page max-w-4xl">
+  @if (isGone()) {
+    <app-empty-state
+      heading="This church isn't here"
+      text="Someone may have moved it to the trash, where an owner can restore it."
+      icon="phosphorChurch"
+    ></app-empty-state>
+  } @else if (
+    (isNew || church()) && languages()?.length && countries() && meetingTypes();
+    as meetingTypes
+  ) {
+    @if (canEdit()) {
+      <!-- inert: what changed while the photos are being saved could be left out -->
+      <div class="flex flex-col gap-6" [attr.inert]="isSavingPhotos() ? '' : null">
+        <app-church-form
+          [church]="church()"
+          [languages]="languages()!"
+          [countries]="countries()!"
+          [meetingTypes]="meetingTypes"
+          [hasOtherChanges]="arePhotosChanged"
+          (saving)="dismissNotice()"
+          (unchanged)="showUnchanged()"
+          (saved)="onSaved($event)"
+          (failed)="showError($event)"
+        ></app-church-form>
+        <app-church-photos
+          [church]="loadedChurch() ?? null"
+          [languages]="languages()!"
+          (outdated)="detail.reload()"
+        ></app-church-photos>
+        @if (church(); as church) {
+          <!-- Last on the page, far from the save button -->
+          <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+            <p class="text-muted">
+              In the trash, the church isn't on the website. An owner can restore it within 90 days.
+            </p>
+            <app-button [outline]="true" (clicked)="askToMove(church)">
+              <span appIcon="phosphorTrash" [size]="20"></span>
+              Move to trash
+            </app-button>
+          </div>
+        }
+      </div>
+    } @else if (church(); as church) {
+      <app-church-details
+        [church]="church"
+        [languages]="languages()!"
+        [countries]="countries()!"
+        [meetingTypes]="meetingTypes"
+      ></app-church-details>
+    }
+  } @else if (hasFailed()) {
+    <div
+      role="alert"
+      class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+    >
+      <p>The church couldn't be loaded. Check your connection and try again.</p>
+      <app-button (clicked)="retry()">Try again</app-button>
+    </div>
+  } @else {
+    <p role="status" class="dash-panel px-5 py-8 text-muted">Loading…</p>
+  }
+</div>
+
+@if (church() && canEdit()) {
+  <app-move-to-trash-dialog (moved)="onMovedToTrash()"></app-move-to-trash-dialog>
+}

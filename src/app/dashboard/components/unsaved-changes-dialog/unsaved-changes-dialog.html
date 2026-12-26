@@ -1,0 +1,12 @@
+<!-- TODO: i18n (all strings in this file) -->
+<!-- (closed) also comes after "Leave", when the question is already answered: it does nothing then -->
+<app-confirm-dialog
+  heading="Leave without saving?"
+  confirmLabel="Leave without saving"
+  cancelLabel="Keep editing"
+  [danger]="true"
+  (confirmed)="leave()"
+  (closed)="unsavedChanges.answer(false)"
+>
+  What you changed on this page will be lost.
+</app-confirm-dialog>

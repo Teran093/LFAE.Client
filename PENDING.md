@@ -81,6 +81,10 @@ keyboard). Still to do: look at each one in the browser, read its code and adjus
       For the future: after the churches adaptation, and before launch. Findings go here as tasks,
       and each change keeps the "Before finishing UI work" checks (AXE, keyboard, 360/768/1280).
 
+- [ ] **Redesign the scrollbar, in the dashboard and in the public site** (Isaac, 2026-12-25): today
+      it is the browser's own. Use the standard `scrollbar-color` and `scrollbar-width` with the
+      tokens of each area (the dashboard also in dark), and keep it wide enough to grab.
+
 ## Dark mode
 
 Today the dashboard follows the system theme and the public site is light only. The plan, the

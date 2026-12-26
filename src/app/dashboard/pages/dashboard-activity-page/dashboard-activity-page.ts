@@ -15,6 +15,7 @@ import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { ChipGroup } from '../../components/chip-group/chip-group';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { reloadOnReturn } from '../../../shared/utils/reload-on-return';
 import {
   ACTIVITY_KINDS,
   ActivityKind,
@@ -88,6 +89,7 @@ export class DashboardActivityPage {
   constructor() {
     // The service outlives the page: start every visit from the first page, without filters
     this.activity.setFilters({});
+    reloadOnReturn(this.entries, this.users);
   }
 
   protected setKind(kind: ActivityKind): void {

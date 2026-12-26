@@ -37,8 +37,8 @@ export class EventDetailPage {
 
   protected readonly event = computed(() => this.events.find(this.id()));
   protected readonly church = computed(() => {
-    const churchId = this.event()?.churchId;
-    return churchId ? this.churches.find(churchId) : undefined;
+    const slug = this.event()?.churchSlug;
+    return slug ? this.churches.find(slug) : undefined;
   });
   protected readonly dates = computed(() => {
     const event = this.event();

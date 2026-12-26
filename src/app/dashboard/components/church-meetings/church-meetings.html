@@ -1,0 +1,136 @@
+<!-- TODO: i18n (all strings in this file) -->
+<section aria-labelledby="church-meetings-title" class="dash-panel flex flex-col gap-5 p-5 sm:p-8">
+  <div>
+    <!-- tabindex: takes the focus after removing a meeting, when the pressed button is gone -->
+    <h2
+      #title
+      id="church-meetings-title"
+      tabindex="-1"
+      class="font-display text-2xl font-bold outline-none"
+    >
+      Weekly meetings
+    </h2>
+    <p class="mt-1 text-muted">
+      @if (types().length) {
+        Choose a type, a day and the church's local time. If the type you need isn't in the list,
+        create it with “New meeting type”.
+      } @else {
+        There are no meeting types yet. Create the first one, like the name of a weekly service, to
+        add a meeting with it.
+      }
+    </p>
+  </div>
+
+  @if (meetings().length) {
+    <ul class="dash-rows">
+      @for (item of meetings(); track item; let i = $index) {
+        @let type = item.meetingTypeId();
+        @let weekday = item.weekday();
+        @let time = item.startTime();
+        @let id = "church-meeting-" + i;
+        @let typeError = type.touched() && type.invalid();
+        @let weekdayError = weekday.touched() && weekday.invalid();
+        @let timeError = time.touched() && time.invalid();
+        <li data-meeting class="py-5 first:pt-0 last:pb-0">
+          <fieldset
+            class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-4 md:grid-cols-[minmax(0,1fr)_11rem_9rem_auto]"
+          >
+            <legend class="sr-only">Meeting {{ i + 1 }}</legend>
+            <div class="flex min-w-0 flex-col gap-2">
+              <label [for]="id + '-type'" class="font-semibold">Type</label>
+              <select
+                class="dash-input cursor-pointer"
+                aria-required="true"
+                [id]="id + '-type'"
+                [formField]="item.meetingTypeId"
+                [attr.aria-invalid]="typeError"
+                [attr.aria-describedby]="typeError ? id + '-type-error' : null"
+              >
+                <option value="">Choose a type</option>
+                @for (option of types(); track option.id) {
+                  <option [value]="option.id">{{ option.name }}</option>
+                }
+              </select>
+              @if (typeError) {
+                <p [id]="id + '-type-error'" class="font-semibold text-danger-text">
+                  {{ type.errors()[0].message }}
+                </p>
+              }
+            </div>
+
+            <!-- On its own line on phones; its own columns from md up -->
+            <div class="col-span-2 row-start-2 flex gap-3 md:contents">
+              <div class="flex min-w-0 grow flex-col gap-2">
+                <label [for]="id + '-weekday'" class="font-semibold">Day</label>
+                <select
+                  class="dash-input cursor-pointer"
+                  aria-required="true"
+                  [id]="id + '-weekday'"
+                  [formField]="item.weekday"
+                  [attr.aria-invalid]="weekdayError"
+                  [attr.aria-describedby]="weekdayError ? id + '-weekday-error' : null"
+                >
+                  <option value="">Choose a day</option>
+                  @for (option of weekdays; track option.value) {
+                    <option [value]="option.value">{{ option.label }}</option>
+                  }
+                </select>
+                @if (weekdayError) {
+                  <p [id]="id + '-weekday-error'" class="font-semibold text-danger-text">
+                    {{ weekday.errors()[0].message }}
+                  </p>
+                }
+              </div>
+
+              <div class="flex w-32 shrink-0 flex-col gap-2 md:w-auto">
+                <label [for]="id + '-time'" class="font-semibold">Time</label>
+                <!-- Not type="time": the browser's own list can't be styled and offers every minute -->
+                <select
+                  class="dash-input cursor-pointer"
+                  aria-required="true"
+                  [id]="id + '-time'"
+                  [formField]="item.startTime"
+                  [attr.aria-invalid]="timeError"
+                  [attr.aria-describedby]="timeError ? id + '-time-error' : null"
+                >
+                  <option value="">Choose</option>
+                  @for (option of timesFor(time.value()); track option) {
+                    <option [value]="option">{{ option }}</option>
+                  }
+                </select>
+                @if (timeError) {
+                  <p [id]="id + '-time-error'" class="font-semibold text-danger-text">
+                    {{ time.errors()[0].message }}
+                  </p>
+                }
+              </div>
+            </div>
+
+            <!-- mt-9: level with the boxes, below the labels -->
+            <button
+              type="button"
+              class="dash-icon-button col-start-2 row-start-1 mt-9 md:col-start-4"
+              (click)="remove(i)"
+            >
+              <span appIcon="phosphorTrash" [size]="20"></span>
+              <span class="sr-only">Remove meeting {{ i + 1 }}</span>
+            </button>
+          </fieldset>
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="flex flex-wrap gap-3">
+    @if (types().length) {
+      <app-button [outline]="true" (clicked)="add()">
+        <span appIcon="phosphorPlus" [size]="20"></span>
+        Add a meeting
+      </app-button>
+    }
+    <!-- The main button while there are no types: nothing else can be done here -->
+    <app-button [outline]="types().length > 0" (clicked)="typeWanted.emit()">
+      New meeting type
+    </app-button>
+  </div>
+</section>

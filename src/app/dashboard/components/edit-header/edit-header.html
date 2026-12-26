@@ -1,0 +1,20 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="mx-auto flex min-h-18 w-full max-w-4xl items-center gap-x-3 px-4 py-2 sm:px-8">
+  <a [routerLink]="backLink()" [title]="backLabel()" class="dash-icon-button -ml-3">
+    <span appIcon="phosphorArrowLeftBold" [size]="20"></span>
+    <span class="sr-only">{{ backLabel() }}</span>
+  </a>
+  <!-- The state goes under the name on phones, and next to the button from sm up -->
+  <div class="flex min-w-0 grow flex-col sm:flex-row sm:items-center sm:gap-x-6">
+    <h1 class="min-w-0 grow truncate font-display text-xl font-extrabold sm:text-2xl">
+      {{ heading() }}
+    </h1>
+    <p role="status" class="shrink-0 text-sm text-muted sm:text-base">{{ status() }}</p>
+  </div>
+  @if (formId(); as formId) {
+    <!-- Not [disabled] while busy: a disabled button drops the focus -->
+    <app-button class="shrink-0" [type]="busy() ? 'button' : 'submit'" [formId]="formId">
+      {{ busy() ? "Saving…" : label() }}
+    </app-button>
+  }
+</div>

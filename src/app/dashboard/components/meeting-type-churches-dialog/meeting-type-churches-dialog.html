@@ -1,0 +1,114 @@
+<!-- TODO: i18n (all strings in this file) -->
+<dialog
+  #dialog
+  class="dash-dialog"
+  aria-labelledby="type-churches-title"
+  (cancel)="onCancel($event)"
+>
+  @if (type(); as type) {
+    <div class="flex flex-col gap-5 p-6 sm:p-8">
+      <div class="flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <h2 id="type-churches-title" class="font-display text-2xl font-bold wrap-break-word">
+            {{ isReplacing() ? "Replace " + type.name : "Churches with " + type.name }}
+          </h2>
+          <p class="mt-1 text-muted">
+            @if (isReplacing()) {
+              These churches use it, so their meetings need another type before it's deleted. Those
+              in the trash count too.
+            } @else {
+              Those in the trash count too.
+            }
+          </p>
+        </div>
+        <button type="button" class="dash-icon-button -mt-1 -mr-2" (click)="close()">
+          <span appIcon="phosphorX" [size]="20"></span>
+          <span class="sr-only">Close</span>
+        </button>
+      </div>
+
+      @if (detail.isLoading()) {
+        <p role="status" class="text-muted">Loading churches…</p>
+      } @else if (detail.error()) {
+        <div
+          role="alert"
+          class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+        >
+          <p>The churches couldn't be loaded. Check your connection and try again.</p>
+          <app-button (clicked)="detail.reload()">Try again</app-button>
+        </div>
+      } @else {
+        <ul class="dash-rows">
+          @for (church of churches(); track church.id) {
+            <li class="py-3 first:pt-0 last:pb-0">
+              <p class="font-semibold wrap-break-word">{{ church.name }}</p>
+              <p class="text-muted wrap-break-word">{{ church.city }}</p>
+            </li>
+          } @empty {
+            <li>No church uses this meeting type now.</li>
+          }
+        </ul>
+      }
+
+      @if (isReplacing()) {
+        @if (otherTypes().length) {
+          @let field = replaceForm.replacementId();
+          @let hasError = field.touched() && field.invalid();
+          <!-- novalidate: the form shows its own messages instead of the browser's bubbles -->
+          <form
+            novalidate
+            class="flex flex-col gap-5 border-t border-line pt-5"
+            (submit)="replace($event)"
+          >
+            <div class="flex flex-col gap-2">
+              <label for="replacement" class="font-semibold">Change their meetings to</label>
+              <select
+                id="replacement"
+                class="dash-input cursor-pointer"
+                [formField]="replaceForm.replacementId"
+                aria-required="true"
+                [attr.aria-invalid]="hasError"
+                [attr.aria-describedby]="hasError ? 'replacement-error' : 'replacement-hint'"
+              >
+                <option value="">Choose a meeting type</option>
+                @for (option of otherTypes(); track option.id) {
+                  <option [value]="option.id">{{ option.name }}</option>
+                }
+              </select>
+              @if (hasError) {
+                <p id="replacement-error" class="font-semibold text-danger-text">
+                  {{ field.errors()[0].message }}
+                </p>
+              } @else {
+                <p id="replacement-hint" class="text-sm text-muted">
+                  They keep their day and time. If a church already has that meeting at the same
+                  time, only one stays.
+                </p>
+              }
+            </div>
+
+            <!-- Always in the page, so screen readers announce the message when it appears -->
+            <div role="alert" data-replace-error class="empty:hidden">
+              @if (replaceError(); as message) {
+                <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">
+                  {{ message }}
+                </p>
+              }
+            </div>
+
+            <div class="flex flex-wrap justify-end gap-3">
+              <app-button [outline]="true" (clicked)="close()">Cancel</app-button>
+              <button type="submit" class="dash-button-danger">
+                {{ replaceForm().submitting() ? "Replacing…" : "Replace and delete" }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <p class="border-t border-line pt-5">
+            There is no other type to change them to. Add another meeting type first.
+          </p>
+        }
+      }
+    </div>
+  }
+</dialog>

@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { searchText } from '../../../shared/utils/search-text';
 
 /** One choice of a Combobox. */
 export interface ComboboxOption {
@@ -19,12 +20,6 @@ export interface ComboboxOption {
   label: string;
   /** Other texts that find it, e.g. its code or its name in another language. */
   keywords?: string[];
-}
-
-/** "Bélgica" -> "belgica", so a search ignores case and accents. */
-function normalize(text: string): string {
-  // NFD splits "é" into "e" and its accent; \p{M} matches the accents
-  return text.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 }
 
 /**
@@ -63,19 +58,19 @@ export class Combobox implements FormValueControl<string> {
   protected readonly text = computed(() => this.query() ?? this.chosen()?.label ?? '');
 
   protected readonly results = computed(() => {
-    const query = normalize(this.query() ?? '');
+    const query = searchText(this.query() ?? '');
     if (!query) {
       return this.options();
     }
     const first: ComboboxOption[] = [];
     const rest: ComboboxOption[] = [];
     for (const option of this.options()) {
-      const label = normalize(option.label);
+      const label = searchText(option.label);
       if (label.startsWith(query)) {
         first.push(option);
       } else if (
         label.includes(query) ||
-        option.keywords?.some((keyword) => normalize(keyword).startsWith(query))
+        option.keywords?.some((keyword) => searchText(keyword).startsWith(query))
       ) {
         rest.push(option);
       }
@@ -159,8 +154,8 @@ export class Combobox implements FormValueControl<string> {
 
   /** Leaving the field: a full name typed by hand counts as chosen; anything else is dropped. */
   protected onBlur(): void {
-    const query = normalize(this.query() ?? '');
-    const typed = this.options().find((option) => normalize(option.label) === query);
+    const query = searchText(this.query() ?? '');
+    const typed = this.options().find((option) => searchText(option.label) === query);
     if (typed) {
       this.choose(typed);
     } else {

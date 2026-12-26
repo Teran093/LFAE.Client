@@ -22,6 +22,8 @@ const TARGET_NOUNS: Record<string, string> = {
   user: '',
   language: 'the language ',
   country: 'the country ',
+  church: 'the church ',
+  meeting_type: 'the meeting type ',
 };
 
 /** Names languages in English, the dashboard's language. fallback "none": undefined if unknown. */
@@ -38,13 +40,21 @@ function targetName(entry: ActivityEntry): string {
   return entry.targetName ?? 'someone';
 }
 
+/** The noun before the target's name, unless the name already says it ("Church in Madrid"). */
+function targetNoun(entry: ActivityEntry, target: string): string {
+  if (entry.targetType === 'church' && /\bchurch\b/i.test(target)) {
+    return '';
+  }
+  return TARGET_NOUNS[entry.targetType ?? ''] ?? '';
+}
+
 /** The line's sentence. */
 // TODO: i18n
 export function describeActivity(entry: ActivityEntry): ActivitySentence {
   const actor = entry.userDisplayName ?? 'The system';
   const target = targetName(entry);
   const isLanguage = entry.targetType === 'language';
-  const noun = TARGET_NOUNS[entry.targetType ?? ''] ?? '';
+  const noun = targetNoun(entry, target);
   const sentence = (before: string, after = ''): ActivitySentence => ({
     actor,
     before: `${before} ${noun}`.trimEnd(),
@@ -69,7 +79,10 @@ export function describeActivity(entry: ActivityEntry): ActivitySentence {
     case 'update':
       return sentence('edited');
     case 'delete':
-      return sentence('deleted');
+      // Deleting a church only moves it to the trash; deleting it for good is 'purge'
+      return entry.targetType === 'church'
+        ? sentence('moved', ' to the trash')
+        : sentence('deleted');
     case 'restore':
       return sentence('restored');
     case 'purge':
@@ -100,7 +113,8 @@ export const REJECTION_REASONS: Record<LoginRejectionReason, string> = {
 };
 
 /** What the Activity page's chips filter by. */
-export type ActivityKind = 'all' | 'rejected' | 'user' | 'language' | 'country';
+export type ActivityKind =
+  'all' | 'rejected' | 'user' | 'language' | 'country' | 'church' | 'meeting_type';
 
 /** The chips, in order, and the API filter each one stands for. */
 // TODO: i18n
@@ -110,4 +124,6 @@ export const ACTIVITY_KINDS: { value: ActivityKind; label: string; filter: Activ
   { value: 'user', label: 'Users', filter: { targetType: 'user' } },
   { value: 'language', label: 'Languages', filter: { targetType: 'language' } },
   { value: 'country', label: 'Countries', filter: { targetType: 'country' } },
+  { value: 'church', label: 'Churches', filter: { targetType: 'church' } },
+  { value: 'meeting_type', label: 'Meeting types', filter: { targetType: 'meeting_type' } },
 ];
