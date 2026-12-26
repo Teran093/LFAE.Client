@@ -48,6 +48,7 @@ describe('NotificationService', () => {
     'COUNTRY_IN_USE',
     'DUPLICATE_LANGUAGE',
     'CHURCH_NAME_REQUIRED',
+    'CHURCH_CHANGED',
     'CHURCH_SLUG_TAKEN',
     'CHURCH_SLUG_IN_TRASH',
     'CONTACT_CONSENT_REQUIRED',

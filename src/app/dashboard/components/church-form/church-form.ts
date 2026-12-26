@@ -92,6 +92,8 @@ export class ChurchForm implements OnInit {
   private readonly model = signal<ChurchFormModel>(toFormModel(null, []));
   /** The fields as they were at the start, as text, to know whether something is different. */
   private readonly startedWith = signal('');
+  /** The church's version in the fields: `church` may arrive again, newer, without filling them. */
+  private version: number | null = null;
 
   // TODO: i18n (messages). The limits are those in LFAE.Api's ChurchRequest
   protected readonly churchForm = form(this.model, (path) => {
@@ -232,12 +234,13 @@ export class ChurchForm implements OnInit {
   /** Fills the fields; what differs from now on is a change. */
   private startFrom(church: DashboardChurch | null): void {
     this.churchForm().reset(toFormModel(church, this.languages()));
+    this.version = church?.version ?? null;
     this.startedWith.set(JSON.stringify(this.model()));
   }
 
   private async send(): Promise<void> {
     const church = this.church();
-    const body = toRequest(this.model(), church);
+    const body = toRequest(this.model(), church, this.version);
     const answer = await firstValueFrom(
       church ? this.churchService.update(church.id, body) : this.churchService.create(body),
     );
@@ -283,6 +286,11 @@ export class ChurchForm implements OnInit {
           // Once the list comes back without it, the meeting's own field says so too
           this.meetingTypeList.reload();
           this.failed.emit('One of the meeting types no longer exists. Choose another one.');
+          return undefined;
+        case 'CHURCH_CHANGED':
+          this.failed.emit(
+            'This church has changed since you opened it, so nothing was saved. Copy what you typed and reload the page.',
+          );
           return undefined;
         case 'CONTACT_CONSENT_REQUIRED':
           // The form asks for it when it's needed, so the saved contact is no longer the same

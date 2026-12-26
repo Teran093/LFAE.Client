@@ -65,7 +65,11 @@ export function toFormModel(
 }
 
 /** What the API receives. Saving replaces the whole church: whatever is left out is deleted. */
-export function toRequest(model: ChurchFormModel, church: DashboardChurch | null): ChurchRequest {
+export function toRequest(
+  model: ChurchFormModel,
+  church: DashboardChurch | null,
+  version: number | null,
+): ChurchRequest {
   const position = parseCoordinates(model.coordinates);
   return {
     type: model.type,
@@ -78,6 +82,7 @@ export function toRequest(model: ChurchFormModel, church: DashboardChurch | null
     translations: filledTexts(model.translations),
     meetings: model.meetings.map(toMeeting),
     contact: toContactRequest(model.contact, church?.contact ?? null),
+    version,
   };
 }
 

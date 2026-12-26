@@ -35,6 +35,7 @@ const REQUEST: ChurchRequest = {
   translations: [{ languageCode: 'en', name: 'Church in Madrid', city: null, description: null }],
   contact: null,
   meetings: [{ meetingTypeId: '7', weekday: 'sunday', startTime: '11:00' }],
+  version: 3,
 };
 const MADRID_DETAIL: DashboardChurch = {
   ...REQUEST,
@@ -44,6 +45,7 @@ const MADRID_DETAIL: DashboardChurch = {
   gallery: [],
   createdAt: '2026-12-20T10:00:00Z',
   updatedAt: '2026-12-20T10:00:00Z',
+  version: 3,
 };
 
 /** The service with the app's real HTTP setup and an API at this base URL (null: none). */

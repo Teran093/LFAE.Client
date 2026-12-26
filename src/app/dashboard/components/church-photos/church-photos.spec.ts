@@ -39,6 +39,7 @@ const CHURCH: DashboardChurch = {
   gallery: GALLERY,
   createdAt: '2026-12-20T10:00:00Z',
   updatedAt: '2026-12-20T10:00:00Z',
+  version: 3,
 };
 const WEBP = new Blob(['webp'], { type: 'image/webp' });
 

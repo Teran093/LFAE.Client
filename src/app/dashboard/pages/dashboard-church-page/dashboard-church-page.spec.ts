@@ -45,6 +45,7 @@ const MADRID: DashboardChurch = {
   gallery: [],
   createdAt: '2026-12-20T10:00:00Z',
   updatedAt: '2026-12-20T10:00:00Z',
+  version: 3,
 };
 
 /** Just the parts of httpResource the page reads. `undefined`: it has no value. */

@@ -97,6 +97,8 @@ export class NotificationService {
         "This country can't be deleted: it still has churches, perhaps in the trash.",
       'ERRORS.DUPLICATE_LANGUAGE': 'Each language can only appear once.',
       'ERRORS.CHURCH_NAME_REQUIRED': "Add the church's name in the default language before saving.",
+      'ERRORS.CHURCH_CHANGED':
+        'This church has changed since you opened it. Reload the page and try again.',
       'ERRORS.CHURCH_SLUG_TAKEN':
         'Another church already uses this web address. Choose a different one.',
       'ERRORS.CHURCH_SLUG_IN_TRASH':

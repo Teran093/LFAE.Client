@@ -113,6 +113,8 @@ export interface DashboardChurch extends ChurchFields, ChurchPhotoSet {
   /** ISO instants. */
   createdAt: string;
   updatedAt: string;
+  /** Goes up each time the form is saved, not when the photos change. */
+  version: number;
 }
 
 /** A consent being recorded with the form. */
@@ -137,6 +139,8 @@ export interface ChurchContactRequest {
  */
 export interface ChurchRequest extends ChurchFields {
   contact: ChurchContactRequest | null;
+  /** The one the form was filled with: the API refuses an older one. Null for a new church. */
+  version: number | null;
 }
 
 /** What the form has typed so far, to suggest a slug from it. */

@@ -54,6 +54,7 @@ const LISBON: DashboardChurch = {
   gallery: [],
   createdAt: '2026-12-20T10:00:00Z',
   updatedAt: '2026-12-20T10:00:00Z',
+  version: 3,
 };
 
 /** The type dialog only loads a type to edit it. */
@@ -193,6 +194,7 @@ describe('ChurchForm', () => {
         ],
         meetings: [],
         contact: null,
+        version: null,
       });
       expect(fixture.componentInstance.isSaving()).toBe(true);
 
@@ -319,6 +321,7 @@ describe('ChurchForm', () => {
         translations: LISBON.translations,
         meetings: LISBON.meetings,
         contact: { name: 'Ana', email: 'ana@example.com', phone: null, newConsent: null },
+        version: 3,
       });
     });
 
@@ -335,6 +338,22 @@ describe('ChurchForm', () => {
       await submitForm();
       expect(update).toHaveBeenCalledOnce();
       expect(told).toEqual(['saving', 'unchanged', 'saving']);
+    });
+
+    it('sends the version it was filled with, not one that arrived later', async () => {
+      await setUp(LISBON);
+      update.mockReturnValue(of({ ...LISBON, version: 4 }));
+      await fill('city', 'Porto');
+      // The page loads the church again when its photos change, but the fields stay as they were:
+      // sending the new version would hide that someone else has saved the texts
+      fixture.componentRef.setInput('church', { ...LISBON, version: 8 });
+      await submitForm();
+      expect(update.mock.calls[0][1].version).toBe(3);
+
+      // From here on it goes on from its own save
+      await fill('city', 'Porto');
+      await submitForm();
+      expect(update.mock.calls[1][1].version).toBe(4);
     });
 
     it('never suggests another web address', async () => {
@@ -733,6 +752,7 @@ describe('ChurchForm', () => {
     it.each([
       ['CHURCH_NAME_REQUIRED', 'default language has changed'],
       ['CONTACT_CONSENT_REQUIRED', 'Someone else has changed'],
+      ['CHURCH_CHANGED', 'has changed since you opened it'],
       ['UNKNOWN_MEETING_TYPE', 'meeting types no longer exists'],
       ['RESOURCE_NOT_FOUND', 'moved this church to the trash'],
       ['NETWORK_ERROR', "couldn't be saved"],
