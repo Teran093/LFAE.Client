@@ -3,7 +3,8 @@ import { environment } from '../../../environments/environment';
 import { AppError } from '../errors/app-error';
 
 /**
- * Origin prepended to `/api/...` paths. `''` keeps URLs relative (dev proxy);
+ * Origin prepended to `/api/...` paths. `''` keeps URLs relative (the dev
+ * proxy or the Worker sends them on);
  * `null` means no backend is available, so services must not send requests.
  */
 export const API_BASE_URL = new InjectionToken<string | null>('API_BASE_URL', {

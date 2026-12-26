@@ -1,6 +1,6 @@
 # LFAE.Client
 
-Angular 22 front end for **Life For All Europe (LFAE)**. It uses SSR with hydration (`@angular/ssr`, deployed to Cloudflare Workers), Tailwind CSS v4, Angular CDK and `@ng-icons`. The backend is a separate Spring Boot API, reached through `/api/**`.
+Angular 22 front end for **Life For All Europe (LFAE)**. It uses SSR with hydration (`@angular/ssr`, deployed to Cloudflare Workers), Tailwind CSS v4, Angular CDK and `@ng-icons`. The backend is a separate Spring Boot API on Cloud Run, reached through `/api/**`.
 
 ## Product context
 
@@ -123,7 +123,7 @@ Code runs on the server too. Guard browser-only APIs (`window`, `document`, `ale
 
 ### Data access
 
-Services use `httpResource` for reads and `HttpClient` for writes, then call `.reload()` on the resource. [language.service.ts](src/app/core/services/language.service.ts) is the reference pattern. API URLs are built from the `API_BASE_URL` token ([api-base-url.ts](src/app/core/tokens/api-base-url.ts)): `''` in development (relative `/api/...` through the proxy), `null` in production because no backend is deployed yet. When it is `null`, `httpResource` request functions return `undefined` (no request) and write methods return `throwError(backendUnavailableError)`. New singleton services use `@Service()` from `@angular/core`.
+Services use `httpResource` for reads and `HttpClient` for writes, then call `.reload()` on the resource. [language.service.ts](src/app/core/services/language.service.ts) is the reference pattern. API URLs are built from the `API_BASE_URL` token ([api-base-url.ts](src/app/core/tokens/api-base-url.ts)): `''` everywhere (relative `/api/...`: the dev proxy or [the Worker](#the-worker-and-the-api) sends them on). `null` switches the API off: `httpResource` request functions return `undefined` (no request) and write methods return `throwError(backendUnavailableError)`. New singleton services use `@Service()` from `@angular/core`.
 
 **Dashboard pages that show a list** call [`reloadOnReturn(resource, …)`](src/app/shared/utils/reload-on-return.ts) in the constructor: coming back to the tab after a minute or more loads the list again, and a failed reload keeps the old one. Never on data being edited in the page (e.g. `DashboardChurchPage`): it would replace what was typed.
 
@@ -135,6 +135,15 @@ Services use `httpResource` for reads and `HttpClient` for writes, then call `.r
 - Street maps are fixed images, listed in [churches.ts](src/app/shared/utils/churches.ts) with the point they were drawn around. A church that has moved shows none.
 
 **Content without an API yet** (events, programs, resources, offerings, photo albums): an English-only interface in `core/models/` and a `@Service()` in `core/services/` that exposes a typed static array as signals, marked `// TODO: replace with the API (httpResource)`. Components only talk to the service, so swapping in the API later doesn't touch them. `EventService` is the reference: it hides past events, and sample entries (`sample: true`) only show in dev mode. Compute dates in services, never with `new Date()` in templates.
+
+### The Worker and the API
+
+[api-proxy.ts](src/server/api-proxy.ts) runs in the Cloudflare Worker and sends `/api/**` to LFAE.Api on Cloud Run (`API_ORIGIN` in [wrangler.jsonc](wrangler.jsonc)), with the secret `API_WORKER_SECRET`. `ng serve` doesn't use it.
+
+- **Public answers are kept in Workers KV** (`API_CACHE`): today the churches list and each church. A new public endpoint goes in `CACHEABLE`, and only if its answer is the same for everyone.
+- **Any write empties the cache**, except those in `PRIVATE_WRITES`. The change can take up to a minute to show everywhere. People signed in to the dashboard never get a kept answer.
+- **While rendering a page**, a Worker can't call its own address: [SsrApiBackend](src/server/ssr-api-backend.ts) calls the proxy's code directly.
+- To try it: put `API_ORIGIN` and `API_WORKER_SECRET` in `.dev.vars` (a local or mock API, never production's secret), `pnpm build`, then `npx wrangler dev`.
 
 ### Activity log
 
