@@ -8,6 +8,13 @@
   // Secret), never here. Locally, put test values in .dev.vars (ignored by git).
   // TODO: set the contact form secrets in production: TURNSTILE_SECRET_KEY, RESEND_API_KEY,
   // CONTACT_TO and CONTACT_FROM (see ContactEnv in src/server/contact.ts)
+  // API_WORKER_SECRET is a secret too: the same value as lfae-worker-secret in Google's Secret Manager
+  "vars": {
+    // LFAE.Api on Cloud Run. Not a secret: it refuses every request without API_WORKER_SECRET
+    "API_ORIGIN": "https://lfae-api-800647674789.europe-west1.run.app",
+  },
+  // Public API answers (src/server/api-proxy.ts). No id: the first deploy creates the namespace
+  "kv_namespaces": [{ "binding": "API_CACHE" }],
   "observability": {
     "logs": {
       "enabled": true,
