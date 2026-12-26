@@ -9,6 +9,7 @@ import { NotificationService } from '../../../core/services/notification.service
 import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { reloadOnReturn } from '../../../shared/utils/reload-on-return';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 import { CountryChurchesDialog } from '../country-churches-dialog/country-churches-dialog';
 import { CountryFormDialog } from '../country-form-dialog/country-form-dialog';
@@ -64,6 +65,7 @@ export class CountriesSection {
   constructor() {
     // Churches added or moved elsewhere change the counts. It does nothing while still loading
     this.countries.reload();
+    reloadOnReturn(this.countries);
   }
 
   /** The names in the other languages, e.g. "Bélgica (Spanish), Belgien (German)". */

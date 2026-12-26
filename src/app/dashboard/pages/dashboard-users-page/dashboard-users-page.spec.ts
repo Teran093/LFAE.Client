@@ -40,6 +40,7 @@ describe('DashboardUsersPage', () => {
   beforeEach(async () => {
     // Just the parts of httpResource the page reads, already loaded
     const users = {
+      status: () => 'resolved',
       hasValue: () => true,
       value: signal(USERS),
       isLoading: () => false,

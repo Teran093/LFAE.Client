@@ -8,6 +8,7 @@ import { ButtonLink } from '../../../shared/components/button-link/button-link';
 import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { reloadOnReturn } from '../../../shared/utils/reload-on-return';
 import { canEditChurches } from '../../../shared/utils/roles';
 import { searchText } from '../../../shared/utils/search-text';
 import { MoveToTrashDialog } from '../../components/move-to-trash-dialog/move-to-trash-dialog';
@@ -33,13 +34,16 @@ export class DashboardChurchesPage {
   protected readonly isOwner = computed(() => this.auth.user()?.role === 'owner');
   protected readonly canEdit = computed(() => canEditChurches(this.auth.user()?.role));
 
-  /** Moved to the trash here: hidden at once, without waiting for the list to load again. */
-  private readonly goneIds = signal<readonly string[]>([]);
+  /**
+   * Moved to the trash here: hidden at once, without waiting for the list to load again. It holds
+   * the objects, not their ids: a new list brings new objects, so a restored church shows again.
+   */
+  private readonly gone = signal<readonly DashboardChurchSummary[]>([]);
 
   /** The churches, or none while loading or after an error (value() throws in that state). */
   protected readonly list = computed(() => {
     const churches = this.churches.hasValue() ? this.churches.value() : [];
-    return churches.filter(({ id }) => !this.goneIds().includes(id));
+    return churches.filter((church) => !this.gone().includes(church));
   });
 
   protected readonly search = signal('');
@@ -75,6 +79,7 @@ export class DashboardChurchesPage {
     // The service keeps its list while the app is open, so another page or person may have changed
     // it. This does nothing the first time, while the list is still loading.
     this.churches.reload();
+    reloadOnReturn(this.churches);
   }
 
   protected onSearch(event: Event): void {
@@ -97,7 +102,8 @@ export class DashboardChurchesPage {
   }
 
   protected onMovedToTrash(id: string): void {
-    this.goneIds.update((ids) => [...ids, id]);
+    const moved = this.list().filter((church) => church.id === id);
+    this.gone.update((churches) => [...churches, ...moved]);
     // The pressed button goes with its church, so the keyboard focus needs another place
     this.title().nativeElement.focus();
   }

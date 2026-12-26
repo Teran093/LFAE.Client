@@ -9,6 +9,7 @@ import { NotificationService } from '../../../core/services/notification.service
 import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { reloadOnReturn } from '../../../shared/utils/reload-on-return';
 import { canEditChurches } from '../../../shared/utils/roles';
 import { ConfirmDialog } from '../../components/confirm-dialog/confirm-dialog';
 import { MeetingTypeChurchesDialog } from '../../components/meeting-type-churches-dialog/meeting-type-churches-dialog';
@@ -63,6 +64,7 @@ export class DashboardMeetingTypesPage {
   constructor() {
     // Churches saved elsewhere change the counts. It does nothing while still loading
     this.types.reload();
+    reloadOnReturn(this.types, this.languageList);
   }
 
   /** Asks for confirmation, or for a replacement when churches use it. */

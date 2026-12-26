@@ -153,6 +153,18 @@ describe('DashboardChurchesTrashPage', () => {
     expect(rows()).toHaveLength(2);
   });
 
+  it('shows a restored church again when it comes back to the trash', async () => {
+    await setUp();
+    fixture.componentInstance['remove'](TOMORROW);
+    fixture.detectChanges();
+    expect(rows()).toHaveLength(2);
+
+    fixture.componentInstance['churches'].reload();
+    TestBed.tick();
+    await answerReload(structuredClone(CHURCHES));
+    expect(rows()).toHaveLength(3);
+  });
+
   it('deletes a church for good only after confirming', async () => {
     await setUp();
     button('Delete for good Church in Milan').click();

@@ -7,6 +7,7 @@ import { DashboardUser } from '../../../core/models/dashboard-user';
 import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { reloadOnReturn } from '../../../shared/utils/reload-on-return';
 import { searchText } from '../../../shared/utils/search-text';
 import { ROLE_LABELS } from '../../role-labels';
 import { ChipGroup, ChipOption } from '../../components/chip-group/chip-group';
@@ -89,6 +90,10 @@ export class DashboardUsersPage {
     const filter = this.filter();
     return this.searched().filter((user) => this.matchesFilter(user, filter));
   });
+
+  constructor() {
+    reloadOnReturn(this.users);
+  }
 
   /** The search box's text, as typed (trimming and matching belong to `searched`). */
   protected onSearch(event: Event): void {

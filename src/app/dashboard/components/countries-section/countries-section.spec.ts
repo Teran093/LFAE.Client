@@ -34,6 +34,7 @@ const SPAIN: CountrySummary = {
 /** Just the parts of httpResource the section reads, already loaded with this value. */
 function loaded<T>(value: T) {
   return {
+    status: () => 'resolved',
     hasValue: () => true,
     value: signal(value),
     isLoading: () => false,

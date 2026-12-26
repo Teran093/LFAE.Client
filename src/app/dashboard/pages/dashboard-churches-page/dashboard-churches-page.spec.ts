@@ -277,6 +277,20 @@ describe('DashboardChurchesPage', () => {
       expect(names()).toEqual(['Church in Gijón']);
     });
 
+    it('shows it again when someone restored it and the list loads again', async () => {
+      await setUp();
+      // What the dialog says once the church is in the trash
+      fixture.componentInstance['onMovedToTrash']('id-gijon');
+      fixture.detectChanges();
+      expect(names()).not.toContain('Church in Gijón');
+
+      fixture.componentInstance['churches'].reload();
+      TestBed.tick();
+      backend.expectOne(URL).flush(structuredClone(CHURCHES));
+      await settle();
+      expect(names()).toContain('Church in Gijón');
+    });
+
     it('stays open with the reason when it fails', async () => {
       await setUp();
       await moveMadrid();

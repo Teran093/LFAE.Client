@@ -55,6 +55,7 @@ describe('DashboardActivityPage', () => {
     setPage = vi.fn();
     // Just the parts of httpResource the page reads, already loaded
     const entries = {
+      status: () => 'resolved',
       hasValue: () => true,
       value,
       isLoading: () => false,
@@ -62,6 +63,7 @@ describe('DashboardActivityPage', () => {
       reload: () => true,
     };
     const users = {
+      status: () => 'resolved',
       hasValue: () => true,
       value: signal([{ id: '2', displayName: 'Carlos Teran' }]),
     };

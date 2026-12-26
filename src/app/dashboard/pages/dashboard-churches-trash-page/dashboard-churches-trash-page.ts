@@ -10,6 +10,7 @@ import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { daysUntil } from '../../../shared/utils/dates';
+import { reloadOnReturn } from '../../../shared/utils/reload-on-return';
 import { ConfirmDialog } from '../../components/confirm-dialog/confirm-dialog';
 
 /** From this many days left, the count stands out. */
@@ -29,14 +30,17 @@ export class DashboardChurchesTrashPage {
 
   protected readonly churches = this.trash.churches;
 
-  /** Already out of the trash: hidden at once, without waiting for the list to load again. */
-  private readonly goneIds = signal<readonly string[]>([]);
+  /**
+   * Already out of the trash: hidden at once, without waiting for the list to load again. It holds
+   * the objects, not their ids: a new list brings new objects, so a church that comes back shows.
+   */
+  private readonly gone = signal<readonly TrashedChurch[]>([]);
 
   /** The churches with their days left, or none while loading or after an error. */
   protected readonly list = computed(() => {
     const churches = this.churches.hasValue() ? this.churches.value() : [];
     return churches
-      .filter(({ id }) => !this.goneIds().includes(id))
+      .filter((church) => !this.gone().includes(church))
       .map((church) => {
         const daysLeft = daysUntil(church.purgeAt);
         return { church, timeLeft: this.describeTimeLeft(daysLeft), isSoon: daysLeft <= SOON_DAYS };
@@ -55,6 +59,7 @@ export class DashboardChurchesTrashPage {
     // The service keeps its list while the app is open, so another page or person may have changed
     // it. This does nothing the first time, while the list is still loading.
     this.churches.reload();
+    reloadOnReturn(this.churches);
   }
 
   protected async restore(church: TrashedChurch): Promise<void> {
@@ -121,7 +126,7 @@ export class DashboardChurchesTrashPage {
   }
 
   private remove(church: TrashedChurch): void {
-    this.goneIds.update((ids) => [...ids, church.id]);
+    this.gone.update((churches) => [...churches, church]);
     // The pressed button goes with its church, so the keyboard focus needs another place
     this.title().nativeElement.focus();
   }
