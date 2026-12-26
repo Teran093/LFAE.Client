@@ -1,0 +1,16 @@
+<!-- TODO: i18n (all strings) -->
+<app-empty-state
+  [heading]="heading()"
+  text="Please try again in a few minutes, or write to us and we will help you."
+  icon="phosphorEnvelope"
+>
+  @if (canRetry()) {
+    <!-- Not disabled while it tries: a disabled button would lose the keyboard focus -->
+    <app-button size="large" rounded="medium" (clicked)="onRetry()">
+      {{ retrying() ? "Trying again…" : "Try again" }}
+    </app-button>
+  }
+  <app-button-link link="/contact-us" size="large" rounded="medium" [outline]="canRetry()">
+    Contact us
+  </app-button-link>
+</app-empty-state>

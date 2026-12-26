@@ -3,7 +3,7 @@ import { CountrySummary } from '../../../core/models/country';
 import { DashboardChurch } from '../../../core/models/dashboard-church';
 import { Language } from '../../../core/models/language';
 import { MeetingTypeSummary } from '../../../core/models/meeting-type';
-import { formatService } from '../../../shared/utils/churches';
+import { formatMeetingTime } from '../../../shared/utils/churches';
 import { formatDateRange } from '../../../shared/utils/dates';
 import { formatCoordinates } from '../../../shared/utils/coordinates';
 
@@ -21,9 +21,9 @@ export class ChurchDetails {
 
   /** The meetings with their type's name, e.g. "Sunday at 10:00". */
   protected readonly meetings = computed(() =>
-    this.church().meetings.map(({ meetingTypeId, weekday, startTime }) => ({
-      type: this.meetingTypes().find((type) => type.id === meetingTypeId)?.name,
-      when: formatService({ day: weekday, time: startTime }),
+    this.church().meetings.map((meeting) => ({
+      type: this.meetingTypes().find((type) => type.id === meeting.meetingTypeId)?.name,
+      when: formatMeetingTime(meeting),
     })),
   );
 

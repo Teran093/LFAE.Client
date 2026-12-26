@@ -34,7 +34,7 @@ export const PUBLIC_ROUTES: Routes = [
         title: 'Churches | Life For All Europe',
       },
       {
-        path: 'churches/:id',
+        path: 'churches/:slug',
         loadComponent: () =>
           import('../public/pages/church-detail-page/church-detail-page').then(
             (m) => m.ChurchDetailPage,

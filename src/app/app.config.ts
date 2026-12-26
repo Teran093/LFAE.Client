@@ -1,7 +1,7 @@
 import { ApplicationConfig, ErrorHandler, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withRouterConfig, withViewTransitions } from '@angular/router';
 import { routes } from './app.routes';
-import { provideClientHydration } from '@angular/platform-browser';
+import { provideClientHydration, withHttpTransferCacheOptions } from '@angular/platform-browser';
 import { GlobalErrorHandler } from './core/errors/global-error-handler';
 import {
   provideHttpClient,
@@ -22,7 +22,14 @@ export const appConfig: ApplicationConfig = {
       // After "back" and "Keep editing", the next "back" must not skip a page
       withRouterConfig({ canceledNavigationResolution: 'computed' }),
     ),
-    provideClientHydration(),
+    provideClientHydration(
+      // The browser reuses the answers the server got, instead of asking again. The API marks them
+      // all as not cacheable, so this names the ones that are public and the same for everyone.
+      withHttpTransferCacheOptions({
+        includeNonCacheableRequests: true,
+        filter: (request) => /\/api\/churches(\/|$)/.test(request.url),
+      }),
+    ),
     provideHttpClient(
       // fetch works natively on the Workers runtime, so SSR doesn't need the XHR polyfill
       withFetch(),

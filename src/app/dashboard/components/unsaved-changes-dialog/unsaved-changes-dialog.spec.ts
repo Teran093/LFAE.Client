@@ -31,11 +31,12 @@ describe('UnsavedChangesDialog', () => {
   let settle: () => Promise<void>;
 
   beforeAll(() => {
-    // jsdom may lack them. As in a browser, closing fires "close"
-    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    // jsdom may lack them. As in a browser, closing fires "close". Always replaced (no ??=): the
+    // specs share jsdom, and another one may have left a close() without the event
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
       this.setAttribute('open', '');
     };
-    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
       this.removeAttribute('open');
       this.dispatchEvent(new Event('close'));
     };

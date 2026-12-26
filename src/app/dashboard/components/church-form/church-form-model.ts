@@ -2,10 +2,9 @@ import {
   ChurchMeeting,
   ChurchRequest,
   ChurchTranslation,
-  ChurchType,
   DashboardChurch,
 } from '../../../core/models/dashboard-church';
-import { Weekday } from '../../../core/models/church';
+import { ChurchType, Weekday } from '../../../core/models/church';
 import { Language } from '../../../core/models/language';
 import {
   ChurchContactModel,

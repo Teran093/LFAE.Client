@@ -31,7 +31,7 @@ const EVENTS: MinistryEvent[] = [
     title: 'Sample event in Porto',
     startDate: '2027-02-13',
     location: 'Porto, Portugal',
-    churchId: 'porto',
+    churchSlug: 'porto',
     status: 'open',
     registrationUrl: 'https://example.org/sample-registration',
     image: '/images/events/porto.webp',
@@ -88,8 +88,8 @@ export class EventService {
   }
 
   /** Upcoming events hosted by one church, soonest first. */
-  public atChurch(churchId: string): MinistryEvent[] {
-    return this.upcoming().filter((event) => event.churchId === churchId);
+  public atChurch(slug: string): MinistryEvent[] {
+    return this.upcoming().filter((event) => event.churchSlug === slug);
   }
 
   /** An upcoming event by its id. Past and unknown events give `undefined` (a 404). */

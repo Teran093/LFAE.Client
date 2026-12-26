@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
-import { Church } from '../../../../../core/models/church';
+import { ChurchSummary } from '../../../../../core/models/church';
 import { injectGsap } from '../../../../../shared/utils/gsap';
 
 /*
@@ -30,22 +30,26 @@ function project(lat: number, lng: number): { x: number; y: number } {
   host: { class: 'block' },
 })
 export class ChurchesMap {
-  public churches = input.required<Church[]>();
-  /** Country whose dots stay bright; the others fade. `null` keeps every dot bright. */
+  public churches = input.required<ChurchSummary[]>();
+  /** Code of the country whose dots stay bright; the others fade. `null` keeps every dot bright. */
   public country = input<string | null>(null);
 
   protected readonly viewBox = `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`;
+  /** The churches with a position inside the drawn area: the map shows only part of Europe. */
   protected readonly dots = computed(() =>
-    this.churches().map((church) => ({
-      id: church.id,
-      country: church.country,
-      ...project(church.coordinates.lat, church.coordinates.lng),
-    })),
+    this.churches().flatMap(({ slug, city, country, latitude, longitude }) => {
+      if (latitude === null || longitude === null) {
+        return [];
+      }
+      const { x, y } = project(latitude, longitude);
+      const isInside = x >= 0 && x <= MAP_WIDTH && y >= 0 && y <= MAP_HEIGHT;
+      return isInside ? [{ slug, city, country: country.code, x, y }] : [];
+    }),
   );
   /** The map is an image to screen readers: its label lists the cities. */
   protected readonly label = computed(() => {
     const cities = new Intl.ListFormat('en', { type: 'conjunction' }).format(
-      this.churches().map((church) => church.city),
+      this.dots().map((dot) => dot.city),
     );
     return `Map of our churches in ${cities}.`; // TODO: i18n
   });

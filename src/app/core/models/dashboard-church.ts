@@ -1,14 +1,4 @@
-import { Weekday } from './church';
-
-/** A church, or a mission centre such as CODE. */
-export type ChurchType = 'church' | 'mission_center';
-
-/** The country of a church in a list. */
-export interface ChurchCountry {
-  /** ISO 3166-1 alpha-2 code, e.g. "PT". */
-  code: string;
-  name: string;
-}
+import { ChurchCountry, ChurchType, Weekday } from './church';
 
 /** A church in the dashboard's list (`GET /api/dashboard/churches`). */
 export interface DashboardChurchSummary {

@@ -31,7 +31,7 @@ export interface ContactInput {
   consent: boolean;
   /** Preferred reply language (a code from CONTACT_LANGUAGES). */
   language: string;
-  /** Church id, or '' for "I don't know yet". */
+  /** Church slug, or '' for "I don't know yet". */
   church: string;
   /** Honeypot: hidden from people, filled in only by bots. */
   website: string;

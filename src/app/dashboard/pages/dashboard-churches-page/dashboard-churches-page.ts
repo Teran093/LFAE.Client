@@ -1,7 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ChurchCountry, DashboardChurchSummary } from '../../../core/models/dashboard-church';
+import { ChurchCountry } from '../../../core/models/church';
+import { DashboardChurchSummary } from '../../../core/models/dashboard-church';
 import { AuthService } from '../../../core/services/auth.service';
 import { DashboardChurchService } from '../../../core/services/dashboard-church.service';
 import { ButtonLink } from '../../../shared/components/button-link/button-link';

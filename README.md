@@ -13,19 +13,19 @@ The application has two areas:
 
 ### Public site
 
-| Page          | Route                        | Description                                               |
-| ------------- | ---------------------------- | --------------------------------------------------------- |
-| Home          | `/`                          | Ministry landing page                                     |
-| Churches      | `/churches`, `/churches/:id` | Church directory with a map, directions and meeting times |
-| Events        | `/events`, `/events/:id`     | Upcoming events of the ministry and its churches          |
-| Programs      | `/programs`                  | The programs of the Instituto Vida Para Todos             |
-| CEAPE         | `/ceape`                     | The ministry's missionary training centre                 |
-| Resources     | `/resources`                 | Downloadable material in Google Drive                     |
-| Offerings     | `/offerings`                 | How to make an offering (online, MB WAY or bank transfer) |
-| About us      | `/about`, `/about/beliefs`   | Who the ministry is and its statement of faith            |
-| Contact us    | `/contact-us`                | Contact form                                              |
-| Photo gallery | `/photo-gallery`             | Conference photo albums in the ministry's Google Drive    |
-| Legal         | `/privacy`, `/terms`         | Privacy policy and terms of service                       |
+| Page          | Route                          | Description                                               |
+| ------------- | ------------------------------ | --------------------------------------------------------- |
+| Home          | `/`                            | Ministry landing page                                     |
+| Churches      | `/churches`, `/churches/:slug` | Church directory with a map, directions and meeting times |
+| Events        | `/events`, `/events/:id`       | Upcoming events of the ministry and its churches          |
+| Programs      | `/programs`                    | The programs of the Instituto Vida Para Todos             |
+| CEAPE         | `/ceape`                       | The ministry's missionary training centre                 |
+| Resources     | `/resources`                   | Downloadable material in Google Drive                     |
+| Offerings     | `/offerings`                   | How to make an offering (online, MB WAY or bank transfer) |
+| About us      | `/about`, `/about/beliefs`     | Who the ministry is and its statement of faith            |
+| Contact us    | `/contact-us`                  | Contact form                                              |
+| Photo gallery | `/photo-gallery`               | Conference photo albums in the ministry's Google Drive    |
+| Legal         | `/privacy`, `/terms`           | Privacy policy and terms of service                       |
 
 ### Dashboard (`/dashboard`)
 

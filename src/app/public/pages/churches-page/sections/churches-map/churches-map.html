@@ -16,7 +16,7 @@
     aria-hidden="true"
     focusable="false"
   >
-    @for (dot of dots(); track dot.id) {
+    @for (dot of dots(); track dot.slug) {
       <circle
         class="map-dot fill-primary stroke-surface transition-opacity duration-300 motion-reduce:transition-none"
         [attr.cx]="dot.x"

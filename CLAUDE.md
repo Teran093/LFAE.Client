@@ -19,23 +19,23 @@ Life For All Europe (LFAE) is an evangelical Christian ministry with churches in
 
 ### Pages
 
-Public area (`public/`, routes under `/`). All of them are built; their content comes from the
-old site and the colleague's (João's) port of it, migrated in Nov 2026.
+Public area (`public/`, routes under `/`). All of them are built. The churches come from the API;
+the rest comes from the old site and the colleague's (João's) port of it, migrated in Nov 2026.
 
-| Page           | Route                        | Content                                                                                                     |
-| -------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Home           | `/`                          | Landing page and the **reference page** for the visual identity (see `DESIGN_SYSTEM.md`).                   |
-| Churches       | `/churches`, `/churches/:id` | Country filter, an overview map (inline SVG, **no Leaflet**, no map requests to third parties), street maps |
-| Events         | `/events`, `/events/:id`     | Upcoming ministry events; past events are never shown. An event with a `churchId` links to its church       |
-| Programs       | `/programs`                  | IVPT's programs, word for word from IVPT's English site, as `<details>` items                               |
-| CEAPE          | `/ceape`                     | Missionary training in Torres Vedras: the old site's text                                                   |
-| Resources      | `/resources`                 | Google Drive folders, in four groups. Titles as published                                                   |
-| Offerings      | `/offerings`                 | Stripe, MB WAY and SEPA transfer, with copy buttons                                                         |
-| About, Beliefs | `/about`, `/about/beliefs`   | Who the ministry is; the ten-point statement of faith                                                       |
-| Contact us     | `/contact-us`                | Form sent by the Worker (see [Contact form](#contact-form)). `?church=<id>` preselects a church             |
-| Photo gallery  | `/photo-gallery`             | One card per conference folder in the ministry's Drive; cards open the folder in a new tab                  |
-| Privacy, Terms | `/privacy`, `/terms`         | Legal text, word for word, in `app-legal-layout`                                                            |
-| 404            | `**`                         | Also shown (with HTTP 404) for unknown events and churches                                                  |
+| Page           | Route                          | Content                                                                                                     |
+| -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Home           | `/`                            | Landing page and the **reference page** for the visual identity (see `DESIGN_SYSTEM.md`).                   |
+| Churches       | `/churches`, `/churches/:slug` | Country filter, an overview map (inline SVG, **no Leaflet**, no map requests to third parties), street maps |
+| Events         | `/events`, `/events/:id`       | Upcoming ministry events; past events are never shown. An event with a `churchSlug` links to its church     |
+| Programs       | `/programs`                    | IVPT's programs, word for word from IVPT's English site, as `<details>` items                               |
+| CEAPE          | `/ceape`                       | Missionary training in Torres Vedras: the old site's text                                                   |
+| Resources      | `/resources`                   | Google Drive folders, in four groups. Titles as published                                                   |
+| Offerings      | `/offerings`                   | Stripe, MB WAY and SEPA transfer, with copy buttons                                                         |
+| About, Beliefs | `/about`, `/about/beliefs`     | Who the ministry is; the ten-point statement of faith                                                       |
+| Contact us     | `/contact-us`                  | Form sent by the Worker (see [Contact form](#contact-form)). `?church=<slug>` preselects a church           |
+| Photo gallery  | `/photo-gallery`               | One card per conference folder in the ministry's Drive; cards open the folder in a new tab                  |
+| Privacy, Terms | `/privacy`, `/terms`           | Legal text, word for word, in `app-legal-layout`                                                            |
+| 404            | `**`                           | Also shown (with HTTP 404) for unknown events and churches                                                  |
 
 No routes or redirects for the old live site's URLs (`/about-us/`, `/offers/`…).
 
@@ -46,7 +46,7 @@ Dashboard (`dashboard/`, routes under `/dashboard`, auth required):
 - Manage languages and countries.
 - Manage the invitation letters for events.
 
-Current status: the public site is built. The dashboard has its shell (sidebar, a drawer on small screens, dark mode that follows the system), a Google sign-in page, the "Languages and countries" page (everyone reads it, owners change it), and the Users and Activity pages (owners only); the other sections are "coming soon" stand-ins. Only the languages, countries, sign-in, users and activity APIs (`LanguageService`, `CountryService`, `AuthService`, `UserService`, `ActivityService`) are wired up: churches, events and the other content come from static data in services (see [Data access](#data-access)). Open tasks before launch (João) and the pages still to review (Isaac) are in [PENDING.md](PENDING.md). The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
+Current status: the public site is built. The dashboard has its shell (sidebar, a drawer on small screens, dark mode that follows the system), a Google sign-in page, the "Languages and countries" page (everyone reads it, owners change it), and the Users and Activity pages (owners only); the other sections are "coming soon" stand-ins. Only the languages, countries, sign-in, users and activity APIs (`LanguageService`, `CountryService`, `AuthService`, `UserService`, `ActivityService`) and the churches ones are wired up: events and the other content come from static data in services (see [Data access](#data-access)). Open tasks before launch (João) and the pages still to review (Isaac) are in [PENDING.md](PENDING.md). The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
 
 ### Audience and design direction
 
@@ -127,7 +127,14 @@ Services use `httpResource` for reads and `HttpClient` for writes, then call `.r
 
 **Dashboard pages that show a list** call [`reloadOnReturn(resource, …)`](src/app/shared/utils/reload-on-return.ts) in the constructor: coming back to the tab after a minute or more loads the list again, and a failed reload keeps the old one. Never on data being edited in the page (e.g. `DashboardChurchPage`): it would replace what was typed.
 
-**Content without an API yet** (churches, events, programs, resources, offerings, photo albums): an English-only interface in `core/models/` and a `@Service()` in `core/services/` that exposes a typed static array as signals, marked `// TODO: replace with the API (httpResource)`. Components only talk to the service, so swapping in the API later doesn't touch them. `EventService` is the reference: it hides past events, and sample entries (`sample: true`) only show in dev mode. Compute dates in services, never with `new Date()` in templates.
+**Public pages on the API** (`ChurchService` is the reference):
+
+- The server renders them with the API's answer. The browser reuses it only if its URL is in the `filter` of `withHttpTransferCacheOptions` ([app.config.ts](src/app/app.config.ts)): the API marks every answer as not cacheable. Add only public URLs whose answer is the same for everyone.
+- Prerendered pages (Contact us) must not ask at build time: the answer would stay in the page until the next build (see `isBuildTime`).
+- When the API fails, show `app-content-unavailable` (the server answers 503), never the 404 page.
+- Street maps are fixed images, listed in [churches.ts](src/app/shared/utils/churches.ts) with the point they were drawn around. A church that has moved shows none.
+
+**Content without an API yet** (events, programs, resources, offerings, photo albums): an English-only interface in `core/models/` and a `@Service()` in `core/services/` that exposes a typed static array as signals, marked `// TODO: replace with the API (httpResource)`. Components only talk to the service, so swapping in the API later doesn't touch them. `EventService` is the reference: it hides past events, and sample entries (`sample: true`) only show in dev mode. Compute dates in services, never with `new Date()` in templates.
 
 ### Activity log
 
