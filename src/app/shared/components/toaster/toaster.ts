@@ -18,7 +18,8 @@ export class Toaster {
   protected readonly errors = computed(() =>
     this.notifications.toasts().filter((toast) => toast.kind === 'error'),
   );
-  protected readonly successes = computed(() =>
-    this.notifications.toasts().filter((toast) => toast.kind === 'success'),
+  /** Successes and notes: they can wait for a pause to be read out. */
+  protected readonly others = computed(() =>
+    this.notifications.toasts().filter((toast) => toast.kind !== 'error'),
   );
 }

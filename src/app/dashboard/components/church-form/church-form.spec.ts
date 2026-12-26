@@ -70,6 +70,9 @@ describe('ChurchForm', () => {
   let meetingTypes: { reload: ReturnType<typeof vi.fn> };
   let createType: ReturnType<typeof vi.fn>;
   let saved: DashboardChurch[];
+  let failures: string[];
+  /** What the form told the page, in order. */
+  let told: string[];
 
   beforeAll(() => {
     // jsdom has no showModal() or close(): just toggle the open attribute
@@ -89,6 +92,8 @@ describe('ChurchForm', () => {
     update = vi.fn();
     reloadCountries = vi.fn();
     saved = [];
+    failures = [];
+    told = [];
     const slugSuggestionResource = (typed: () => SlugSource | undefined) => {
       typedForSlug = typed;
       return { hasValue: () => suggestion() !== undefined, value: suggestion };
@@ -109,7 +114,12 @@ describe('ChurchForm', () => {
     fixture.componentRef.setInput('languages', LANGUAGES);
     fixture.componentRef.setInput('countries', COUNTRIES);
     fixture.componentRef.setInput('meetingTypes', types);
+    // So the tests can save without changing a field first
+    fixture.componentRef.setInput('hasOtherChanges', () => true);
+    fixture.componentInstance.saving.subscribe(() => told.push('saving'));
+    fixture.componentInstance.unchanged.subscribe(() => told.push('unchanged'));
     fixture.componentInstance.saved.subscribe((answer) => saved.push(answer));
+    fixture.componentInstance.failed.subscribe((message) => failures.push(message));
     host = fixture.nativeElement as HTMLElement;
     document.body.append(host);
     await fixture.whenStable();
@@ -126,7 +136,7 @@ describe('ChurchForm', () => {
   }
 
   function formAlert(): string {
-    return fixture.componentInstance.error() ?? '';
+    return failures.at(-1) ?? '';
   }
 
   /** Types in a field and leaves it, as a person would. */
@@ -154,6 +164,14 @@ describe('ChurchForm', () => {
   }
 
   describe('adding', () => {
+    it('asks for what is missing in an empty form, instead of saying nothing changed', async () => {
+      await setUp();
+      fixture.componentRef.setInput('hasOtherChanges', () => false);
+      await submitForm();
+      expect(told).toEqual(['saving']);
+      expect(error('city')).toBe('Enter the city.');
+    });
+
     it('sends what is filled in, with the rest empty, and hands over the answer', async () => {
       const answer = new Subject<DashboardChurch>();
       await setUp();
@@ -302,6 +320,21 @@ describe('ChurchForm', () => {
         meetings: LISBON.meetings,
         contact: { name: 'Ana', email: 'ana@example.com', phone: null, newConsent: null },
       });
+    });
+
+    it('sends nothing when nothing changed, and says so', async () => {
+      await setUp(LISBON);
+      fixture.componentRef.setInput('hasOtherChanges', () => false);
+      await submitForm();
+      expect(update).not.toHaveBeenCalled();
+      // In this order: the page takes its last message away on "saving"
+      expect(told).toEqual(['saving', 'unchanged']);
+
+      update.mockReturnValue(of(LISBON));
+      await fill('city', 'Porto');
+      await submitForm();
+      expect(update).toHaveBeenCalledOnce();
+      expect(told).toEqual(['saving', 'unchanged', 'saving']);
     });
 
     it('never suggests another web address', async () => {
@@ -703,7 +736,7 @@ describe('ChurchForm', () => {
       ['UNKNOWN_MEETING_TYPE', 'meeting types no longer exists'],
       ['RESOURCE_NOT_FOUND', 'moved this church to the trash'],
       ['NETWORK_ERROR', "couldn't be saved"],
-    ])('says %s next to the button', async (code, message) => {
+    ])('hands %s over to the page', async (code, message) => {
       const failure = await refuse(code);
       expect(formAlert()).toContain(message);
       expect(failure.isHandled).toBe(true);

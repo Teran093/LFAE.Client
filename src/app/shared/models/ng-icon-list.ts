@@ -41,6 +41,7 @@ import {
   phosphorTranslate,
   phosphorTrash,
   phosphorUsers,
+  phosphorInfo,
   phosphorWarningCircle,
   phosphorX,
 } from '@ng-icons/phosphor-icons/regular';
@@ -106,6 +107,7 @@ export const NG_ICON_LIST = {
   phosphorTranslate,
   phosphorTrash,
   phosphorUsers,
+  phosphorInfo,
   phosphorWarningCircle,
   phosphorX,
   phosphorCaretDownFill,

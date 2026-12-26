@@ -46,6 +46,14 @@ describe('Toaster', () => {
     expect(notifications.toasts().map((t) => t.text)).toEqual(['Offline.']);
   });
 
+  it('shows a note in the status region, and closes it by itself', () => {
+    notifications.info('Nothing to save.');
+    wait();
+    expect(host.querySelector('[role=status]')!.textContent).toContain('Nothing to save.');
+    wait(6000);
+    expect(notifications.toasts()).toHaveLength(0);
+  });
+
   it('waits while the pointer is on a success', () => {
     notifications.success('Saved.');
     wait();

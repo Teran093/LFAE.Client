@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SaveBar } from './save-bar';
+import { provideRouter } from '@angular/router';
+import { EditHeader } from './edit-header';
 
-describe('SaveBar', () => {
-  let fixture: ComponentFixture<SaveBar>;
+describe('EditHeader', () => {
+  let fixture: ComponentFixture<EditHeader>;
   let host: HTMLElement;
   let form: HTMLFormElement;
   let submitted: number;
@@ -15,7 +16,11 @@ describe('SaveBar', () => {
       event.preventDefault();
       submitted++;
     });
-    fixture = TestBed.createComponent(SaveBar);
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    fixture = TestBed.createComponent(EditHeader);
+    fixture.componentRef.setInput('heading', 'Church in Madrid');
+    fixture.componentRef.setInput('backLink', '/dashboard/churches');
+    fixture.componentRef.setInput('backLabel', 'All churches');
     fixture.componentRef.setInput('formId', 'test-form');
     fixture.componentRef.setInput('label', 'Save church');
     host = fixture.nativeElement as HTMLElement;
@@ -43,11 +48,22 @@ describe('SaveBar', () => {
     expect(document.activeElement).toBe(button);
   });
 
-  it('announces the progress and the error', async () => {
+  it('says where it goes back to and what is being edited', () => {
+    expect(host.querySelector('h1')!.textContent).toContain('Church in Madrid');
+    const back = host.querySelector('a')!;
+    expect(back.getAttribute('href')).toBe('/dashboard/churches');
+    expect(back.textContent!.trim()).toBe('All churches');
+  });
+
+  it('announces how the saving goes', async () => {
     fixture.componentRef.setInput('status', 'Unsaved changes');
-    fixture.componentRef.setInput('error', "It couldn't be saved.");
     await fixture.whenStable();
     expect(host.querySelector('[role=status]')!.textContent).toContain('Unsaved changes');
-    expect(host.querySelector('[role=alert]')!.textContent).toContain("couldn't be saved");
+  });
+
+  it('has no button when there is nothing to save, as for contributors', async () => {
+    fixture.componentRef.setInput('formId', null);
+    await fixture.whenStable();
+    expect(host.querySelector('button')).toBeNull();
   });
 });

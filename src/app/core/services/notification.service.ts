@@ -1,8 +1,8 @@
 import { Service, signal } from '@angular/core';
 import { ERROR_I18N_KEYS } from '../errors/app-error';
 
-/** A success closes itself after a few seconds; an error stays until the person closes it. */
-export type ToastKind = 'success' | 'error';
+/** An error stays until the person closes it; the others close themselves after a few seconds. */
+export type ToastKind = 'success' | 'info' | 'error';
 
 /** One message on screen. */
 export interface Toast {
@@ -28,6 +28,11 @@ export class NotificationService {
     this.add('success', text);
   }
 
+  /** Tells something that is neither good nor bad ("There are no changes to save."). */
+  public info(text: string): number {
+    return this.add('info', text);
+  }
+
   /** Shows the translated message for an error code, or `fallbackMessage` if it has none. */
   public showErrorByCode(errorCode: string, fallbackMessage?: string): void {
     const i18nKey = ERROR_I18N_KEYS[errorCode] || 'ERRORS.UNKNOWN';
@@ -35,8 +40,8 @@ export class NotificationService {
     this.add('error', this.translateKey(i18nKey, fallbackMessage));
   }
 
-  public showError(message: string): void {
-    this.add('error', message);
+  public showError(message: string): number {
+    return this.add('error', message);
   }
 
   public dismiss(id: number): void {
@@ -45,9 +50,11 @@ export class NotificationService {
 
   // No `alert()`: failed API calls must not pop browser dialogs for visitors.
   // TODO: add app-toaster to the public layout too; until then its errors are only logged.
-  private add(kind: ToastKind, text: string): void {
+  /** Returns the message's id, for dismiss() once it is out of date. */
+  private add(kind: ToastKind, text: string): number {
     const toast: Toast = { id: this.nextId++, kind, text };
     this.list.update((toasts) => [...toasts, toast].slice(-MAX_TOASTS));
+    return toast.id;
   }
 
   private translateKey(key: string, fallback?: string): string {

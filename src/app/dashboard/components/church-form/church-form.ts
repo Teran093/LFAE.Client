@@ -41,7 +41,7 @@ import { MeetingTypeFormDialog } from '../meeting-type-form-dialog/meeting-type-
 import { ChurchFormModel, ChurchMeetingModel, toFormModel, toRequest } from './church-form-model';
 
 /**
- * Adds a church or edits it, except for its photos. Its button is outside, in the page's save bar.
+ * Adds a church or edits it, except for its photos. Its button is outside, in the page's header.
  * It fills the fields when it is created and after saving, so a list that reloads meanwhile never
  * erases what the person typed.
  */
@@ -68,12 +68,16 @@ export class ChurchForm implements OnInit {
   public readonly languages = input.required<Language[]>();
   public readonly countries = input.required<CountrySummary[]>();
   public readonly meetingTypes = input.required<MeetingTypeSummary[]>();
+  /** Whether the page has something else to save with it (the photos). */
+  public readonly hasOtherChanges = input.required<() => boolean>();
+  /** The person asked to save: what the page said about the last time is out of date. */
+  public readonly saving = output<void>();
+  /** Nothing is different, so nothing was sent. */
+  public readonly unchanged = output<void>();
   /** The church as the API saved it. */
   public readonly saved = output<DashboardChurch>();
-
-  private readonly formError = signal<string | null>(null);
-  /** A failure that belongs to no field (network, server error): the page shows it. */
-  public readonly error = this.formError.asReadonly();
+  /** Why it couldn't be saved, when that belongs to no field (network, server error). */
+  public readonly failed = output<string>();
 
   protected readonly defaultLanguage = computed(() => this.languages().find((l) => l.isDefault));
 
@@ -204,10 +208,15 @@ export class ChurchForm implements OnInit {
     }
   }
 
-  /** Sends the whole church; errors the API finds go next to their field or next to the button. */
+  /** Sends the whole church; errors the API finds go next to their field or to the page. */
   protected async save(event: Event): Promise<void> {
     event.preventDefault();
-    this.formError.set(null);
+    this.saving.emit();
+    // A new church always goes on: its empty fields have to ask for what is missing
+    if (this.church() && !this.hasChanges() && !this.hasOtherChanges()()) {
+      this.unchanged.emit();
+      return;
+    }
     await submit(this.churchForm, async () => {
       try {
         await this.send();
@@ -237,7 +246,7 @@ export class ChurchForm implements OnInit {
     this.saved.emit(answer);
   }
 
-  /** Puts a failed save next to the field it is about, otherwise next to the button. */
+  /** Puts a failed save next to the field it is about, otherwise hands it over to the page. */
   private saveError(error: unknown): TreeValidationResult {
     if (error instanceof AppError) {
       // The form shows the error itself: the global handler must not notify again
@@ -266,18 +275,18 @@ export class ChurchForm implements OnInit {
           };
         case 'CHURCH_NAME_REQUIRED':
           // The form already asks for that name, so the default language changed meanwhile
-          this.formError.set(
+          this.failed.emit(
             "The website's default language has changed. Reload the page and try again.",
           );
           return undefined;
         case 'UNKNOWN_MEETING_TYPE':
           // Once the list comes back without it, the meeting's own field says so too
           this.meetingTypeList.reload();
-          this.formError.set('One of the meeting types no longer exists. Choose another one.');
+          this.failed.emit('One of the meeting types no longer exists. Choose another one.');
           return undefined;
         case 'CONTACT_CONSENT_REQUIRED':
           // The form asks for it when it's needed, so the saved contact is no longer the same
-          this.formError.set(
+          this.failed.emit(
             'Someone else has changed this church meanwhile. Reload the page and try again.',
           );
           return undefined;
@@ -288,12 +297,12 @@ export class ChurchForm implements OnInit {
             message: "The day can't be in the future.",
           };
         case 'RESOURCE_NOT_FOUND':
-          this.formError.set('Someone has moved this church to the trash.');
+          this.failed.emit('Someone has moved this church to the trash.');
           return undefined;
       }
     }
     // TODO: i18n
-    this.formError.set("The church couldn't be saved. Check your connection and try again.");
+    this.failed.emit("The church couldn't be saved. Check your connection and try again.");
     return undefined;
   }
 }

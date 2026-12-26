@@ -73,6 +73,9 @@ describe('DashboardChurchPage', () => {
   let requestedId: () => string | undefined;
   let service: Record<'create' | 'update' | 'moveToTrash', ReturnType<typeof vi.fn>>;
   let success: ReturnType<typeof vi.fn>;
+  let showError: ReturnType<typeof vi.fn>;
+  let info: ReturnType<typeof vi.fn>;
+  let dismiss: ReturnType<typeof vi.fn>;
   let navigate: ReturnType<typeof vi.spyOn>;
 
   beforeAll(() => {
@@ -99,6 +102,9 @@ describe('DashboardChurchPage', () => {
     meetingTypes = resource<object[]>([{ id: '7', name: 'Prayer', churchCount: 0 }]);
     service = { create: vi.fn(), update: vi.fn(), moveToTrash: vi.fn() };
     success = vi.fn();
+    showError = vi.fn().mockReturnValue(5);
+    info = vi.fn().mockReturnValue(6);
+    dismiss = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -129,7 +135,7 @@ describe('DashboardChurchPage', () => {
           },
         },
         { provide: AuthService, useValue: { user: signal({ id: '9', role }) } },
-        { provide: NotificationService, useValue: { success } },
+        { provide: NotificationService, useValue: { success, info, showError, dismiss } },
         {
           provide: UnsavedChangesService,
           useValue: { watch: (check: () => boolean) => (hasChanges = check) },
@@ -151,14 +157,14 @@ describe('DashboardChurchPage', () => {
     return page.querySelector('app-confirm-dialog dialog')!;
   }
 
-  /** Presses the button of the bar, which is outside the form. */
+  /** Presses the button of the header, which is outside the form. */
   async function submitForm(): Promise<void> {
-    page.querySelector<HTMLButtonElement>('app-save-bar button')!.click();
+    page.querySelector<HTMLButtonElement>('app-edit-header button')!.click();
     await fixture.whenStable();
   }
 
-  function bar(): string {
-    return page.querySelector('app-save-bar')!.textContent!.replace(/\s+/g, ' ').trim();
+  function header(): string {
+    return page.querySelector('app-edit-header')!.textContent!.replace(/\s+/g, ' ').trim();
   }
 
   /** Presses "Move to trash" and then the confirmation's last button. */
@@ -184,6 +190,7 @@ describe('DashboardChurchPage', () => {
     expect(requestedId()).toBe('1');
     expect(page.querySelector('h1')!.textContent).toContain('Church in Madrid');
 
+    await typeCity('Madrid norte');
     const [english] = MADRID.translations;
     service.update.mockReturnValue(
       of({ ...MADRID, translations: [{ ...english, name: 'Madrid centre' }] }),
@@ -234,14 +241,42 @@ describe('DashboardChurchPage', () => {
     expect(hasChanges()).toBe(false);
   });
 
-  it('says so in the bar while there is something to save', async () => {
+  it('says so in the header while there is something to save', async () => {
     await setUp({ id: '1' });
-    expect(bar()).toBe('Save church');
+    expect(header()).not.toContain('Unsaved changes');
     await typeCity('Madrid norte');
-    expect(bar()).toContain('Unsaved changes');
+    expect(header()).toContain('Unsaved changes');
     service.update.mockReturnValue(throwError(() => new AppError('Offline', 'NETWORK_ERROR')));
     await submitForm();
-    expect(bar()).toContain("couldn't be saved");
+    expect(showError).toHaveBeenCalledWith(expect.stringContaining("couldn't be saved"));
+    expect(header()).toContain('Unsaved changes');
+  });
+
+  it('takes the last error away when saving again, or leaving', async () => {
+    await setUp({ id: '1' });
+    await typeCity('Madrid norte');
+    service.update.mockReturnValue(throwError(() => new AppError('Offline', 'NETWORK_ERROR')));
+    await submitForm();
+    expect(dismiss).not.toHaveBeenCalled();
+    await submitForm();
+    expect(dismiss).toHaveBeenCalledExactlyOnceWith(5);
+    fixture.destroy();
+    expect(dismiss).toHaveBeenCalledTimes(2);
+  });
+
+  it('says there is nothing to save, and stays on the page', async () => {
+    await setUp({ id: '1' });
+    await submitForm();
+    expect(info).toHaveBeenCalledExactlyOnceWith('There are no changes to save.');
+    expect(dismiss).not.toHaveBeenCalled();
+    expect(service.update).not.toHaveBeenCalled();
+    expect(success).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+
+    // Pressing again replaces the message: they don't pile up
+    await submitForm();
+    expect(dismiss).toHaveBeenCalledExactlyOnceWith(6);
+    expect(info).toHaveBeenCalledTimes(2);
   });
 
   it('counts an added meeting as a change', async () => {
@@ -360,6 +395,7 @@ describe('DashboardChurchPage', () => {
 
     it('are saved after the church, and then it goes to the list', async () => {
       await setUp({ id: '1' });
+      await typeCity('Madrid norte');
       service.update.mockReturnValue(of(MADRID));
       const save = vi.spyOn(photos(), 'save').mockImplementation(async () => {
         expect(service.update).toHaveBeenCalled();
@@ -384,9 +420,12 @@ describe('DashboardChurchPage', () => {
       expect(save).toHaveBeenCalledWith('1');
       expect(navigate).not.toHaveBeenCalled();
       expect(success).not.toHaveBeenCalled();
-      expect(bar()).toContain('The church was saved, but not all its photos. “Dancing” failed.');
+      expect(showError).toHaveBeenCalledExactlyOnceWith(
+        'The church was saved, but not all its photos. “Dancing” failed.',
+      );
       expect(page.querySelector('h1')!.textContent).toContain('Church in Madrid');
 
+      await typeCity('Madrid norte');
       await submitForm();
       expect(service.create).toHaveBeenCalledOnce();
       expect(service.update.mock.calls[0][0]).toBe('1');
@@ -395,11 +434,12 @@ describe('DashboardChurchPage', () => {
 
     it('cannot be changed while they are saved', async () => {
       await setUp({ id: '1' });
+      await typeCity('Madrid norte');
       service.update.mockReturnValue(of(MADRID));
       let finish = (_: string | null): void => undefined;
       vi.spyOn(photos(), 'save').mockReturnValue(new Promise((resolve) => (finish = resolve)));
       await submitForm();
-      expect(bar()).toContain('Saving…');
+      expect(header()).toContain('Saving…');
       expect(page.querySelector('[inert] app-church-photos')).not.toBeNull();
       // A second press must not save again
       await submitForm();
@@ -421,6 +461,17 @@ describe('DashboardChurchPage', () => {
       detail.status.set('error');
       await fixture.whenStable();
       expect(page.querySelector<HTMLInputElement>('#church-city')!.value).toBe('Madrid norte');
+    });
+
+    it('are saved also when no field changed', async () => {
+      await setUp({ id: '1', detail: resource({ ...MADRID, cover: COVER }) });
+      service.update.mockReturnValue(of(MADRID));
+      const save = vi.spyOn(photos(), 'save').mockResolvedValue(null);
+      button('Delete cover')!.click();
+      await fixture.whenStable();
+      await submitForm();
+      expect(info).not.toHaveBeenCalled();
+      expect(save).toHaveBeenCalledOnce();
     });
 
     it('count as unsaved changes', async () => {

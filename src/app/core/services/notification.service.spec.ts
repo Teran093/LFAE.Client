@@ -18,6 +18,18 @@ describe('NotificationService', () => {
     ]);
   });
 
+  it('adds notes, which are neither', () => {
+    const id = service.info('Nothing to save.');
+    expect(service.toasts()).toEqual([{ id, kind: 'info', text: 'Nothing to save.' }]);
+  });
+
+  it('takes one message away by the id it gave', () => {
+    const id = service.showError('Offline.');
+    service.showError('Another.');
+    service.dismiss(id);
+    expect(service.toasts().map((t) => t.text)).toEqual(['Another.']);
+  });
+
   it('translates error codes, and unknown ones read as unexpected', () => {
     service.showErrorByCode('LAST_ACTIVE_OWNER');
     service.showErrorByCode('SOMETHING_NEW', 'Fallback.');

@@ -1,21 +1,15 @@
 <!-- TODO: i18n (all strings in this file) -->
-<div class="dash-page max-w-4xl">
-  <header class="flex flex-col items-start gap-2">
-    <a routerLink="/dashboard/churches" class="text-link inline-flex min-h-11 items-center gap-2">
-      <span appIcon="phosphorArrowLeftBold" [size]="16"></span>
-      All churches
-    </a>
-    <div class="dash-head w-full">
-      <h1 class="dash-title min-w-0 wrap-break-word">{{ heading() }}</h1>
-      @if (church() && canEdit()) {
-        <app-button [outline]="true" (clicked)="askToMove()">
-          <span appIcon="phosphorTrash" [size]="20"></span>
-          Move to trash
-        </app-button>
-      }
-    </div>
-  </header>
+<app-edit-header
+  [heading]="heading()"
+  backLink="/dashboard/churches"
+  backLabel="All churches"
+  [formId]="hasForm() ? 'church-form' : null"
+  [label]="church() ? 'Save church' : 'Add church'"
+  [busy]="isBusy()"
+  [status]="saveStatus()"
+></app-edit-header>
 
+<div class="dash-page max-w-4xl">
   @if (isGone()) {
     <app-empty-state
       heading="This church isn't here"
@@ -34,21 +28,30 @@
           [languages]="languages()!"
           [countries]="countries()!"
           [meetingTypes]="meetingTypes"
+          [hasOtherChanges]="arePhotosChanged"
+          (saving)="dismissNotice()"
+          (unchanged)="showUnchanged()"
           (saved)="onSaved($event)"
+          (failed)="showError($event)"
         ></app-church-form>
         <app-church-photos
           [church]="loadedChurch() ?? null"
           [languages]="languages()!"
           (outdated)="detail.reload()"
         ></app-church-photos>
+        @if (church()) {
+          <!-- Last on the page, far from the save button -->
+          <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+            <p class="text-muted">
+              In the trash, the church isn't on the website. An owner can restore it within 90 days.
+            </p>
+            <app-button [outline]="true" (clicked)="askToMove()">
+              <span appIcon="phosphorTrash" [size]="20"></span>
+              Move to trash
+            </app-button>
+          </div>
+        }
       </div>
-      <app-save-bar
-        formId="church-form"
-        [label]="church() ? 'Save church' : 'Add church'"
-        [busy]="isBusy()"
-        [status]="saveStatus()"
-        [error]="saveError()"
-      ></app-save-bar>
     } @else if (church(); as church) {
       <app-church-details
         [church]="church"

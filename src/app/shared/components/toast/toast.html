@@ -1,7 +1,9 @@
 <!-- TODO: i18n (all strings in this file) -->
 <div
   class="flex items-start gap-3 rounded-xl border border-l-4 border-line bg-panel py-3 pr-2 pl-4 text-ink shadow-lg"
-  [class]="toast().kind === 'error' ? 'border-l-danger' : 'border-l-success'"
+  [class.border-l-danger]="toast().kind === 'error'"
+  [class.border-l-success]="toast().kind === 'success'"
+  [class.border-l-muted]="toast().kind === 'info'"
 >
   @if (toast().kind === "error") {
     <span
@@ -10,6 +12,9 @@
       class="mt-0.5 shrink-0 text-danger-text"
     ></span>
     <p class="grow py-0.5"><span class="sr-only">Error: </span>{{ toast().text }}</p>
+  } @else if (toast().kind === "info") {
+    <span appIcon="phosphorInfo" [size]="22" class="mt-0.5 shrink-0 text-muted"></span>
+    <p class="grow py-0.5">{{ toast().text }}</p>
   } @else {
     <span
       appIcon="phosphorCheckCircle"
