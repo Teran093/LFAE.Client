@@ -116,6 +116,7 @@ describe('DashboardChurchPage', () => {
           provide: DashboardChurchService,
           useValue: {
             ...service,
+            churches: { reload: vi.fn() },
             detailResource: (chosen: () => string | undefined) => {
               requestedId = chosen;
               return detail;
@@ -338,6 +339,18 @@ describe('DashboardChurchPage', () => {
     expect(dialog().querySelector('[role=alert]')!.textContent).toContain("didn't work");
     expect(failure.isHandled).toBe(true);
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('goes to the list too when someone else had already removed it', async () => {
+    await setUp({ id: '1' });
+    await typeCity('Madrid norte');
+    service.moveToTrash.mockReturnValue(
+      throwError(() => new AppError('Not found', 'RESOURCE_NOT_FOUND')),
+    );
+    await moveToTrash();
+    expect(info).toHaveBeenCalledWith('Someone else had already removed Church in Madrid.');
+    expect(hasChanges()).toBe(false);
+    expect(navigate).toHaveBeenCalledWith(['/dashboard/churches']);
   });
 
   it('lets contributors read the church, but not change it', async () => {

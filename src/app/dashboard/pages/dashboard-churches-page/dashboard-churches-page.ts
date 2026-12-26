@@ -10,16 +10,19 @@ import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { canEditChurches } from '../../../shared/utils/roles';
 import { searchText } from '../../../shared/utils/search-text';
+import { MoveToTrashDialog } from '../../components/move-to-trash-dialog/move-to-trash-dialog';
 
 const ALL_COUNTRIES = 'all';
 
 /** The churches on the website. Everyone reads them; owners and editors add and change them. */
 @Component({
-  imports: [Button, ButtonLink, DatePipe, EmptyState, IconDirective, RouterLink],
+  imports: [Button, ButtonLink, DatePipe, EmptyState, IconDirective, MoveToTrashDialog, RouterLink],
   selector: 'app-dashboard-churches-page',
   templateUrl: './dashboard-churches-page.html',
 })
 export class DashboardChurchesPage {
+  private readonly title = viewChild.required<ElementRef<HTMLHeadingElement>>('title');
+  private readonly trashDialog = viewChild(MoveToTrashDialog);
   private readonly searchBox = viewChild<ElementRef<HTMLInputElement>>('searchBox');
   private readonly auth = inject(AuthService);
 
@@ -30,8 +33,14 @@ export class DashboardChurchesPage {
   protected readonly isOwner = computed(() => this.auth.user()?.role === 'owner');
   protected readonly canEdit = computed(() => canEditChurches(this.auth.user()?.role));
 
+  /** Moved to the trash here: hidden at once, without waiting for the list to load again. */
+  private readonly goneIds = signal<readonly string[]>([]);
+
   /** The churches, or none while loading or after an error (value() throws in that state). */
-  protected readonly list = computed(() => (this.churches.hasValue() ? this.churches.value() : []));
+  protected readonly list = computed(() => {
+    const churches = this.churches.hasValue() ? this.churches.value() : [];
+    return churches.filter(({ id }) => !this.goneIds().includes(id));
+  });
 
   protected readonly search = signal('');
   private readonly chosenCountry = signal(ALL_COUNTRIES);
@@ -81,6 +90,16 @@ export class DashboardChurchesPage {
     this.chosenCountry.set(ALL_COUNTRIES);
     // The pressed button disappears, so the keyboard focus needs another place
     this.searchBox()?.nativeElement.focus();
+  }
+
+  protected askToMove(church: DashboardChurchSummary): void {
+    this.trashDialog()?.open(church);
+  }
+
+  protected onMovedToTrash(id: string): void {
+    this.goneIds.update((ids) => [...ids, id]);
+    // The pressed button goes with its church, so the keyboard focus needs another place
+    this.title().nativeElement.focus();
   }
 
   /** `query` is already normalized; an empty one matches every church. */

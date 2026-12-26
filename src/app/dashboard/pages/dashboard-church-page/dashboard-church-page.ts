@@ -1,6 +1,5 @@
 import { Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../../core/errors/app-error';
 import { DashboardChurch } from '../../../core/models/dashboard-church';
 import { AuthService } from '../../../core/services/auth.service';
@@ -18,8 +17,8 @@ import { canEditChurches } from '../../../shared/utils/roles';
 import { ChurchDetails } from '../../components/church-details/church-details';
 import { ChurchForm } from '../../components/church-form/church-form';
 import { ChurchPhotos } from '../../components/church-photos/church-photos';
-import { ConfirmDialog } from '../../components/confirm-dialog/confirm-dialog';
 import { EditHeader } from '../../components/edit-header/edit-header';
+import { MoveToTrashDialog } from '../../components/move-to-trash-dialog/move-to-trash-dialog';
 
 /** One church: a form for owners and editors, only its details for contributors. */
 @Component({
@@ -28,17 +27,17 @@ import { EditHeader } from '../../components/edit-header/edit-header';
     ChurchDetails,
     ChurchForm,
     ChurchPhotos,
-    ConfirmDialog,
     EditHeader,
     EmptyState,
     IconDirective,
+    MoveToTrashDialog,
   ],
   selector: 'app-dashboard-church-page',
   templateUrl: './dashboard-church-page.html',
   host: { class: 'block' },
 })
 export class DashboardChurchPage {
-  private readonly confirmDialog = viewChild(ConfirmDialog);
+  private readonly trashDialog = viewChild(MoveToTrashDialog);
   private readonly form = viewChild(ChurchForm);
   private readonly photos = viewChild(ChurchPhotos);
   private readonly auth = inject(AuthService);
@@ -111,10 +110,6 @@ export class DashboardChurchPage {
     return this.photos()?.progress() ?? (isChanged ? 'Unsaved changes' : '');
   });
 
-  /** The move to the trash: its progress and its error. */
-  protected readonly isMoving = signal(false);
-  protected readonly moveError = signal<string | null>(null);
-
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       this.isDestroyed = true;
@@ -182,40 +177,13 @@ export class DashboardChurchPage {
     }
   }
 
-  protected askToMove(): void {
-    this.moveError.set(null);
-    this.confirmDialog()?.open();
+  protected askToMove(church: DashboardChurch): void {
+    this.trashDialog()?.open({ id: church.id, name: this.nameOf(church) });
   }
 
-  /** On failure the confirmation stays open with the reason. */
-  protected async moveToTrash(): Promise<void> {
-    const church = this.church();
-    if (!church) {
-      return;
-    }
-    this.isMoving.set(true);
-    this.moveError.set(null);
-    try {
-      await firstValueFrom(this.churchService.moveToTrash(church.id), { defaultValue: undefined });
-      this.isFinished = true;
-      this.confirmDialog()?.close();
-      this.notifications.success(`${this.nameOf(church)} was moved to the trash.`); // TODO: i18n
-      void this.router.navigate(['/dashboard/churches']);
-    } catch (error) {
-      if (error instanceof AppError) {
-        // The confirmation shows the error itself: the global handler must not notify again
-        error.markAsHandled();
-      }
-      // TODO: i18n
-      const isGone = error instanceof AppError && error.code === 'RESOURCE_NOT_FOUND';
-      this.moveError.set(
-        isGone
-          ? 'Someone has already moved this church to the trash.'
-          : "That didn't work. Check your connection and try again.",
-      );
-    } finally {
-      this.isMoving.set(false);
-    }
+  protected onMovedToTrash(): void {
+    this.isFinished = true;
+    void this.router.navigate(['/dashboard/churches']);
   }
 
   /** Its name in the default language, which comes first and is required. */

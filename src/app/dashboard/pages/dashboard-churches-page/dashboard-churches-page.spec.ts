@@ -5,6 +5,7 @@ import { appConfig } from '../../../app.config';
 import { UserRole } from '../../../core/models/current-user';
 import { DashboardChurchSummary } from '../../../core/models/dashboard-church';
 import { AuthService } from '../../../core/services/auth.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { API_BASE_URL } from '../../../core/tokens/api-base-url';
 import { DashboardChurchesPage } from './dashboard-churches-page';
 
@@ -44,6 +45,16 @@ describe('DashboardChurchesPage', () => {
   let fixture: ComponentFixture<DashboardChurchesPage>;
   let page: HTMLElement;
   let backend: HttpTestingController;
+
+  beforeAll(() => {
+    // jsdom has no showModal() or close(): just toggle the open attribute
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  });
 
   /** The page as this role sees it, with its list still loading. */
   function open(role: UserRole): void {
@@ -205,6 +216,91 @@ describe('DashboardChurchesPage', () => {
   ])('gives the role %s this edit button on a church: %s', async (role, href) => {
     await setUp(role);
     expect(link('Edit Church in Madrid')?.getAttribute('href')).toBe(href);
+  });
+
+  describe('moving a church to the trash', () => {
+    const MADRID = `${URL}/id-madrid`;
+
+    function button(text: string, inside: ParentNode = page): HTMLButtonElement | undefined {
+      return [...inside.querySelectorAll('button')].find((b) => b.textContent!.trim() === text);
+    }
+
+    function dialog(): HTMLDialogElement {
+      return page.querySelector('dialog')!;
+    }
+
+    function toasts(): string[] {
+      return TestBed.inject(NotificationService)
+        .toasts()
+        .map(({ kind, text }) => `${kind}: ${text}`);
+    }
+
+    /** Presses the icon on Madrid's row, and then the confirmation. */
+    async function moveMadrid(): Promise<void> {
+      document.body.append(page);
+      button('Move Church in Madrid to the trash')!.click();
+      await settle();
+      button('Move to trash', dialog())!.click();
+      TestBed.tick();
+    }
+
+    it('is offered to those who can edit', async () => {
+      await setUp('contributor');
+      expect(button('Move Church in Madrid to the trash')).toBeUndefined();
+    });
+
+    it('asks first, naming the church', async () => {
+      await setUp();
+      button('Move Church in Madrid to the trash')!.click();
+      await settle();
+      expect(dialog().open).toBe(true);
+      expect(dialog().querySelector('h2')!.textContent).toBe('Move Church in Madrid to the trash?');
+      backend.expectNone(MADRID);
+    });
+
+    it('takes it off the list at once, keeping the filters', async () => {
+      await setUp();
+      await pickCountry('ES');
+      await moveMadrid();
+      backend.expectOne({ url: MADRID, method: 'DELETE' }).flush(null);
+      await new Promise((resolve) => setTimeout(resolve));
+      fixture.detectChanges();
+      // The list is still loading again
+      expect(names()).toEqual(['Church in Gijón']);
+      expect(dialog().open).toBe(false);
+      expect(toasts()).toEqual(['success: Church in Madrid was moved to the trash.']);
+      // The pressed button is gone, so the keyboard focus needs another place
+      expect(document.activeElement).toBe(page.querySelector('h1'));
+
+      backend.expectOne(URL).flush(CHURCHES.slice(0, 3));
+      await settle();
+      expect(names()).toEqual(['Church in Gijón']);
+    });
+
+    it('stays open with the reason when it fails', async () => {
+      await setUp();
+      await moveMadrid();
+      backend.expectOne(MADRID).flush(null, { status: 500, statusText: 'Server error' });
+      await settle();
+      expect(dialog().open).toBe(true);
+      expect(dialog().querySelector('[role=alert]')!.textContent).toContain("didn't work");
+      expect(names()).toContain('Church in Madrid');
+    });
+
+    it('takes it off the list too when someone else had removed it', async () => {
+      await setUp();
+      await moveMadrid();
+      backend
+        .expectOne(MADRID)
+        .flush({ code: 'RESOURCE_NOT_FOUND' }, { status: 404, statusText: 'Not found' });
+      await new Promise((resolve) => setTimeout(resolve));
+      fixture.detectChanges();
+      expect(dialog().open).toBe(false);
+      expect(names()).not.toContain('Church in Madrid');
+      expect(toasts()).toEqual(['info: Someone else had already removed Church in Madrid.']);
+      backend.expectOne(URL).flush(CHURCHES.slice(0, 3));
+      await settle();
+    });
   });
 
   it('says so when there are no churches yet, without the filters', async () => {

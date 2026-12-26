@@ -2,7 +2,7 @@
 <div class="dash-page">
   <header class="dash-head">
     <div>
-      <h1 class="dash-title">Churches</h1>
+      <h1 #title tabindex="-1" class="dash-title outline-none">Churches</h1>
       <p class="dash-lead">The churches and mission centres shown on the website.</p>
     </div>
     @if (canEdit()) {
@@ -116,10 +116,16 @@
                 <p class="text-sm text-muted">Updated {{ church.updatedAt | date: "d MMM y" }}</p>
               </div>
               @if (canEdit()) {
-                <a [routerLink]="['/dashboard/churches', church.id]" class="dash-icon-button">
-                  <span appIcon="tablerPencil" [size]="20"></span>
-                  <span class="sr-only">Edit {{ church.name }}</span>
-                </a>
+                <div class="flex shrink-0">
+                  <a [routerLink]="['/dashboard/churches', church.id]" class="dash-icon-button">
+                    <span appIcon="tablerPencil" [size]="20"></span>
+                    <span class="sr-only">Edit {{ church.name }}</span>
+                  </a>
+                  <button type="button" class="dash-icon-button" (click)="askToMove(church)">
+                    <span appIcon="phosphorTrash" [size]="20"></span>
+                    <span class="sr-only">Move {{ church.name }} to the trash</span>
+                  </button>
+                </div>
               }
             </li>
           }
@@ -136,3 +142,7 @@
     </div>
   }
 </div>
+
+@if (canEdit()) {
+  <app-move-to-trash-dialog (moved)="onMovedToTrash($event)"></app-move-to-trash-dialog>
+}
