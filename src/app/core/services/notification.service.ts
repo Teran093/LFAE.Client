@@ -127,7 +127,7 @@ export class NotificationService {
       'ERRORS.IMAGE_HAS_METADATA':
         'The photo still holds private data, such as where it was taken. Choose it again.',
       'ERRORS.IMAGE_STORAGE_UNAVAILABLE':
-        "Photos can't be uploaded yet. Everything else can be saved.",
+        "The photo couldn't be saved. Try again later. Everything else can be saved.",
     };
     return mockTranslations[key] || fallback || 'Unknown error';
   }

@@ -348,7 +348,7 @@ export class ChurchPhotos {
     // TODO: i18n
     switch (error instanceof AppError ? error.code : null) {
       case 'IMAGE_STORAGE_UNAVAILABLE':
-        return "Photos can't be stored yet.";
+        return "Photos can't be saved right now. Try again later.";
       case 'IMAGE_ALT_REQUIRED':
         // The dialog already asks for it, so the default language changed meanwhile
         return "The website's default language has changed. Reload the page and add the photos again.";
