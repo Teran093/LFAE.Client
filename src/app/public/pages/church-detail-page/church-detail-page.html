@@ -6,101 +6,157 @@
       [intro]="church.city + ', ' + church.country.name"
       [crumbs]="crumbs"
       [image]="headerImage()"
-    ></app-page-header>
+      [compact]="true"
+    >
+      <!-- What most visitors come for: when, where and how to get there -->
+      <div class="flex flex-col gap-4 text-xl text-surface">
+        @for (meeting of headerMeetings(); track $index) {
+          <p class="flex items-start gap-3">
+            <span
+              appIcon="phosphorClock"
+              [size]="28"
+              class="mt-0.5 shrink-0 text-tertiary-light"
+            ></span>
+            <span>
+              <span class="block font-display text-2xl font-bold">
+                {{ formatMeetingTime(meeting) }}
+              </span>
+              {{ meeting.type }}
+            </span>
+          </p>
+        }
+        @if (church.address) {
+          <p class="flex items-start gap-3">
+            <span
+              appIcon="phosphorMapPin"
+              [size]="28"
+              class="mt-0.5 shrink-0 text-tertiary-light"
+            ></span>
+            {{ church.address }}
+          </p>
+        }
+        <!-- TODO: i18n -->
+        <div class="pt-2">
+          @if (church.address) {
+            <app-button-link
+              [link]="googleMapsUrl(church)"
+              srText="in Google Maps"
+              variant="surface"
+              size="large"
+              rounded="medium"
+              class="inline-block"
+            >
+              Get directions
+            </app-button-link>
+          } @else {
+            <app-button-link
+              link="/contact-us"
+              [queryParams]="{ church: church.slug }"
+              variant="surface"
+              size="large"
+              rounded="medium"
+              class="inline-block"
+            >
+              Contact us for the address
+            </app-button-link>
+          }
+        </div>
+      </div>
+    </app-page-header>
 
     <!-- Bands as on the home: surface, white, navy (the church's events), surface -->
-    <div class="page-container page-section">
-      <section aria-labelledby="practical-title" class="grid gap-10 lg:grid-cols-2 lg:items-start">
-        <div class="flex flex-col gap-8">
-          <!-- TODO: i18n -->
-          <h2 id="practical-title">Practical information</h2>
-          <!-- TODO: i18n (labels) -->
-          <dl class="flex flex-col gap-6">
-            <div class="flex flex-col gap-1 border-t-4 border-tertiary pt-4">
-              <dt class="flex items-center gap-2 font-display text-lg font-bold text-tertiary">
-                <span appIcon="phosphorClock" [size]="24"></span>
-                Meetings
-              </dt>
-              @for (meeting of church.meetings; track $index) {
-                <dd class="flex flex-col not-last:mb-3">
-                  <span class="text-lg">{{ meeting.type }}</span>
-                  <span class="text-2xl font-bold">{{ formatMeetingTime(meeting) }}</span>
-                </dd>
-              } @empty {
-                <dd>Write to us to know when we meet.</dd>
-              }
-            </div>
-            <div class="flex flex-col gap-1 border-t-4 border-tertiary pt-4">
-              <dt class="flex items-center gap-2 font-display text-lg font-bold text-tertiary">
-                <span appIcon="phosphorMapPin" [size]="24"></span>
-                Address
-              </dt>
-              @if (church.address) {
-                <dd class="text-xl font-semibold">{{ church.address }}</dd>
-              } @else {
-                <dd>
-                  <app-text-link
-                    link="/contact-us"
-                    [queryParams]="{ church: church.slug }"
-                    class="gap-2"
-                  >
-                    <span appIcon="phosphorEnvelope" [size]="20" class="text-tertiary"></span>
-                    <!-- TODO: i18n -->
-                    Contact us for the address
-                  </app-text-link>
-                </dd>
-              }
-            </div>
-            @if (church.contact; as contact) {
-              <div class="flex flex-col gap-1 border-t-4 border-tertiary pt-4">
-                <dt class="flex items-center gap-2 font-display text-lg font-bold text-tertiary">
-                  <span appIcon="phosphorEnvelope" [size]="24"></span>
-                  Contact
-                </dt>
-                @if (contact.name) {
-                  <dd class="text-xl font-semibold">{{ contact.name }}</dd>
-                }
-                @if (contact.email) {
-                  <dd>
-                    <app-text-link
-                      [link]="'mailto:' + contact.email"
-                      class="max-w-full wrap-anywhere"
-                    >
-                      {{ contact.email }}
-                    </app-text-link>
-                  </dd>
-                }
-                @if (phoneLink(); as link) {
-                  <dd>
-                    <app-text-link [link]="link">{{ contact.phone }}</app-text-link>
-                  </dd>
-                }
-              </div>
+    <div
+      class="page-container page-section grid gap-x-14 gap-y-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr]"
+    >
+      <!-- "contents": its heading, card and map are cells of the grid -->
+      <section aria-labelledby="practical-title" class="contents">
+        <!-- TODO: i18n -->
+        <h2 id="practical-title">Practical information</h2>
+        <!-- TODO: i18n (labels) -->
+        <dl
+          class="card divide-y divide-primary/10 px-6 md:px-8 lg:col-start-1 lg:row-start-2 lg:self-start"
+        >
+          <div class="flex flex-col gap-1 py-6">
+            <dt class="flex items-center gap-2 font-display text-lg font-bold">
+              <span appIcon="phosphorClock" [size]="24" class="text-tertiary"></span>
+              Meetings
+            </dt>
+            @for (meeting of church.meetings; track $index) {
+              <dd class="flex flex-col not-last:mb-3">
+                <span class="text-lg">{{ meeting.type }}</span>
+                <span class="text-xl font-semibold">{{ formatMeetingTime(meeting) }}</span>
+              </dd>
+            } @empty {
+              <dd>Write to us to know when we meet.</dd>
             }
-          </dl>
-          @if (church.address) {
-            <div class="flex flex-col gap-3">
-              <!-- TODO: i18n -->
-              <h3>Directions</h3>
-              <div class="flex flex-wrap gap-3">
-                <app-button-link [link]="googleMapsUrl(church)" size="large" rounded="medium">
+          </div>
+          <div class="flex flex-col gap-1 py-6">
+            <dt class="flex items-center gap-2 font-display text-lg font-bold">
+              <span appIcon="phosphorMapPin" [size]="24" class="text-tertiary"></span>
+              Address
+            </dt>
+            @if (church.address) {
+              <dd class="text-xl font-semibold">{{ church.address }}</dd>
+              <dd class="flex flex-wrap gap-3 pt-3">
+                <app-button-link
+                  [link]="googleMapsUrl(church)"
+                  srText="directions"
+                  rounded="medium"
+                >
                   Google Maps
                 </app-button-link>
                 <app-button-link
                   [link]="appleMapsUrl(church)"
-                  size="large"
+                  srText="directions"
                   rounded="medium"
                   [outline]="true"
                 >
                   Apple Maps
                 </app-button-link>
-              </div>
+              </dd>
+            } @else {
+              <dd>
+                <app-text-link
+                  link="/contact-us"
+                  [queryParams]="{ church: church.slug }"
+                  class="gap-2"
+                >
+                  <span appIcon="phosphorEnvelope" [size]="20" class="text-tertiary"></span>
+                  <!-- TODO: i18n -->
+                  Contact us for the address
+                </app-text-link>
+              </dd>
+            }
+          </div>
+          @if (church.contact; as contact) {
+            <div class="flex flex-col gap-1 py-6">
+              <dt class="flex items-center gap-2 font-display text-lg font-bold">
+                <span appIcon="phosphorEnvelope" [size]="24" class="text-tertiary"></span>
+                Contact
+              </dt>
+              @if (contact.name) {
+                <dd class="text-xl font-semibold">{{ contact.name }}</dd>
+              }
+              @if (contact.email) {
+                <dd>
+                  <app-text-link
+                    [link]="'mailto:' + contact.email"
+                    class="max-w-full wrap-anywhere"
+                  >
+                    {{ contact.email }}
+                  </app-text-link>
+                </dd>
+              }
+              @if (phoneLink(); as link) {
+                <dd>
+                  <app-text-link [link]="link">{{ contact.phone }}</app-text-link>
+                </dd>
+              }
             </div>
           }
-        </div>
-
+        </dl>
         @if (streetMap(); as map) {
-          <figure class="flex flex-col gap-2">
+          <figure class="flex flex-col gap-2 lg:col-start-2 lg:row-start-2">
             <div class="relative overflow-hidden rounded-xl ring-1 ring-primary/10">
               <!-- TODO: i18n (alt) -->
               <img
@@ -134,10 +190,16 @@
           </figure>
         }
       </section>
+      @if (!streetMap()) {
+        <!-- Without a map, the visitor's welcome takes its place -->
+        <div class="pt-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-0">
+          <ng-container [ngTemplateOutlet]="expect"></ng-container>
+        </div>
+      }
     </div>
 
-    <div class="bg-white">
-      <section aria-labelledby="expect-title" class="page-container page-section">
+    <ng-template #expect>
+      <section aria-labelledby="expect-title">
         <div class="prose">
           <!-- TODO: i18n -->
           <h2 id="expect-title">What to expect</h2>
@@ -156,37 +218,73 @@
           }
         </div>
       </section>
+    </ng-template>
 
-      @if (church.gallery.length) {
-        <section
-          aria-labelledby="photos-title"
-          class="page-container flex flex-col gap-8 pb-20 md:pb-28"
-        >
-          <!-- TODO: i18n -->
-          <h2 id="photos-title">Photos</h2>
-          <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            @for (photo of church.gallery; track photo.url) {
-              <li>
-                <figure class="flex flex-col gap-2">
-                  <div class="relative aspect-4/3 overflow-hidden rounded-xl bg-primary/5">
-                    <img
-                      [ngSrc]="photo.url"
-                      fill
-                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                      [alt]="photo.alt"
-                      class="object-cover"
-                    />
-                  </div>
-                  @if (photo.caption) {
-                    <figcaption>{{ photo.caption }}</figcaption>
-                  }
-                </figure>
-              </li>
-            }
-          </ul>
-        </section>
-      }
-    </div>
+    @if (streetMap() || gallery().photos.length) {
+      <div class="bg-white">
+        <div class="page-container page-section flex flex-col gap-16 md:gap-20">
+          @if (streetMap()) {
+            <ng-container [ngTemplateOutlet]="expect"></ng-container>
+          }
+          @if (gallery().photos.length) {
+            <section aria-labelledby="photos-title" class="flex flex-col gap-8">
+              <!-- TODO: i18n -->
+              <h2 id="photos-title">Photos</h2>
+              <ul class="grid gap-6" [class]="gallery().columns">
+                @for (photo of gallery().photos; track photo.url) {
+                  <li>
+                    <figure class="group relative overflow-hidden rounded-xl">
+                      <!-- The button's name is the photo's alt text and these words -->
+                      <button
+                        type="button"
+                        class="focus-ring-inset relative block w-full cursor-pointer overflow-hidden rounded-xl bg-primary/5"
+                        [class]="gallery().photos.length === 1 ? 'aspect-3/2' : 'aspect-4/3'"
+                        (click)="viewer.open($index)"
+                      >
+                        @if (loadingPhoto.loading()) {
+                          <!-- The alt text already describes the photo to screen readers -->
+                          <!-- TODO: i18n -->
+                          <span
+                            aria-hidden="true"
+                            class="photo-loading absolute inset-0 flex flex-col items-center justify-center gap-2"
+                          >
+                            <span appIcon="phosphorImage" [size]="40"></span>
+                            Loading photo…
+                          </span>
+                        }
+                        <img
+                          appPhotoLoading
+                          #loadingPhoto="photoLoading"
+                          [ngSrc]="photo.url"
+                          fill
+                          [sizes]="gallery().sizes"
+                          [alt]="photo.alt"
+                          class="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                        />
+                        <span
+                          class="absolute top-3 right-3 inline-flex size-11 items-center justify-center rounded-full bg-primary/90 text-surface transition-colors group-hover:bg-primary motion-reduce:transition-none"
+                        >
+                          <span appIcon="phosphorMagnifyingGlassPlus" [size]="24"></span>
+                          <!-- TODO: i18n -->
+                          <span class="sr-only">(see it larger)</span>
+                        </span>
+                      </button>
+                      @if (photo.caption) {
+                        <!-- Clicks go through it to the photo. A long one is cut here and whole in the viewer -->
+                        <figcaption class="photo-caption">
+                          <span class="line-clamp-2">{{ photo.caption }}</span>
+                        </figcaption>
+                      }
+                    </figure>
+                  </li>
+                }
+              </ul>
+              <app-photo-viewer #viewer [photos]="gallery().photos"></app-photo-viewer>
+            </section>
+          }
+        </div>
+      </div>
+    }
 
     @if (churchEvents().length) {
       <section aria-labelledby="church-events-title" class="bg-primary">
@@ -202,27 +300,30 @@
       </section>
     }
 
-    @if (others().length) {
+    @if (churches().length > 1) {
       <nav aria-labelledby="others-title" class="page-container page-section flex flex-col gap-6">
         <!-- TODO: i18n -->
-        <h2 id="others-title">Other churches</h2>
-        <ul class="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-          @for (other of others(); track other.slug) {
-            <li class="border-t border-primary/20">
-              <a
-                [routerLink]="['/churches', other.slug]"
-                class="flex min-h-14 flex-col justify-center py-3 hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <span
-                  class="font-display text-lg font-bold underline decoration-tertiary underline-offset-4"
+        <h2 id="others-title">
+          {{ others().length ? "Other churches in " + church.country.name : "Other churches" }}
+        </h2>
+        @if (others().length) {
+          <ul class="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+            @for (other of others(); track other.slug) {
+              <li class="border-t border-primary/20">
+                <a
+                  [routerLink]="['/churches', other.slug]"
+                  class="focus-ring flex min-h-14 flex-col justify-center py-3 hover:text-secondary"
                 >
-                  {{ other.name }}
-                </span>
-                <span class="text-base">{{ other.country.name }}</span>
-              </a>
-            </li>
-          }
-        </ul>
+                  <span
+                    class="font-display text-lg font-bold underline decoration-tertiary underline-offset-4"
+                  >
+                    {{ other.name }}
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
         <app-text-link link="/churches" class="text-lg">
           <!-- TODO: i18n -->
           See all churches

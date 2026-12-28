@@ -3,116 +3,174 @@
   heading="Churches"
   intro="Addresses and meeting times of our churches. Come and visit us on a Sunday!"
   [image]="headerImage"
+  [compact]="true"
 ></app-page-header>
 
 @if (churches().length) {
-  <div class="page-container page-section grid gap-12 lg:grid-cols-[minmax(0,1fr)_28rem]">
-    <div class="flex flex-col gap-8">
-      <!-- Buttons rather than a select: every option is visible and easy to tap -->
-      <div class="flex flex-col gap-3">
-        <!-- TODO: i18n -->
-        <p id="country-filter-label" class="font-display text-lg font-bold">Filter by country</p>
-        <div role="group" aria-labelledby="country-filter-label" class="flex flex-wrap gap-2">
+  <div class="page-container page-section flex flex-col gap-12">
+    <!-- Buttons rather than a select: every option is visible and easy to tap -->
+    <div class="flex flex-col gap-3">
+      <!-- TODO: i18n -->
+      <p id="country-filter-label" class="font-display text-lg font-bold">Filter by country</p>
+      <div role="group" aria-labelledby="country-filter-label" class="flex flex-wrap gap-2">
+        <button
+          type="button"
+          class="filter-chip"
+          [attr.aria-pressed]="country() === null"
+          (click)="country.set(null)"
+        >
+          <!-- TODO: i18n -->
+          All countries
+        </button>
+        @for (option of countries(); track option.code) {
           <button
             type="button"
             class="filter-chip"
-            [attr.aria-pressed]="country() === null"
-            (click)="country.set(null)"
+            [attr.aria-pressed]="country() === option.code"
+            (click)="country.set(option.code)"
           >
-            <!-- TODO: i18n -->
-            All countries
+            {{ option.name }}
           </button>
-          @for (option of countries(); track option.code) {
-            <button
-              type="button"
-              class="filter-chip"
-              [attr.aria-pressed]="country() === option.code"
-              (click)="country.set(option.code)"
-            >
-              {{ option.name }}
-            </button>
-          }
-        </div>
-        <p class="sr-only" aria-live="polite">{{ resultText() }}</p>
+        }
+      </div>
+      <p class="sr-only" aria-live="polite">{{ resultText() }}</p>
+    </div>
+    <!-- The filter is above both columns, so the map starts level with the first country -->
+    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div class="flex flex-col gap-12">
+        @for (group of groups(); track group.country.code) {
+          <section
+            data-country
+            [attr.aria-labelledby]="'country-' + group.country.code"
+            class="flex flex-col gap-5"
+          >
+            <h2 [id]="'country-' + group.country.code">{{ group.country.name }}</h2>
+            <ul class="flex flex-col border-b border-primary/20">
+              @for (church of group.churches; track church.slug) {
+                <li
+                  data-church
+                  class="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-5 gap-y-2 border-t border-primary/20 py-6 sm:grid-cols-[9rem_minmax(0,1fr)] md:grid-cols-[9rem_minmax(0,1fr)_14rem] lg:grid-cols-[9rem_minmax(0,1fr)] xl:grid-cols-[9rem_minmax(0,1fr)_14rem]"
+                  (pointerenter)="highlighted.set(church.slug)"
+                  (pointerleave)="highlighted.set(null)"
+                  (focusin)="highlighted.set(church.slug)"
+                  (focusout)="highlighted.set(null)"
+                >
+                  <!-- As tall as the text beside it, up to a limit for churches with many meetings -->
+                  <!-- Decorative: the name is next to it, and the church's page describes the photo -->
+                  <div
+                    class="relative row-span-2 flex max-h-44 min-h-18 items-center self-stretch sm:min-h-27 justify-center overflow-hidden rounded-xl bg-primary text-surface"
+                  >
+                    @if (church.cover; as cover) {
+                      <img
+                        appPhotoLoading
+                        #photo="photoLoading"
+                        [ngSrc]="cover.url"
+                        fill
+                        sizes="(min-width: 640px) 20vw, 30vw"
+                        alt=""
+                        class="object-cover"
+                      />
+                      @if (photo.loading()) {
+                        <div class="photo-loading absolute inset-0"></div>
+                      }
+                    } @else {
+                      <img
+                        ngSrc="/images/brand/lfae-crown-white.webp"
+                        width="1024"
+                        height="613"
+                        sizes="10vw"
+                        alt=""
+                        class="h-auto w-1/2 opacity-40"
+                      />
+                    }
+                  </div>
+                  <!-- The negative margins cancel the links' tap area: the text starts and ends with the photo -->
+                  <!-- On phones the name and the meetings sit by the photo, and the address under them -->
+                  <div class="contents sm:flex sm:flex-col sm:gap-2">
+                    <h3 class="-mt-2.5 text-xl">
+                      <a
+                        [routerLink]="['/churches', church.slug]"
+                        class="focus-ring inline-flex min-h-11 items-center underline decoration-tertiary decoration-2 underline-offset-6 hover:text-secondary"
+                      >
+                        {{ church.name }}
+                      </a>
+                    </h3>
+                    <div class="col-span-2 row-start-3 -mb-2.5 flex flex-col gap-2">
+                      @if (church.address) {
+                        <p class="flex items-start gap-2">
+                          <span
+                            appIcon="phosphorMapPin"
+                            [size]="22"
+                            class="mt-1 shrink-0 text-tertiary"
+                          ></span>
+                          {{ church.address }}
+                        </p>
+                        <!-- TODO: i18n (text and srText) -->
+                        <app-text-link
+                          [link]="googleMapsUrl(church)"
+                          [srText]="'to ' + church.name + ' in Google Maps'"
+                          class="gap-2"
+                        >
+                          <span
+                            appIcon="phosphorNavigationArrow"
+                            [size]="20"
+                            class="text-tertiary"
+                          ></span>
+                          Directions
+                        </app-text-link>
+                      } @else {
+                        <!-- No public address: the visitor asks for it (the form opens with this church) -->
+                        <!-- TODO: i18n (text and srText) -->
+                        <app-text-link
+                          link="/contact-us"
+                          [queryParams]="{ church: church.slug }"
+                          [srText]="'of ' + church.name"
+                          class="gap-2"
+                        >
+                          <span appIcon="phosphorEnvelope" [size]="20" class="text-tertiary"></span>
+                          Contact us for the address
+                        </app-text-link>
+                      }
+                    </div>
+                  </div>
+                  @if (church.meetings.length) {
+                    <!-- TODO: i18n (aria-label) -->
+                    <ul
+                      class="col-start-2 row-start-2 flex flex-col gap-3 md:col-start-3 md:row-start-1 md:-mt-1 lg:col-start-2 lg:row-start-2 lg:mt-1 xl:col-start-3 xl:row-start-1 xl:-mt-1"
+                      [attr.aria-label]="'Meetings of ' + church.name"
+                    >
+                      @for (meeting of church.meetings; track $index) {
+                        <li class="flex items-start gap-2">
+                          <span
+                            appIcon="phosphorClock"
+                            [size]="24"
+                            class="mt-0.5 shrink-0 text-tertiary"
+                          ></span>
+                          <span class="flex flex-col">
+                            <span>{{ meeting.type }}</span>
+                            <span class="font-display text-xl font-bold">
+                              {{ formatMeetingTime(meeting) }}
+                            </span>
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        }
       </div>
 
-      <ul class="flex flex-col border-b border-primary/20">
-        @for (church of shown(); track church.slug) {
-          <li
-            data-church
-            class="flex flex-col gap-3 border-t border-primary/20 py-6 sm:flex-row sm:items-start sm:justify-between sm:gap-8"
-          >
-            <div class="flex flex-col gap-2">
-              <h2 class="text-2xl">
-                <a
-                  [routerLink]="['/churches', church.slug]"
-                  class="inline-flex min-h-11 items-center underline decoration-tertiary decoration-2 underline-offset-6 hover:text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  {{ church.name }}
-                </a>
-              </h2>
-              @if (church.address) {
-                <p class="flex items-start gap-2">
-                  <span
-                    appIcon="phosphorMapPin"
-                    [size]="22"
-                    class="mt-1 shrink-0 text-tertiary"
-                  ></span>
-                  {{ church.address }}
-                </p>
-                <!-- TODO: i18n (text and srText) -->
-                <app-text-link
-                  [link]="googleMapsUrl(church)"
-                  [srText]="'to ' + church.name + ' in Google Maps'"
-                  class="gap-2"
-                >
-                  <span appIcon="phosphorNavigationArrow" [size]="20" class="text-tertiary"></span>
-                  Directions
-                </app-text-link>
-              } @else {
-                <!-- No public address: the visitor asks for it (the form opens with this church) -->
-                <!-- TODO: i18n (text and srText) -->
-                <app-text-link
-                  link="/contact-us"
-                  [queryParams]="{ church: church.slug }"
-                  [srText]="'of ' + church.name"
-                  class="gap-2"
-                >
-                  <span appIcon="phosphorEnvelope" [size]="20" class="text-tertiary"></span>
-                  Contact us for the address
-                </app-text-link>
-              }
-            </div>
-            @if (church.meetings.length) {
-              <!-- TODO: i18n (aria-label) -->
-              <ul
-                class="flex shrink-0 flex-col gap-3 sm:w-60 sm:pt-2"
-                [attr.aria-label]="'Meetings of ' + church.name"
-              >
-                @for (meeting of church.meetings; track $index) {
-                  <li class="flex items-start gap-2">
-                    <span
-                      appIcon="phosphorClock"
-                      [size]="24"
-                      class="mt-0.5 shrink-0 text-tertiary"
-                    ></span>
-                    <span class="flex flex-col">
-                      <span>{{ meeting.type }}</span>
-                      <span class="font-display text-xl font-bold">
-                        {{ formatMeetingTime(meeting) }}
-                      </span>
-                    </span>
-                  </li>
-                }
-              </ul>
-            }
-          </li>
-        }
-      </ul>
-    </div>
-
-    <div class="lg:sticky lg:top-8 lg:self-start">
-      <app-churches-map [churches]="churches()" [country]="country()"></app-churches-map>
+      <!-- Only beside the list: under it, on small screens, it would come after every church -->
+      <div class="hidden lg:sticky lg:top-8 lg:block lg:self-start">
+        <app-churches-map
+          [churches]="churches()"
+          [country]="country()"
+          [highlighted]="highlighted()"
+        ></app-churches-map>
+      </div>
     </div>
   </div>
 } @else {

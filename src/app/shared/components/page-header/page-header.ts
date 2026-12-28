@@ -1,6 +1,7 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { PhotoLoading } from '../../directives/photo-loading.directive';
 import { injectGsap } from '../../utils/gsap';
 import { driftOnScroll } from '../../utils/motion';
 
@@ -23,7 +24,7 @@ export interface PageHeaderImage {
  * of the home hero: same photo zoom and crown drift; the heading (the LCP) is never animated.
  */
 @Component({
-  imports: [NgOptimizedImage, RouterLink],
+  imports: [NgOptimizedImage, PhotoLoading, RouterLink],
   selector: 'app-page-header',
   templateUrl: './page-header.html',
   host: { class: 'block' },
@@ -34,9 +35,18 @@ export class PageHeader {
   /** Crumbs between "Home" and this page. Leave empty for pages right under Home. */
   public crumbs = input<Crumb[]>([]);
   public image = input<PageHeaderImage>();
+  /** Shorter than the screen, for pages whose content visitors come straight for. */
+  public compact = input(false);
+
+  /** The faint crown. Over a compact header's photo it would cover the people. */
+  protected readonly hasCrown = computed(() => !this.compact() || !this.image());
 
   constructor() {
     // The crown drifts down slower than the page scrolls, as in the home hero
-    injectGsap(({ gsap }) => driftOnScroll(gsap, '.header-crown', '.page-header'));
+    injectGsap(({ gsap }) => {
+      if (this.hasCrown()) {
+        driftOnScroll(gsap, '.header-crown', '.page-header');
+      }
+    });
   }
 }

@@ -124,6 +124,53 @@ describe('ChurchDetailPage', () => {
     expect(page.querySelector('a[href="mailto:staff@lifeforall-europe.org"]')).not.toBeNull();
   });
 
+  it('says in the header when to come and how to get there', async () => {
+    await setUp({
+      meetings: [
+        { type: 'Youth', weekday: 'saturday', startTime: '17:30' },
+        { type: 'Service', weekday: 'sunday', startTime: '11:00' },
+      ],
+    });
+    const header = page.querySelector('app-page-header')!;
+    expect(text(header)).toContain('Sunday at 11:00');
+    // Only the Sunday meetings: every meeting is in the practical information
+    expect(text(header)).not.toContain('Youth');
+    expect(text(page.querySelector('dl')!)).toContain('Youth');
+    expect(text(header)).toContain('Calle de los Algodonales 40');
+    expect(header.querySelector('a[href*="google.com/maps"]')).not.toBeNull();
+  });
+
+  it('says in the header when a church meets on another day', async () => {
+    await setUp({ meetings: [{ type: 'Youth', weekday: 'saturday', startTime: '17:30' }] });
+    expect(text(page.querySelector('app-page-header')!)).toContain('Saturday at 17:30');
+  });
+
+  it.each([true, false])('says what to expect once, with a street map: %s', async (hasMap) => {
+    await setUp(hasMap ? {} : { address: null });
+    expect(page.querySelectorAll('#expect-title')).toHaveLength(1);
+  });
+
+  it('opens a photo of the gallery in the viewer', async () => {
+    HTMLDialogElement.prototype.showModal = vi.fn();
+    await setUp({ gallery: [photo('one'), photo('two')] });
+    page.querySelectorAll<HTMLButtonElement>('[aria-labelledby="photos-title"] button')[1].click();
+    fixture.detectChanges();
+    const viewer = page.querySelector('app-photo-viewer')!;
+    expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
+    expect(viewer.querySelector('img')!.getAttribute('alt')).toBe('Alt of two');
+  });
+
+  it('suggests only the churches of the same country, and always the whole list', async () => {
+    open('madrid');
+    const rome = { ...PORTO, slug: 'rome', country: { code: 'IT', name: 'Italy' } };
+    backend.expectOne(LIST).flush([MADRID, rome]);
+    backend.expectOne(`${LIST}/madrid`).flush({ ...MADRID, ...NO_EXTRAS });
+    await settle();
+    const others = page.querySelector('nav[aria-labelledby="others-title"]')!;
+    expect(others.querySelectorAll('li')).toHaveLength(0);
+    expect(others.querySelector('a[href="/churches"]')).not.toBeNull();
+  });
+
   it('shows the street map drawn for this church', async () => {
     await setUp();
     expect(streetMap()!.getAttribute('src')).toBe('/images/churches/maps/madrid.webp');

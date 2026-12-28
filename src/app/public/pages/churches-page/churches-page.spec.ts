@@ -86,12 +86,51 @@ describe('ChurchesPage', () => {
 
   it('lists the churches of the API, each linking to its page by its slug', async () => {
     await setUp([PORTO, GIJON]);
-    const links = rows().map((row) => row.querySelector('h2 a')!);
+    const links = rows().map((row) => row.querySelector('h3 a')!);
     expect(links.map((a) => text(a))).toEqual(['Church in Porto', 'Church in Gijón']);
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/churches/porto',
       '/churches/gijon',
     ]);
+  });
+
+  it('groups the churches under their country, in the order they come', async () => {
+    await setUp([PORTO, GIJON, { ...GIJON, slug: 'solares', name: 'Church in Solares' }]);
+    const groups = [...page.querySelectorAll('[data-country]')];
+    expect(groups.map((group) => text(group.querySelector('h2')!))).toEqual(['Portugal', 'Spain']);
+    expect(groups.map((group) => group.querySelectorAll('[data-church]').length)).toEqual([1, 2]);
+  });
+
+  it('shows the cover of a church, or the crown when it has none', async () => {
+    const url = 'https://images.example.org/porto.webp';
+    const cover = { url, width: 1200, height: 800, alt: 'A meeting', caption: null };
+    await setUp([{ ...PORTO, cover }, GIJON]);
+    expect(rows()[0].querySelector('img')!.getAttribute('src')).toBe(url);
+    expect(rows()[1].querySelector('img')!.getAttribute('src')).toContain('crown');
+  });
+
+  it('lights up the dot of the church being pointed at or focused', async () => {
+    await setUp([PORTO, GIJON]);
+    const lit = () => page.querySelector('.map-dot-lit');
+    expect(lit()).toBeNull();
+
+    for (const [start, end] of [
+      ['pointerenter', 'pointerleave'],
+      ['focusin', 'focusout'],
+    ]) {
+      rows()[1].dispatchEvent(new Event(start));
+      fixture.detectChanges();
+      const dot = page.querySelectorAll('.map-dot')[1];
+      expect(lit()!.getAttribute('cx')).toBe(dot.getAttribute('cx'));
+      expect(text(page.querySelector('.map-city.is-lit')!)).toBe('Gijón');
+      // Only the others step back
+      const lights = [...page.querySelectorAll<SVGElement>('.map-light')];
+      expect(lights.map((light) => light.style.opacity)).toEqual(['0.5', '1']);
+
+      rows()[1].dispatchEvent(new Event(end));
+      fixture.detectChanges();
+      expect(lit()).toBeNull();
+    }
   });
 
   it('shows every meeting with its type', async () => {

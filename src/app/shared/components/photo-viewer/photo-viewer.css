@@ -1,0 +1,47 @@
+@reference "#styles.css";
+
+.viewer {
+  @apply m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-primary-active p-0 text-surface outline-none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viewer[open] {
+    animation: viewer-in 200ms ease-out;
+  }
+}
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.viewer-button {
+  @apply focus-ring-on-dark inline-flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-surface/15;
+
+  &[aria-disabled="true"] {
+    @apply cursor-default opacity-40 hover:bg-transparent;
+  }
+}
+/* Over the photo: a solid background, so the arrow is seen on any of them */
+.viewer-arrow {
+  @apply absolute top-1/2 -translate-y-1/2 bg-primary-active/85 hover:bg-primary;
+}
+
+.viewer-stage {
+  /* touch-none: the fingers move and zoom the photo, not the page */
+  @apply absolute inset-0 touch-none overflow-hidden select-none;
+
+  &.is-zoomed {
+    @apply cursor-grab;
+  }
+  &.is-zoomed.is-dragging {
+    @apply cursor-grabbing;
+  }
+}
+.viewer-photo {
+  @apply object-contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viewer-stage:not(.is-dragging) .viewer-photo {
+    transition: transform 200ms ease-out;
+  }
+}

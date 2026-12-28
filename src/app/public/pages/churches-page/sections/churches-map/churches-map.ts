@@ -22,17 +22,20 @@ function project(lat: number, lng: number): { x: number; y: number } {
   return { x: Math.round(x), y: Math.round(y) };
 }
 
-/** Overview map of Portugal, Spain, Germany and Italy with one dot per church. */
+/** Overview map of Portugal, Spain, Germany and Italy at night, with one light per church. */
 @Component({
   imports: [NgOptimizedImage],
   selector: 'app-churches-map',
+  styleUrl: './churches-map.css',
   templateUrl: './churches-map.html',
   host: { class: 'block' },
 })
 export class ChurchesMap {
   public churches = input.required<ChurchSummary[]>();
-  /** Code of the country whose dots stay bright; the others fade. `null` keeps every dot bright. */
+  /** Code of the country whose lights stay bright; the others fade. `null` keeps every dot bright. */
   public country = input<string | null>(null);
+  /** Slug of the church whose light turns on, with the name of its city. */
+  public highlighted = input<string | null>(null);
 
   protected readonly viewBox = `0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`;
   /** The churches with a position inside the drawn area: the map shows only part of Europe. */
@@ -45,6 +48,9 @@ export class ChurchesMap {
       const isInside = x >= 0 && x <= MAP_WIDTH && y >= 0 && y <= MAP_HEIGHT;
       return isInside ? [{ slug, city, country: country.code, x, y }] : [];
     }),
+  );
+  protected readonly litDot = computed(() =>
+    this.dots().find((dot) => dot.slug === this.highlighted()),
   );
   /** The map is an image to screen readers: its label lists the cities. */
   protected readonly label = computed(() => {
@@ -66,5 +72,14 @@ export class ChurchesMap {
         scrollTrigger: { trigger: '.map-frame', once: true },
       });
     });
+  }
+
+  /** The lights step back for the chosen country, and for the church being pointed at. */
+  protected brightness(dot: { slug: string; country: string }): number {
+    if (this.country() && this.country() !== dot.country) {
+      return 0.2;
+    }
+    const lit = this.litDot();
+    return lit && lit.slug !== dot.slug ? 0.5 : 1;
   }
 }

@@ -1,19 +1,23 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgOptimizedImage } from '@angular/common';
 import { TextLink } from '../../../shared/components/text-link/text-link';
-import { ChurchCountry } from '../../../core/models/church';
+import { ChurchCountry, ChurchSummary } from '../../../core/models/church';
 import { ChurchService } from '../../../core/services/church.service';
 import { ButtonLink } from '../../../shared/components/button-link/button-link';
 import { ContentUnavailable } from '../../../shared/components/content-unavailable/content-unavailable';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { PageHeader, PageHeaderImage } from '../../../shared/components/page-header/page-header';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { PhotoLoading } from '../../../shared/directives/photo-loading.directive';
 import { formatMeetingTime, googleMapsUrl } from '../../../shared/utils/churches';
 import { ChurchesMap } from './sections/churches-map/churches-map';
 
-/** Every church with its address, meetings and directions, a country filter and a map. */
+/** The churches by country: photo, address, meetings and directions, with a filter and a map. */
 @Component({
   imports: [
+    NgOptimizedImage,
+    PhotoLoading,
     PageHeader,
     RouterLink,
     ButtonLink,
@@ -35,6 +39,9 @@ export class ChurchesPage {
   /** The chosen country's code, or `null` for all of them. */
   protected readonly country = signal<string | null>(null);
 
+  /** Slug of the church being pointed at or focused: the map lights up its dot. */
+  protected readonly highlighted = signal<string | null>(null);
+
   /** Countries in the order their churches appear. */
   protected readonly countries = computed(() => {
     const byCode = new Map<string, ChurchCountry>();
@@ -48,6 +55,19 @@ export class ChurchesPage {
     return country
       ? this.churches().filter((church) => church.country.code === country)
       : this.churches();
+  });
+  /** The shown churches under their country, in the order the API sends them. */
+  protected readonly groups = computed(() => {
+    const byCode = new Map<string, { country: ChurchCountry; churches: ChurchSummary[] }>();
+    for (const church of this.shown()) {
+      const group = byCode.get(church.country.code);
+      if (group) {
+        group.churches.push(church);
+      } else {
+        byCode.set(church.country.code, { country: church.country, churches: [church] });
+      }
+    }
+    return [...byCode.values()];
   });
   /** Read out by screen readers after the filter changes. */
   protected readonly resultText = computed(() => {
