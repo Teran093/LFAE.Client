@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable, throwError } from 'rxjs';
+import { ImageFraming } from '../models/church';
 import { DashboardImage, ImageKind, ImageTranslation } from '../models/dashboard-church';
 import { API_BASE_URL, backendUnavailableError } from '../tokens/api-base-url';
 
@@ -13,12 +14,16 @@ export class ChurchImageService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(API_BASE_URL);
 
-  /** Adds a photo made by `PhotoConverterService`: a new cover, or the gallery's last photo. */
+  /**
+   * Adds a photo made by `PhotoConverterService`: a new cover, or the gallery's last photo. Only a
+   * cover has a `framing`.
+   */
   public upload(
     churchId: string,
     kind: ImageKind,
     photo: Blob,
     translations: ImageTranslation[],
+    framing?: ImageFraming,
   ): Observable<DashboardImage> {
     if (this.baseUrl === null) {
       return throwError(backendUnavailableError);
@@ -26,22 +31,24 @@ export class ChurchImageService {
     const body = new FormData();
     body.append('file', photo, 'photo.webp');
     // A Blob, not a string: it is the only way to give one part its own type, and the API needs it
-    const data = JSON.stringify({ kind, translations });
+    const data = JSON.stringify({ kind, translations, framing });
     body.append('data', new Blob([data], { type: 'application/json' }));
     return this.http.post<DashboardImage>(`${this.urlOf(churchId)}/images`, body);
   }
 
-  /** Saves every text of a photo: a language left out is deleted. */
-  public updateTexts(
+  /** Saves every text of a photo (a language left out is deleted) and, on a cover, its framing. */
+  public update(
     churchId: string,
     imageId: string,
     translations: ImageTranslation[],
+    framing?: ImageFraming,
   ): Observable<DashboardImage> {
     if (this.baseUrl === null) {
       return throwError(backendUnavailableError);
     }
     return this.http.put<DashboardImage>(`${this.urlOf(churchId)}/images/${imageId}`, {
       translations,
+      framing,
     });
   }
 

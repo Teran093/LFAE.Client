@@ -63,6 +63,7 @@ describe('NotificationService', () => {
     'GALLERY_FULL',
     'IMAGE_ALT_REQUIRED',
     'COVER_CAPTION_NOT_ALLOWED',
+    'GALLERY_FRAMING_NOT_ALLOWED',
     'IMAGE_TOO_LARGE',
     'IMAGE_TOO_WIDE',
     'IMAGE_NOT_WEBP',

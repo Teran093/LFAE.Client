@@ -23,11 +23,25 @@
       } @else {
         <div #chooser class="flex flex-col items-start gap-3">
           @if (previewUrl(); as url) {
-            <img
-              [src]="url"
-              alt="The chosen photo"
-              class="max-h-72 w-full rounded-lg bg-select object-contain"
-            />
+            @if (kind() === "cover") {
+              <div
+                class="w-full overflow-hidden rounded-lg bg-select"
+                [style.aspect-ratio]="coverRatio"
+              >
+                <img
+                  [src]="url"
+                  alt="The chosen photo"
+                  class="size-full object-cover"
+                  [appPhotoFraming]="framing()"
+                />
+              </div>
+            } @else {
+              <img
+                [src]="url"
+                alt="The chosen photo"
+                class="max-h-72 w-full rounded-lg bg-select object-contain"
+              />
+            }
           }
           <!-- The browser's own file box can't be styled, so a button opens it -->
           <input
@@ -37,10 +51,18 @@
             accept="image/jpeg,image/png,image/webp"
             (change)="onFile($event)"
           />
-          <app-button [outline]="true" (clicked)="fileBox.click()">
-            <span appIcon="phosphorImage" [size]="20"></span>
-            {{ previewUrl() ? "Choose another photo" : "Choose a photo" }}
-          </app-button>
+          <div class="flex flex-wrap gap-3">
+            <app-button [outline]="true" (clicked)="fileBox.click()">
+              <span appIcon="phosphorImage" [size]="20"></span>
+              {{ previewUrl() ? "Choose another photo" : "Choose a photo" }}
+            </app-button>
+            @if (previewUrl() && kind() === "cover") {
+              <app-button [outline]="true" (clicked)="adjust()">
+                <span appIcon="phosphorCrop" [size]="20"></span>
+                Adjust photo
+              </app-button>
+            }
+          </div>
           <p class="text-sm text-muted">
             @if (kind() === "cover") {
               JPG or PNG. A wide photo works best: it goes across the top of the church's page.
@@ -150,3 +172,5 @@
     </form>
   </div>
 </dialog>
+<!-- Outside the dialog and its form: it opens on top of them -->
+<app-photo-framing-dialog (framed)="framing.set($event)"></app-photo-framing-dialog>

@@ -1,6 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { ImageFraming } from '../../../core/models/church';
+import { PhotoFraming } from '../../directives/photo-framing.directive';
 import { PhotoLoading } from '../../directives/photo-loading.directive';
 import { injectGsap } from '../../utils/gsap';
 import { driftOnScroll } from '../../utils/motion';
@@ -11,11 +13,15 @@ export interface Crumb {
   link: string;
 }
 
-/** Optional photo behind the header. `position` is a CSS `object-position` value. */
+/**
+ * Optional photo behind the header. A fixed photo has a `position` (a CSS `object-position` value), and
+ * one from the dashboard a `framing`.
+ */
 export interface PageHeaderImage {
   src: string;
   alt: string;
   position?: string;
+  framing?: ImageFraming;
 }
 
 /**
@@ -24,7 +30,7 @@ export interface PageHeaderImage {
  * of the home hero: same photo zoom and crown drift; the heading (the LCP) is never animated.
  */
 @Component({
-  imports: [NgOptimizedImage, PhotoLoading, RouterLink],
+  imports: [NgOptimizedImage, PhotoFraming, PhotoLoading, RouterLink],
   selector: 'app-page-header',
   templateUrl: './page-header.html',
   host: { class: 'block' },

@@ -21,6 +21,16 @@ export interface Meeting {
   startTime: string;
 }
 
+/**
+ * Which part of a cover stays in view: a point, in % from the left and the top (0 to 100), and how
+ * close (1 to 2). The photo itself is never cropped.
+ */
+export interface ImageFraming {
+  focusX: number;
+  focusY: number;
+  zoom: number;
+}
+
 /** A photo ready to show. */
 export interface Photo {
   url: string;
@@ -29,6 +39,8 @@ export interface Photo {
   alt: string;
   /** Null when there is none; a cover never has one. */
   caption: string | null;
+  /** Missing only in answers from before the API had it: centred. */
+  framing?: ImageFraming;
 }
 
 /** Whom to write to or call about one church; any of the three can be missing. */

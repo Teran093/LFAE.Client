@@ -1,0 +1,47 @@
+@reference "#styles.css";
+
+.stage {
+  /* touch-none: the fingers move and zoom the photo, not the page */
+  @apply grid h-full cursor-grab touch-none place-items-center overflow-hidden rounded-lg bg-select p-5 select-none;
+
+  &.is-dragging {
+    @apply cursor-grabbing;
+  }
+}
+
+/* What the box hides, only seen while the hand moves the photo */
+.hidden-part {
+  @apply absolute max-w-none opacity-0 transition-opacity duration-200 motion-reduce:transition-none;
+}
+.stage.is-dragging .hidden-part {
+  @apply opacity-35;
+}
+
+/* Clears while moving the photo, to see it better */
+.veil {
+  @apply absolute inset-0 transition-opacity duration-200 motion-reduce:transition-none;
+}
+.text-lines {
+  @apply absolute top-1/4 bottom-[9%] left-[7%] flex w-2/5 flex-col justify-between;
+
+  & > span {
+    @apply h-[7%] w-3/5 rounded-full bg-surface/90;
+  }
+  /* The church's name, and the button at the end */
+  & > :first-child {
+    @apply h-[14%] w-full;
+  }
+  & > :last-child {
+    @apply h-[17%] w-2/5 rounded-sm;
+  }
+}
+.text-lines.is-phone {
+  @apply w-4/5;
+}
+.stage.is-dragging .veil {
+  @apply opacity-40;
+}
+
+.slider {
+  @apply block h-11 w-full min-w-0 cursor-pointer rounded-lg accent-ink focus-visible:outline-2 focus-visible:outline-ink;
+}

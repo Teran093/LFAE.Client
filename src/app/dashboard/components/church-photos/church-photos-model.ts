@@ -1,8 +1,10 @@
+import { ImageFraming } from '../../../core/models/church';
 import {
   ChurchPhotoSet,
   DashboardImage,
   ImageTranslation,
 } from '../../../core/models/dashboard-church';
+import { CENTRED, hasSameFraming } from '../../../shared/utils/photo-framing';
 
 /** A photo as the page holds it until the church is saved. */
 export interface PhotoDraft {
@@ -12,6 +14,8 @@ export interface PhotoDraft {
   url: string;
   width: number | null;
   height: number | null;
+  /** Which part stays in view. Only a cover's changes; the gallery's photos are centred. */
+  framing: ImageFraming;
   /** The default language comes first. */
   translations: ImageTranslation[];
   /** The photo to upload; null once the API has it. */
@@ -32,8 +36,15 @@ export function toDraftSet(photos: ChurchPhotoSet | null): PhotoDraftSet {
   };
 }
 
-export function toDraft({ id, url, width, height, translations }: DashboardImage): PhotoDraft {
-  return { id, url, width, height, translations, file: null };
+export function toDraft({
+  id,
+  url,
+  width,
+  height,
+  framing = CENTRED,
+  translations,
+}: DashboardImage): PhotoDraft {
+  return { id, url, width, height, framing, translations, file: null };
 }
 
 /** The photo with this id, wherever it is. */
@@ -56,10 +67,15 @@ export function hasSameTexts(a: PhotoDraft, b: PhotoDraft): boolean {
   );
 }
 
-/** Whether saving would change nothing: the same photos, in the same order and with the same texts. */
+/** Whether both are the same photo, with the same texts and framing. */
+export function isSamePhoto(a: PhotoDraft, b: PhotoDraft): boolean {
+  return a.id === b.id && hasSameTexts(a, b) && hasSameFraming(a.framing, b.framing);
+}
+
+/** Whether saving would change nothing: the same photos, unchanged and in the same order. */
 export function hasSamePhotos(a: PhotoDraftSet, b: PhotoDraftSet): boolean {
   const isSame = (one: PhotoDraft | null, other: PhotoDraft | null) =>
-    one && other ? one.id === other.id && hasSameTexts(one, other) : one === other;
+    one && other ? isSamePhoto(one, other) : one === other;
   return (
     isSame(a.cover, b.cover) &&
     a.gallery.length === b.gallery.length &&

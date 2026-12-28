@@ -109,14 +109,17 @@
         @for (photo of photos(); track photo.id) {
           <li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-4 last:pb-0">
             <!-- <img>, not NgOptimizedImage: the API's photos have only one size -->
-            <img
-              [src]="photo.url"
-              [width]="photo.width"
-              [height]="photo.height"
-              loading="lazy"
-              alt=""
-              class="h-18 w-24 shrink-0 rounded-md bg-select object-cover"
-            />
+            <div class="h-18 w-24 shrink-0 overflow-hidden rounded-md bg-select">
+              <img
+                [src]="photo.url"
+                [width]="photo.width"
+                [height]="photo.height"
+                loading="lazy"
+                alt=""
+                class="size-full object-cover"
+                [appPhotoFraming]="photo.framing"
+              />
+            </div>
             <div class="min-w-0 flex-1 wrap-break-word">
               @if (photo.isCover) {
                 <p class="font-semibold">Cover</p>

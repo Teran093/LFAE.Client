@@ -49,16 +49,16 @@
               @for (church of group.churches; track church.slug) {
                 <li
                   data-church
-                  class="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-5 gap-y-2 border-t border-primary/20 py-6 sm:grid-cols-[9rem_minmax(0,1fr)] md:grid-cols-[9rem_minmax(0,1fr)_14rem] lg:grid-cols-[9rem_minmax(0,1fr)] xl:grid-cols-[9rem_minmax(0,1fr)_14rem]"
+                  class="grid grid-cols-[7.5rem_minmax(0,1fr)] items-start gap-x-4 gap-y-3 border-t border-primary/20 py-6 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-x-6"
                   (pointerenter)="highlighted.set(church.slug)"
                   (pointerleave)="highlighted.set(null)"
                   (focusin)="highlighted.set(church.slug)"
                   (focusout)="highlighted.set(null)"
                 >
-                  <!-- As tall as the text beside it, up to a limit for churches with many meetings -->
+                  <!-- Always the same shape (COVER_RATIOS.list), so it looks as in the dashboard's preview -->
                   <!-- Decorative: the name is next to it, and the church's page describes the photo -->
                   <div
-                    class="relative row-span-2 flex max-h-44 min-h-18 items-center self-stretch sm:min-h-27 justify-center overflow-hidden rounded-xl bg-primary text-surface"
+                    class="relative flex aspect-3/2 items-center justify-center overflow-hidden rounded-xl bg-primary text-surface"
                   >
                     @if (church.cover; as cover) {
                       <img
@@ -66,9 +66,10 @@
                         #photo="photoLoading"
                         [ngSrc]="cover.url"
                         fill
-                        sizes="(min-width: 640px) 20vw, 30vw"
+                        sizes="(min-width: 640px) 30vw, 40vw"
                         alt=""
                         class="object-cover"
+                        [appPhotoFraming]="cover.framing"
                       />
                       @if (photo.loading()) {
                         <div class="photo-loading absolute inset-0"></div>
@@ -84,18 +85,43 @@
                       />
                     }
                   </div>
-                  <!-- The negative margins cancel the links' tap area: the text starts and ends with the photo -->
-                  <!-- On phones the name and the meetings sit by the photo, and the address under them -->
+                  <!-- The negative margin cancels the link's tap area: the text starts with the photo -->
+                  <!-- On phones the address goes under the photo, with the whole width for one line -->
                   <div class="contents sm:flex sm:flex-col sm:gap-2">
-                    <h3 class="-mt-2.5 text-xl">
-                      <a
-                        [routerLink]="['/churches', church.slug]"
-                        class="focus-ring inline-flex min-h-11 items-center underline decoration-tertiary decoration-2 underline-offset-6 hover:text-secondary"
-                      >
-                        {{ church.name }}
-                      </a>
-                    </h3>
-                    <div class="col-span-2 row-start-3 -mb-2.5 flex flex-col gap-2">
+                    <div class="flex flex-col gap-1 sm:gap-2">
+                      <h3 class="-mt-2.5 text-xl">
+                        <a
+                          [routerLink]="['/churches', church.slug]"
+                          class="focus-ring inline-flex min-h-11 items-center underline decoration-tertiary decoration-2 underline-offset-6 hover:text-secondary"
+                        >
+                          {{ church.name }}
+                        </a>
+                      </h3>
+                      @if (church.meetings.length) {
+                        <!-- TODO: i18n (aria-label) -->
+                        <ul
+                          class="flex flex-col gap-2"
+                          [attr.aria-label]="'Meetings of ' + church.name"
+                        >
+                          @for (meeting of church.meetings; track $index) {
+                            <li class="flex items-start gap-2">
+                              <span
+                                appIcon="phosphorClock"
+                                [size]="22"
+                                class="mt-1 shrink-0 text-tertiary"
+                              ></span>
+                              <span class="flex flex-wrap items-baseline gap-x-3">
+                                <span class="font-display text-lg font-bold">
+                                  {{ formatMeetingTime(meeting) }}
+                                </span>
+                                <span>{{ meeting.type }}</span>
+                              </span>
+                            </li>
+                          }
+                        </ul>
+                      }
+                    </div>
+                    <div class="col-span-2 -mb-2.5 flex flex-col">
                       @if (church.address) {
                         <p class="flex items-start gap-2">
                           <span
@@ -133,29 +159,6 @@
                       }
                     </div>
                   </div>
-                  @if (church.meetings.length) {
-                    <!-- TODO: i18n (aria-label) -->
-                    <ul
-                      class="col-start-2 row-start-2 flex flex-col gap-3 md:col-start-3 md:row-start-1 md:-mt-1 lg:col-start-2 lg:row-start-2 lg:mt-1 xl:col-start-3 xl:row-start-1 xl:-mt-1"
-                      [attr.aria-label]="'Meetings of ' + church.name"
-                    >
-                      @for (meeting of church.meetings; track $index) {
-                        <li class="flex items-start gap-2">
-                          <span
-                            appIcon="phosphorClock"
-                            [size]="24"
-                            class="mt-0.5 shrink-0 text-tertiary"
-                          ></span>
-                          <span class="flex flex-col">
-                            <span>{{ meeting.type }}</span>
-                            <span class="font-display text-xl font-bold">
-                              {{ formatMeetingTime(meeting) }}
-                            </span>
-                          </span>
-                        </li>
-                      }
-                    </ul>
-                  }
                 </li>
               }
             </ul>

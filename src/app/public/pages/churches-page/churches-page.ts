@@ -9,6 +9,7 @@ import { ContentUnavailable } from '../../../shared/components/content-unavailab
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { PageHeader, PageHeaderImage } from '../../../shared/components/page-header/page-header';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { PhotoFraming } from '../../../shared/directives/photo-framing.directive';
 import { PhotoLoading } from '../../../shared/directives/photo-loading.directive';
 import { formatMeetingTime, googleMapsUrl } from '../../../shared/utils/churches';
 import { ChurchesMap } from './sections/churches-map/churches-map';
@@ -17,6 +18,7 @@ import { ChurchesMap } from './sections/churches-map/churches-map';
 @Component({
   imports: [
     NgOptimizedImage,
+    PhotoFraming,
     PhotoLoading,
     PageHeader,
     RouterLink,
