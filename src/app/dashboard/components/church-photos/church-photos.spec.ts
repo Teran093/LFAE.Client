@@ -455,12 +455,12 @@ describe('ChurchPhotos', () => {
       expect(images.reorderGallery).not.toHaveBeenCalled();
     });
 
-    it('explains that photos cannot be stored yet', async () => {
+    it('explains that photos cannot be stored right now', async () => {
       await setUp();
       await add('Dancing');
       const failure = new AppError('No storage', 'IMAGE_STORAGE_UNAVAILABLE');
       images.upload.mockReturnValue(throwError(() => failure));
-      expect(await save()).toContain("can't be stored yet");
+      expect(await save()).toContain("can't be saved right now");
       expect(outdated).toBe(0);
     });
 
