@@ -46,10 +46,7 @@ const WEBP = new Blob(['webp'], { type: 'image/webp' });
 describe('ChurchPhotos', () => {
   let fixture: ComponentFixture<ChurchPhotos>;
   let host: HTMLElement;
-  let images: Record<
-    'upload' | 'updateTexts' | 'reorderGallery' | 'delete',
-    ReturnType<typeof vi.fn>
-  >;
+  let images: Record<'upload' | 'update' | 'reorderGallery' | 'delete', ReturnType<typeof vi.fn>>;
   let toWebp: ReturnType<typeof vi.fn>;
   let outdated: number;
 
@@ -67,7 +64,7 @@ describe('ChurchPhotos', () => {
 
   /** `photos`: null for a church that isn't added yet. */
   async function setUp(photos: Partial<ChurchPhotoSet> | null = {}): Promise<void> {
-    images = { upload: vi.fn(), updateTexts: vi.fn(), reorderGallery: vi.fn(), delete: vi.fn() };
+    images = { upload: vi.fn(), update: vi.fn(), reorderGallery: vi.fn(), delete: vi.fn() };
     toWebp = vi.fn().mockResolvedValue(WEBP);
     outdated = 0;
     TestBed.configureTestingModule({
@@ -184,10 +181,16 @@ describe('ChurchPhotos', () => {
 
       images.upload.mockReturnValue(of(photo('4', 'Dancing')));
       expect(await save()).toBeNull();
-      expect(images.upload).toHaveBeenCalledExactlyOnceWith('9', 'gallery', WEBP, [
-        { languageCode: 'en', altText: 'Dancing', caption: null },
-        { languageCode: 'es', altText: null, caption: 'Fiesta' },
-      ]);
+      expect(images.upload).toHaveBeenCalledExactlyOnceWith(
+        '9',
+        'gallery',
+        WEBP,
+        [
+          { languageCode: 'en', altText: 'Dancing', caption: null },
+          { languageCode: 'es', altText: null, caption: 'Fiesta' },
+        ],
+        undefined,
+      );
       expect(images.reorderGallery).not.toHaveBeenCalled();
       expect(fixture.componentInstance.hasChanges()).toBe(false);
       expect(host.textContent).not.toContain('Not saved yet');
@@ -272,12 +275,70 @@ describe('ChurchPhotos', () => {
     expect(host.querySelector('[data-photo]')!.textContent).toContain('Not saved yet');
     expectNothingSent();
 
-    images.updateTexts.mockReturnValue(of(photo('1', 'Singing together', 'Sunday')));
+    images.update.mockReturnValue(of(photo('1', 'Singing together', 'Sunday')));
     await save();
-    expect(images.updateTexts).toHaveBeenCalledExactlyOnceWith('9', '1', [
-      { languageCode: 'en', altText: 'Singing together', caption: 'Sunday' },
-    ]);
+    expect(images.update).toHaveBeenCalledExactlyOnceWith(
+      '9',
+      '1',
+      [{ languageCode: 'en', altText: 'Singing together', caption: 'Sunday' }],
+      undefined,
+    );
     expect(fixture.componentInstance.hasChanges()).toBe(false);
+  });
+
+  describe('framing the cover', () => {
+    function framing(): HTMLDialogElement {
+      return host.querySelector('app-photo-framing-dialog dialog[open]')!;
+    }
+
+    async function moveTo(focusX: number): Promise<void> {
+      const slider = framing().querySelector<HTMLInputElement>('[id$=-x]')!;
+      slider.value = `${focusX}`;
+      slider.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      [...framing().querySelectorAll('button')]
+        .find((b) => b.textContent!.trim() === 'Done')!
+        .click();
+      await fixture.whenStable();
+    }
+
+    it('adjusts it without uploading it again', async () => {
+      await setUp();
+      await press('Adjust photo');
+      await moveTo(20);
+      const cover = host.querySelector('[data-cover]')!;
+      expect(cover.querySelector('img')!.style.getPropertyValue('object-position')).toBe('20% 50%');
+      expect(cover.textContent).toContain('Not saved yet');
+      expectNothingSent();
+
+      images.update.mockReturnValue(of(COVER));
+      await save();
+      const texts = COVER.translations;
+      const expected = { focusX: 20, focusY: 50, zoom: 1 };
+      expect(images.update).toHaveBeenCalledExactlyOnceWith('9', 'c', texts, expected);
+      expect(images.upload).not.toHaveBeenCalled();
+      expect(fixture.componentInstance.hasChanges()).toBe(false);
+    });
+
+    it('asks for it as soon as a new cover is chosen', async () => {
+      await setUp();
+      await press('Replace cover');
+      await choose();
+      await moveTo(70);
+      expect(form().open).toBe(true);
+      await fill('alt-en', 'The new door');
+      await submit();
+      images.upload.mockReturnValue(of(photo('n', 'The new door')));
+      await save();
+      expect(images.upload.mock.calls[0][4]).toEqual({ focusX: 70, focusY: 50, zoom: 1 });
+    });
+
+    it('does not ask for it for a gallery photo', async () => {
+      await setUp();
+      await press('Add a photo');
+      await choose();
+      expect(framing()).toBeNull();
+    });
   });
 
   it('uploads a new photo with its last texts', async () => {
@@ -289,7 +350,7 @@ describe('ChurchPhotos', () => {
     images.upload.mockReturnValue(of(photo('4', 'Dancing outside')));
     await save();
     expect(images.upload.mock.calls[0][3][0].altText).toBe('Dancing outside');
-    expect(images.updateTexts).not.toHaveBeenCalled();
+    expect(images.update).not.toHaveBeenCalled();
   });
 
   describe('deleting', () => {

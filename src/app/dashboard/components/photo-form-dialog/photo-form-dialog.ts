@@ -12,12 +12,16 @@ import {
   viewChild,
 } from '@angular/core';
 import { applyEach, form, FormField, maxLength, submit, validate } from '@angular/forms/signals';
+import { ImageFraming } from '../../../core/models/church';
 import { ImageKind, ImageTranslation } from '../../../core/models/dashboard-church';
 import { Language } from '../../../core/models/language';
 import { PhotoConverterService, PhotoError } from '../../../core/services/photo-converter.service';
 import { Button } from '../../../shared/components/button/button';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { PhotoFraming } from '../../../shared/directives/photo-framing.directive';
+import { CENTRED, COVER_RATIOS } from '../../../shared/utils/photo-framing';
 import { PhotoDraft } from '../church-photos/church-photos-model';
+import { PhotoFramingDialog } from '../photo-framing-dialog/photo-framing-dialog';
 
 /** The API refuses wider photos (IMAGE_TOO_WIDE). Only the cover is shown at full width. */
 const MAX_WIDTH: Record<ImageKind, number> = { cover: 1920, gallery: 1200 };
@@ -43,7 +47,7 @@ let nextId = 0;
  * nothing: the page keeps the photo until the church is saved.
  */
 @Component({
-  imports: [Button, FormField, IconDirective],
+  imports: [Button, FormField, IconDirective, PhotoFraming, PhotoFramingDialog],
   selector: 'app-photo-form-dialog',
   templateUrl: './photo-form-dialog.html',
   // Out of the page's flow: the dialog opens in the top layer, and the host would add a gap
@@ -52,6 +56,7 @@ let nextId = 0;
 export class PhotoFormDialog {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly chooser = viewChild<ElementRef<HTMLElement>>('chooser');
+  private readonly framingDialog = viewChild.required(PhotoFramingDialog);
   private readonly injector = inject(Injector);
   private readonly converter = inject(PhotoConverterService);
 
@@ -65,6 +70,9 @@ export class PhotoFormDialog {
   private readonly photo = signal<Blob | null>(null);
   /** The chosen photo's temporary address, only valid in this tab. */
   protected readonly previewUrl = signal<string | null>(null);
+  /** Which part of a new cover stays in view. */
+  protected readonly framing = signal<ImageFraming>(CENTRED);
+  protected readonly coverRatio = COVER_RATIOS.computer;
   protected readonly isPreparing = signal(false);
   protected readonly photoError = signal<string | null>(null);
   protected readonly defaultLanguage = computed(() => this.languages().find((l) => l.isDefault));
@@ -150,6 +158,10 @@ export class PhotoFormDialog {
       if (choice === this.choice) {
         this.photo.set(photo);
         this.previewUrl.set(URL.createObjectURL(photo));
+        // The website shows only a part of a cover, so the person chooses it at once
+        if (this.kind() === 'cover') {
+          this.adjust();
+        }
       }
     } catch (error) {
       if (choice === this.choice) {
@@ -162,6 +174,10 @@ export class PhotoFormDialog {
         box.value = '';
       }
     }
+  }
+
+  protected adjust(): void {
+    this.framingDialog().open(this.previewUrl()!, this.framing());
   }
 
   protected async accept(event: Event): Promise<void> {
@@ -194,6 +210,7 @@ export class PhotoFormDialog {
         url: this.previewUrl()!,
         width: null,
         height: null,
+        framing: this.framing(),
         file: this.photo(),
       }),
       translations,
@@ -214,6 +231,7 @@ export class PhotoFormDialog {
     }
     this.previewUrl.set(null);
     this.photo.set(null);
+    this.framing.set(CENTRED);
     this.photoError.set(null);
     this.isPreparing.set(false);
   }

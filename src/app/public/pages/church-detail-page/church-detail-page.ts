@@ -76,7 +76,7 @@ export class ChurchDetailPage {
   });
   protected readonly headerImage = computed<PageHeaderImage | undefined>(() => {
     const cover = this.church()?.cover;
-    return cover ? { src: cover.url, alt: cover.alt } : undefined;
+    return cover ? { src: cover.url, alt: cover.alt, framing: cover.framing } : undefined;
   });
   protected readonly streetMap = computed(() => {
     const church = this.church();

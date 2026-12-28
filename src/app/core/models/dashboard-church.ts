@@ -1,4 +1,4 @@
-import { ChurchCountry, ChurchType, Weekday } from './church';
+import { ChurchCountry, ChurchType, ImageFraming, Weekday } from './church';
 
 /** A church in the dashboard's list (`GET /api/dashboard/churches`). */
 export interface DashboardChurchSummary {
@@ -67,6 +67,8 @@ export interface DashboardImage {
   url: string;
   width: number;
   height: number;
+  /** Missing only in answers from before the API had it: centred. */
+  framing?: ImageFraming;
   /** The default language first. */
   translations: ImageTranslation[];
 }

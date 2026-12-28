@@ -155,7 +155,8 @@ content is visible from the first paint (GSAP only animates **from** hidden).
 - Motion in `src/styles/utilities.css` (`.anim-photo-zoom`) and
   `src/app/shared/utils/motion.ts` (`driftOnScroll`).
 - Components: `app-page-header` (the inner-page version of the hero; `compact` on the churches
-  pages, so what visitors come for shows at once), `app-photo-viewer`, `app-button(-link)`,
+  pages, so what visitors come for shows at once), `app-photo-viewer`, `appPhotoFraming` (the part of a cover chosen in the
+  dashboard), `app-button(-link)`,
   `app-event-card`, `app-carousel`, `app-faq`, `app-empty-state`, `app-copy-button`,
   `app-legal-layout`.
 

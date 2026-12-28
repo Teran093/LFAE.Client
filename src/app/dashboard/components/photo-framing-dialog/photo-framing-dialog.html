@@ -1,0 +1,167 @@
+<!-- TODO: i18n (all strings in this file) -->
+<dialog
+  #dialog
+  (close)="onClosed()"
+  class="dash-dialog w-[min(64rem,calc(100%-2rem))]"
+  [attr.aria-labelledby]="id + '-title'"
+>
+  <div class="flex flex-col gap-6 p-6 sm:p-8">
+    <div>
+      <div class="flex items-start justify-between gap-4">
+        <h2 [id]="id + '-title'" class="font-display text-2xl font-bold">Adjust the cover photo</h2>
+        <button type="button" class="dash-icon-button -mt-1 -mr-2" (click)="close()">
+          <span appIcon="phosphorX" [size]="20"></span>
+          <span class="sr-only">Close</span>
+        </button>
+      </div>
+      <p class="mt-1 text-muted">
+        Drag the photo until the important part can be seen in all three. The white lines are where
+        the church's name and times go.
+      </p>
+    </div>
+
+    @if (url(); as url) {
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_11rem_14rem]">
+        @for (preview of previews; track preview.name) {
+          <figure
+            class="flex min-w-0 flex-col gap-2"
+            [class.sm:max-lg:col-span-2]="preview.kind === 'computer'"
+          >
+            <figcaption class="font-semibold">{{ preview.name }}</figcaption>
+            <!-- The mouse and the fingers only repeat what the sliders do -->
+            <div
+              appPhotoGestures
+              #gestures="photoGestures"
+              class="stage"
+              [class.is-dragging]="gestures.isDragging()"
+              (dragged)="drag($event, frame, preview)"
+              (pinched)="zoomTo(framing().zoom * $event.ratio)"
+            >
+              <div
+                #frame
+                class="relative"
+                [class]="frameWidth[preview.kind]"
+                [style.aspect-ratio]="preview.ratio"
+              >
+                <!-- <img>, not NgOptimizedImage: these addresses are temporary or come from the API -->
+                @if (wholePhoto(preview); as whole) {
+                  <img
+                    [src]="url"
+                    alt=""
+                    draggable="false"
+                    class="hidden-part"
+                    [style.left.%]="whole.left"
+                    [style.top.%]="whole.top"
+                    [style.width.%]="whole.width"
+                    [style.height.%]="whole.height"
+                  />
+                }
+                <div class="absolute inset-0 overflow-hidden rounded-md">
+                  <img
+                    [src]="url"
+                    alt=""
+                    draggable="false"
+                    class="size-full object-cover"
+                    [appPhotoFraming]="framing()"
+                    (load)="onPhotoLoaded($event)"
+                  />
+                  @if (preview.kind !== "list") {
+                    <!-- The veil of a compact app-page-header and, as lines, its text: change both together -->
+                    <div
+                      class="veil"
+                      [class]="
+                        preview.kind === 'phone'
+                          ? 'bg-linear-to-t from-primary/85 via-primary/75 to-primary/70'
+                          : 'bg-linear-to-r from-primary/85 via-primary/70 via-50% to-primary/0 to-80%'
+                      "
+                    >
+                      <div class="text-lines" [class.is-phone]="preview.kind === 'phone'">
+                        <span></span><span></span><span></span><span></span><span></span>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          </figure>
+        }
+      </div>
+    }
+
+    <div class="grid items-end gap-x-8 gap-y-3 sm:grid-cols-3">
+      <div>
+        <label [for]="id + '-zoom'" class="flex justify-between font-semibold">
+          Zoom
+          <span aria-hidden="true" class="font-normal text-muted tabular-nums">{{
+            zoomPercent()
+          }}</span>
+        </label>
+        <div class="flex items-center gap-1">
+          <!-- aria-disabled, not disabled: a disabled button would lose the focus at the last step -->
+          <button
+            type="button"
+            class="dash-icon-button -ml-3 aria-disabled:cursor-default aria-disabled:opacity-40"
+            [attr.aria-disabled]="framing().zoom <= 1"
+            (click)="zoomTo(framing().zoom - zoomStep)"
+          >
+            <span appIcon="phosphorMagnifyingGlassMinus" [size]="22"></span>
+            <span class="sr-only">Zoom out</span>
+          </button>
+          <input
+            #zoomSlider
+            [id]="id + '-zoom'"
+            type="range"
+            min="1"
+            step="0.05"
+            class="slider"
+            [max]="maxZoom"
+            [value]="framing().zoom"
+            [attr.aria-valuetext]="zoomPercent()"
+            (input)="slideZoom($event)"
+          />
+          <button
+            type="button"
+            class="dash-icon-button -mr-3 aria-disabled:cursor-default aria-disabled:opacity-40"
+            [attr.aria-disabled]="framing().zoom >= maxZoom"
+            (click)="zoomTo(framing().zoom + zoomStep)"
+          >
+            <span appIcon="phosphorMagnifyingGlassPlus" [size]="22"></span>
+            <span class="sr-only">Zoom in</span>
+          </button>
+        </div>
+      </div>
+      <div>
+        <label [for]="id + '-x'" class="block font-semibold">Left to right</label>
+        <input
+          [id]="id + '-x'"
+          type="range"
+          min="0"
+          max="100"
+          class="slider"
+          [value]="framing().focusX"
+          [attr.aria-valuetext]="framing().focusX.toFixed() + '% from the left'"
+          (input)="slide('focusX', $event)"
+        />
+      </div>
+      <div>
+        <label [for]="id + '-y'" class="block font-semibold">Top to bottom</label>
+        <input
+          [id]="id + '-y'"
+          type="range"
+          min="0"
+          max="100"
+          class="slider"
+          [value]="framing().focusY"
+          [attr.aria-valuetext]="framing().focusY.toFixed() + '% from the top'"
+          (input)="slide('focusY', $event)"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-3">
+      <app-button class="mr-auto" [outline]="true" (clicked)="reset()">Reset</app-button>
+      <app-button [outline]="true" (clicked)="close()">Cancel</app-button>
+      <app-button (clicked)="accept()">Done</app-button>
+    </div>
+  </div>
+</dialog>

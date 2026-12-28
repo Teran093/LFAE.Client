@@ -120,6 +120,7 @@ export class NotificationService {
       'ERRORS.GALLERY_FULL': 'The gallery is full. Delete a photo before adding another.',
       'ERRORS.IMAGE_ALT_REQUIRED': 'Describe the photo in the default language before saving.',
       'ERRORS.COVER_CAPTION_NOT_ALLOWED': "The cover photo can't have a caption.",
+      'ERRORS.GALLERY_FRAMING_NOT_ALLOWED': 'Only the cover photo can be adjusted.',
       'ERRORS.IMAGE_TOO_LARGE': 'The photo is larger than 2 MB. Choose a smaller one.',
       'ERRORS.IMAGE_TOO_WIDE': 'The photo is too wide. Choose a smaller one.',
       'ERRORS.IMAGE_NOT_WEBP': "This photo couldn't be read. Choose a different one.",

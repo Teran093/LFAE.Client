@@ -1,8 +1,9 @@
+import { CENTRED } from '../../../shared/utils/photo-framing';
 import { hasSamePhotos, hasSameTexts, PhotoDraft, rebasePhotos } from './church-photos-model';
 
 function photo(id: string, altText = id, file: Blob | null = null): PhotoDraft {
   const translations = [{ languageCode: 'en', altText, caption: null }];
-  return { id, url: id, width: null, height: null, translations, file };
+  return { id, url: id, width: null, height: null, framing: CENTRED, translations, file };
 }
 
 const [A, B, C] = [photo('a'), photo('b'), photo('c')];
@@ -26,6 +27,7 @@ describe('hasSamePhotos', () => {
     ['nothing', { cover: { ...A }, gallery: [B, C] }, true],
     ['the order', { cover: A, gallery: [C, B] }, false],
     ['a text', { cover: A, gallery: [photo('b', 'Other'), C] }, false],
+    ['the framing', { cover: { ...A, framing: { ...CENTRED, zoom: 2 } }, gallery: [B, C] }, false],
     ['the cover', { cover: null, gallery: [B, C] }, false],
     ['a new photo', { cover: A, gallery: [B, C, NEW] }, false],
   ])('notices a change in %s', (_, draft, same) => {

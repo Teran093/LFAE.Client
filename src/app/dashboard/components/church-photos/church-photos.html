@@ -37,13 +37,18 @@
   <div data-cover class="flex flex-col items-start gap-4">
     <h3 class="text-lg">Cover</h3>
     @if (cover(); as photo) {
-      <img
-        [src]="photo.url"
-        [attr.width]="photo.width"
-        [attr.height]="photo.height"
-        alt=""
-        class="max-h-72 w-full rounded-lg bg-select object-contain"
-      />
+      <!-- As the website shows it on a computer -->
+      <div
+        class="w-full max-w-3xl overflow-hidden rounded-lg bg-select"
+        [style.aspect-ratio]="coverRatio"
+      >
+        <img
+          [src]="photo.url"
+          alt=""
+          class="size-full object-cover"
+          [appPhotoFraming]="photo.framing"
+        />
+      </div>
       <p class="wrap-break-word">{{ textsOf(photo)?.altText }}</p>
       @if (isPending(photo)) {
         <p class="dash-pill dash-pill-off">Not saved yet</p>
@@ -52,6 +57,10 @@
         <app-button [outline]="true" (clicked)="photoDialog.open('cover')">
           <span appIcon="phosphorImage" [size]="20"></span>
           Replace cover
+        </app-button>
+        <app-button [outline]="true" (clicked)="framingDialog.open(photo.url, photo.framing)">
+          <span appIcon="phosphorCrop" [size]="20"></span>
+          Adjust photo
         </app-button>
         <button type="button" class="dash-icon-button" (click)="photoDialog.open('cover', photo)">
           <span appIcon="tablerPencil" [size]="20"></span>
@@ -179,3 +188,4 @@
   [languages]="languages()"
   (chosen)="onChosen($event)"
 ></app-photo-form-dialog>
+<app-photo-framing-dialog #framingDialog (framed)="onFramed($event)"></app-photo-framing-dialog>

@@ -3,12 +3,14 @@ import { CountrySummary } from '../../../core/models/country';
 import { DashboardChurch } from '../../../core/models/dashboard-church';
 import { Language } from '../../../core/models/language';
 import { MeetingTypeSummary } from '../../../core/models/meeting-type';
+import { PhotoFraming } from '../../../shared/directives/photo-framing.directive';
 import { formatMeetingTime } from '../../../shared/utils/churches';
 import { formatDateRange } from '../../../shared/utils/dates';
 import { formatCoordinates } from '../../../shared/utils/coordinates';
 
 /** A church to read, for the people who can't edit it. */
 @Component({
+  imports: [PhotoFraming],
   selector: 'app-church-details',
   templateUrl: './church-details.html',
   host: { class: 'block' },

@@ -1,7 +1,15 @@
-<!-- Full screen below the navbar, like the home hero; a compact one shows the page's start too -->
+<!--
+  Full screen below the navbar, like the home hero; a compact one shows the page's start too. On wide
+  screens a compact one keeps the shape of COVER_RATIOS.computer (8:3), or it would hide more and more
+  of its photo
+-->
 <div
   class="page-header relative isolate flex overflow-hidden bg-primary"
-  [class]="compact() ? 'min-h-[min(60dvh,34rem)]' : 'min-h-[calc(100dvh-var(--spacing-navbar))]'"
+  [class]="
+    compact()
+      ? 'min-h-[min(60dvh,34rem)] lg:min-h-[max(min(60dvh,34rem),min(37.5vw,75dvh))]'
+      : 'min-h-[calc(100dvh-var(--spacing-navbar))]'
+  "
 >
   @if (image(); as img) {
     <img
@@ -13,7 +21,8 @@
       sizes="100vw"
       [alt]="img.alt"
       class="anim-photo-zoom -z-20 object-cover"
-      [style.object-position]="img.position ?? 'center'"
+      [appPhotoFraming]="img.framing"
+      [style.object-position]="img.position"
     />
     <!--
       Navy veil behind the text: from the bottom on phones, from the left on wider screens.

@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../../core/errors/app-error';
+import { ImageFraming } from '../../../core/models/church';
 import {
   DashboardChurch,
   ImageKind,
@@ -24,11 +25,14 @@ import { Language } from '../../../core/models/language';
 import { ChurchImageService } from '../../../core/services/church-image.service';
 import { Button } from '../../../shared/components/button/button';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { PhotoFraming } from '../../../shared/directives/photo-framing.directive';
+import { COVER_RATIOS } from '../../../shared/utils/photo-framing';
 import { ChosenPhoto, PhotoFormDialog } from '../photo-form-dialog/photo-form-dialog';
+import { PhotoFramingDialog } from '../photo-framing-dialog/photo-framing-dialog';
 import {
   findPhoto,
   hasSamePhotos,
-  hasSameTexts,
+  isSamePhoto,
   PhotoDraft,
   PhotoDraftSet,
   rebasePhotos,
@@ -51,7 +55,16 @@ interface RemovedPhoto {
  * after saving the church itself: a new one has no id to send the photos to until then.
  */
 @Component({
-  imports: [Button, CdkDrag, CdkDragHandle, CdkDropList, IconDirective, PhotoFormDialog],
+  imports: [
+    Button,
+    CdkDrag,
+    CdkDragHandle,
+    CdkDropList,
+    IconDirective,
+    PhotoFormDialog,
+    PhotoFraming,
+    PhotoFramingDialog,
+  ],
   selector: 'app-church-photos',
   templateUrl: './church-photos.html',
   styleUrl: './church-photos.css',
@@ -60,6 +73,7 @@ interface RemovedPhoto {
 export class ChurchPhotos {
   private readonly title = viewChild.required<ElementRef<HTMLHeadingElement>>('title');
   private readonly formDialog = viewChild.required(PhotoFormDialog);
+  private readonly framingDialog = viewChild.required(PhotoFramingDialog);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly images = inject(ChurchImageService);
@@ -83,6 +97,7 @@ export class ChurchPhotos {
     },
   });
 
+  protected readonly coverRatio = COVER_RATIOS.computer;
   protected readonly maxPhotos = MAX_GALLERY_PHOTOS;
   protected readonly cover = computed(() => this.photos().draft.cover);
   protected readonly gallery = computed(() => this.photos().draft.gallery);
@@ -119,7 +134,8 @@ export class ChurchPhotos {
 
   /** Whether leaving now would lose something, also what is in the open dialog. */
   public hasChanges(): boolean {
-    return this.isChanged() || this.formDialog().hasChanges();
+    const isDialogChanged = this.formDialog().hasChanges() || this.framingDialog().hasChanges();
+    return this.isChanged() || isDialogChanged;
   }
 
   /**
@@ -143,9 +159,9 @@ export class ChurchPhotos {
         this.currentProgress.set(`Uploading photo ${index + 1} of ${uploads.length}…`);
         await this.upload(churchId, kind, photo);
       }
-      for (const photo of this.photosWithNewTexts()) {
+      for (const photo of this.photosToUpdate()) {
         current = photo;
-        await this.updateTexts(churchId, photo);
+        await this.update(churchId, photo);
       }
       current = null;
       await this.saveOrder(churchId);
@@ -162,10 +178,10 @@ export class ChurchPhotos {
     return photo.translations[0];
   }
 
-  /** New, or with texts the API doesn't have yet. */
+  /** New, or with changes the API doesn't have yet. */
   protected isPending(photo: PhotoDraft): boolean {
     const saved = findPhoto(this.photos().saved, photo.id);
-    return !saved || !hasSameTexts(photo, saved);
+    return !saved || !isSamePhoto(photo, saved);
   }
 
   protected onChosen({ kind, photo }: ChosenPhoto): void {
@@ -185,6 +201,13 @@ export class ChurchPhotos {
         ? [...gallery, photo]
         : gallery.map((current) => (current.id === photo.id ? photo : current)),
     });
+  }
+
+  protected onFramed(framing: ImageFraming): void {
+    const cover = this.cover();
+    if (cover) {
+      this.changeDraft({ cover: { ...cover, framing } });
+    }
   }
 
   /** Without a confirmation: it can be undone, and nothing is deleted until the church is saved. */
@@ -263,7 +286,7 @@ export class ChurchPhotos {
     return all.filter(({ photo }) => photo.file);
   }
 
-  private photosWithNewTexts(): PhotoDraft[] {
+  private photosToUpdate(): PhotoDraft[] {
     const { cover, gallery } = this.photos().draft;
     return [...(cover ? [cover] : []), ...gallery].filter((photo) => this.isPending(photo));
   }
@@ -291,7 +314,7 @@ export class ChurchPhotos {
   private async upload(churchId: string, kind: ImageKind, photo: PhotoDraft): Promise<void> {
     this.stopIfLeft();
     const answer = await firstValueFrom(
-      this.images.upload(churchId, kind, photo.file!, photo.translations),
+      this.images.upload(churchId, kind, photo.file!, photo.translations, framingOf(kind, photo)),
     );
     const uploaded = toDraft(answer);
     this.photos.update(({ saved, draft }) =>
@@ -305,9 +328,12 @@ export class ChurchPhotos {
     );
   }
 
-  private async updateTexts(churchId: string, photo: PhotoDraft): Promise<void> {
+  private async update(churchId: string, photo: PhotoDraft): Promise<void> {
     this.stopIfLeft();
-    await firstValueFrom(this.images.updateTexts(churchId, photo.id, photo.translations));
+    const kind = this.photos().saved.cover?.id === photo.id ? 'cover' : 'gallery';
+    await firstValueFrom(
+      this.images.update(churchId, photo.id, photo.translations, framingOf(kind, photo)),
+    );
     this.photos.update(({ saved, draft }) => ({
       saved: {
         cover: saved.cover?.id === photo.id ? photo : saved.cover,
@@ -367,4 +393,9 @@ export class ChurchPhotos {
 
 function replacePhoto(gallery: PhotoDraft[], id: string, by: PhotoDraft): PhotoDraft[] {
   return gallery.map((photo) => (photo.id === id ? by : photo));
+}
+
+/** The API refuses a framing on a gallery photo: the website always centres it. */
+function framingOf(kind: ImageKind, photo: PhotoDraft): ImageFraming | undefined {
+  return kind === 'cover' ? photo.framing : undefined;
 }

@@ -135,8 +135,8 @@ describe('ChurchesPage', () => {
 
   it('shows every meeting with its type', async () => {
     await setUp([PORTO]);
-    expect(text(rows()[0])).toContain('Youth Saturday at 17:30');
-    expect(text(rows()[0])).toContain('Service Sunday at 10:00');
+    expect(text(rows()[0])).toContain('Saturday at 17:30 Youth');
+    expect(text(rows()[0])).toContain('Sunday at 10:00 Service');
   });
 
   it('gives directions only to the churches with an address', async () => {
