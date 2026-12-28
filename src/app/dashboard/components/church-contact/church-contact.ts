@@ -10,10 +10,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { FieldTree, FormField } from '@angular/forms/signals';
+import { CountrySummary } from '../../../core/models/country';
 import { ChurchContact } from '../../../core/models/dashboard-church';
 import { Button } from '../../../shared/components/button/button';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { formatDateRange } from '../../../shared/utils/dates';
+import { phonePrefix } from '../../../shared/utils/phone-prefixes';
 import {
   asksWhoItIs,
   ChurchContactModel,
@@ -40,10 +42,21 @@ export class ChurchContactSection {
   /** The contact as it is stored; null when the church has none. */
   public readonly saved = input.required<ChurchContact | null>();
 
+  /** The country chosen in the form, for the phone's hint. */
+  public readonly country = input<CountrySummary>();
+
   private readonly value = computed(() => this.contact()().value());
   protected readonly exists = computed(() => this.value().exists);
   protected readonly asksWhoItIs = computed(() => asksWhoItIs(this.value(), this.saved()));
   protected readonly needsConsent = computed(() => needsConsent(this.value(), this.saved()));
+
+  // TODO: i18n
+  protected readonly phoneHint = computed(() => {
+    const country = this.country();
+    const prefix = country && phonePrefix(country.code);
+    const example = prefix ? ` (${country.name}: ${prefix})` : '';
+    return `Start with + and the country code${example}.`;
+  });
 
   /** The day of the current consent: "1 December 2026". */
   protected readonly agreedOn = computed(() => {

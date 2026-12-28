@@ -147,6 +147,7 @@
   <app-church-contact
     [contact]="churchForm.contact"
     [saved]="church()?.contact ?? null"
+    [country]="chosenCountry()"
   ></app-church-contact>
 
   <section aria-labelledby="church-texts-title" class="dash-panel flex flex-col gap-5 p-5 sm:p-8">

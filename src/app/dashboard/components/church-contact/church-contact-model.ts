@@ -97,7 +97,7 @@ export function contactRules(
       email(contact.email, { message: 'Enter an email address like name@example.com.' });
       maxLength(contact.email, 254, { message: 'Use 254 characters or fewer.' });
       pattern(contact.phone, /^\s*\+?[0-9(][0-9 ().-]{5,}\s*$/, {
-        message: 'Enter a phone number like +351 912 345 678.',
+        message: 'Enter a phone number, with + and the country code first.',
       });
       maxLength(contact.phone, 30, { message: 'Use 30 characters or fewer.' });
     },
