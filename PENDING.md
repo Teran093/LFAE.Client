@@ -53,7 +53,8 @@ keyboard). Still to do: look at each one in the browser, read its code and adjus
 
 - [ ] Home and its 8 sections
 - [ ] Events and event detail
-- [ ] Churches (with `churches-map`) and church detail
+- [ ] Churches (with `churches-map`) and church detail: **above all their design**, now that they show
+      real churches and photos (Isaac, 2026-12-28)
 - [ ] About and Beliefs
 - [ ] CEAPE
 - [ ] Programs
