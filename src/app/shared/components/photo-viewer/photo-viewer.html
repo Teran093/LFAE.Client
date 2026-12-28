@@ -1,0 +1,106 @@
+<!-- TODO: i18n (all strings and aria-labels in this file) -->
+<dialog #dialog class="viewer" aria-label="Photos" (close)="onClosed()">
+  <div class="flex h-full flex-col">
+    <div class="flex items-center gap-1 px-3 py-2 sm:px-6">
+      <p class="mr-auto" aria-live="polite">
+        @if (photos().length > 1) {
+          Photo {{ (index() ?? 0) + 1 }} of {{ photos().length }}
+        }
+      </p>
+      <!-- aria-disabled, not disabled: a disabled button would lose the focus at the last step -->
+      <button
+        type="button"
+        class="viewer-button"
+        aria-label="Zoom out"
+        [attr.aria-disabled]="view().scale <= 1"
+        (click)="zoom(-1)"
+      >
+        <span appIcon="phosphorMagnifyingGlassMinus" [size]="26"></span>
+      </button>
+      <p class="w-14 text-center tabular-nums" aria-live="polite">{{ percent() }}</p>
+      <button
+        type="button"
+        class="viewer-button"
+        aria-label="Zoom in"
+        [attr.aria-disabled]="view().scale >= maxScale"
+        (click)="zoom(1)"
+      >
+        <span appIcon="phosphorMagnifyingGlassPlus" [size]="26"></span>
+      </button>
+      <button
+        #closeButton
+        type="button"
+        class="viewer-button sm:ml-4"
+        aria-label="Close photos"
+        (click)="close()"
+      >
+        <span appIcon="phosphorX" [size]="26"></span>
+      </button>
+    </div>
+
+    <div class="relative min-h-0 grow">
+      <!-- The mouse and the fingers only repeat what the buttons and keys above do -->
+      <div
+        #stage
+        class="viewer-stage"
+        [class.is-zoomed]="view().scale > 1"
+        [class.is-dragging]="isDragging()"
+        (dblclick)="onDoubleClick($event)"
+        (wheel)="onWheel($event)"
+        (pointerdown)="onPointerDown($event)"
+        (pointermove)="onPointerMove($event)"
+        (pointerup)="onPointerEnd($event)"
+        (pointercancel)="onPointerEnd($event)"
+      >
+        <!-- A new image for each photo: its loading state starts again -->
+        @for (current of photo() ? [photo()!] : []; track current.url) {
+          @if (loadingPhoto.loading()) {
+            <p
+              aria-hidden="true"
+              class="photo-loading absolute inset-0 flex items-center justify-center"
+            >
+              Loading photo…
+            </p>
+          }
+          <img
+            appPhotoLoading
+            #loadingPhoto="photoLoading"
+            [ngSrc]="current.url"
+            fill
+            loading="eager"
+            sizes="100vw"
+            draggable="false"
+            [alt]="current.alt"
+            class="viewer-photo"
+            [style.transform]="transform()"
+          />
+        }
+      </div>
+
+      @if (photos().length > 1) {
+        <button
+          type="button"
+          class="viewer-button viewer-arrow left-2 sm:left-6"
+          aria-label="Previous photo"
+          (click)="move(-1)"
+        >
+          <span appIcon="phosphorCaretLeftBold" [size]="26"></span>
+        </button>
+        <button
+          type="button"
+          class="viewer-button viewer-arrow right-2 sm:right-6"
+          aria-label="Next photo"
+          (click)="move(1)"
+        >
+          <span appIcon="phosphorCaretRightBold" [size]="26"></span>
+        </button>
+      }
+    </div>
+
+    <p
+      class="mx-auto min-h-15 max-w-3xl px-6 py-4 text-center font-display text-lg leading-snug font-semibold"
+    >
+      {{ photo()?.caption }}
+    </p>
+  </div>
+</dialog>

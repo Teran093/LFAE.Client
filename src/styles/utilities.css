@@ -119,3 +119,19 @@
     outline-offset: 2px;
   }
 }
+/* For boxes that clip what is outside them (e.g. a photo): the ring goes inside, gold over navy */
+@utility focus-ring-inset {
+  &:focus-visible::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 4px var(--color-primary),
+      inset 0 0 0 7px var(--color-tertiary-light);
+  }
+  &:focus-visible {
+    outline: none;
+  }
+}
