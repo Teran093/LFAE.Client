@@ -134,6 +134,36 @@ describe('DashboardActivityPage', () => {
     );
   });
 
+  it('keeps the list as it was while the days are in the wrong order', async () => {
+    await change('activity-from', '10/12/2026');
+    setFilters.mockClear();
+    await change('activity-to', '01/12/2026');
+    host.querySelector('#activity-to')!.dispatchEvent(new Event('blur'));
+    await fixture.whenStable();
+
+    expect(setFilters).not.toHaveBeenCalled();
+    expect(host.querySelector('#activity-to-error')!.textContent).toContain('or a later one');
+  });
+
+  it('filters again once an unreadable day is corrected', async () => {
+    await change('activity-to', 'soon');
+    setFilters.mockClear();
+    await change('activity-to', '07/12/2026');
+
+    expect(setFilters).toHaveBeenLastCalledWith(
+      expect.objectContaining({ to: new Date(2026, 11, 8).toISOString() }),
+    );
+  });
+
+  it('empties an unreadable day with the rest of the filters', async () => {
+    await change('activity-from', '2026-12-01');
+    await change('activity-to', 'soon');
+    button('Clear filters').click();
+    await fixture.whenStable();
+
+    expect(host.querySelector<HTMLInputElement>('#activity-to')!.value).toBe('');
+  });
+
   it('clears every filter at once', async () => {
     await change('activity-from', '2026-12-01');
     button('Clear filters').click();

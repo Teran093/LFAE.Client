@@ -430,14 +430,6 @@ describe('ChurchForm', () => {
       ]);
     });
 
-    it('offers a time every quarter of an hour, from the morning on', async () => {
-      await setUp(LISBON);
-      const values = [...field('meeting-0-time').querySelectorAll('option')].map((o) => o.value);
-      expect(values.slice(0, 4)).toEqual(['', '06:00', '06:15', '06:30']);
-      expect(values.at(-1)).toBe('05:45');
-      expect(values).toHaveLength(1 + 24 * 4);
-    });
-
     it('keeps a saved time that is not in the list', async () => {
       const [prayer] = LISBON.meetings;
       const meetings = [{ ...prayer, startTime: '19:10' }];

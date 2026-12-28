@@ -84,20 +84,11 @@
 
               <div class="flex w-32 shrink-0 flex-col gap-2 md:w-auto">
                 <label [for]="id + '-time'" class="font-semibold">Time</label>
-                <!-- Not type="time": the browser's own list can't be styled and offers every minute -->
-                <select
-                  class="dash-input cursor-pointer"
-                  aria-required="true"
-                  [id]="id + '-time'"
+                <app-time-field
+                  [inputId]="id + '-time'"
                   [formField]="item.startTime"
-                  [attr.aria-invalid]="timeError"
-                  [attr.aria-describedby]="timeError ? id + '-time-error' : null"
-                >
-                  <option value="">Choose</option>
-                  @for (option of timesFor(time.value()); track option) {
-                    <option [value]="option">{{ option }}</option>
-                  }
-                </select>
+                  [describedBy]="timeError ? id + '-time-error' : null"
+                ></app-time-field>
                 @if (timeError) {
                   <p [id]="id + '-time-error'" class="font-semibold text-danger-text">
                     {{ time.errors()[0].message }}

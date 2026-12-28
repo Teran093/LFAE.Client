@@ -1,19 +1,24 @@
 import {
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
+  linkedSignal,
   LOCALE_ID,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { DatePipe, formatDate } from '@angular/common';
+import { form, FormField, validate } from '@angular/forms/signals';
 import { ActivityEntry, ActivityFilters } from '../../../core/models/activity';
 import { ActivityService } from '../../../core/services/activity.service';
 import { UserService } from '../../../core/services/user.service';
 import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { ChipGroup } from '../../components/chip-group/chip-group';
+import { DateField } from '../../components/date-field/date-field';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { reloadOnReturn } from '../../../shared/utils/reload-on-return';
 import {
@@ -31,9 +36,15 @@ interface ActivityDay {
   lines: { entry: ActivityEntry; sentence: ActivitySentence }[];
 }
 
+/** Days as yyyy-mm-dd, both included; "" is no limit. */
+interface DayRange {
+  from: string;
+  to: string;
+}
+
 /** Activity page (owners only): who did what in the dashboard, newest first, grouped by day. */
 @Component({
-  imports: [DatePipe, Button, ChipGroup, EmptyState, IconDirective],
+  imports: [DatePipe, Button, ChipGroup, DateField, EmptyState, FormField, IconDirective],
   selector: 'app-dashboard-activity-page',
   templateUrl: './dashboard-activity-page.html',
 })
@@ -51,14 +62,21 @@ export class DashboardActivityPage {
 
   protected readonly kind = signal<ActivityKind>('all');
   protected readonly userId = signal('');
-  /** Days as the date inputs give them (yyyy-mm-dd, in the person's time zone). */
-  protected readonly fromDay = signal('');
-  protected readonly toDay = signal('');
+  /** The days of the filter, in the person's time zone. */
+  protected readonly dates = form(signal<DayRange>({ from: '', to: '' }), (path) => {
+    validate(path.to, ({ value, valueOf }) =>
+      value() && value() < valueOf(path.from)
+        ? // TODO: i18n
+          { kind: 'order', message: 'Choose the same day as “From” or a later one.' }
+        : undefined,
+    );
+  });
   /** Whether any filter is in use, to offer "Clear filters". */
   protected readonly filtered = computed(() => {
     const kindChosen = this.kind() !== 'all';
     const personChosen = this.userId() !== '';
-    const datesChosen = this.fromDay() !== '' || this.toDay() !== '';
+    const { from, to } = this.dates().value();
+    const datesChosen = from !== '' || to !== '' || this.dates().invalid();
     return kindChosen || personChosen || datesChosen;
   });
 
@@ -86,42 +104,53 @@ export class DashboardActivityPage {
     return days;
   });
 
+  /** The days while they are valid; otherwise the last ones that were, so the list stays. */
+  private readonly validDays = linkedSignal<DayRange | null, DayRange>({
+    source: () => (this.dates().valid() ? this.dates().value() : null),
+    computation: (days, previous) => days ?? previous?.value ?? { from: '', to: '' },
+  });
+
+  /** The page's filters, as the API takes them. */
+  private readonly filters = computed<ActivityFilters>(() => {
+    // The chip's own filter: an action ("Refused sign-ins") or a target type ("Users")
+    const chip = ACTIVITY_KINDS.find((option) => option.value === this.kind());
+    const { from, to } = this.validDays();
+    return {
+      action: chip?.filter.action,
+      targetType: chip?.filter.targetType,
+      userId: this.userId() || undefined,
+      from: from ? this.startOf(from, 0) : undefined,
+      // "To 7 Dec" includes the whole of the 7th: the API's `to` is exclusive, so send the 8th
+      to: to ? this.startOf(to, 1) : undefined,
+    };
+  });
+
   constructor() {
-    // The service outlives the page: start every visit from the first page, without filters
-    this.activity.setFilters({});
+    // The service outlives the page: start every visit from the first page, without filters. Now,
+    // because an effect waits for the first render and the old lines would show
+    let sent = this.filters();
+    this.activity.setFilters(sent);
+    effect(() => {
+      const filters = this.filters();
+      // The effect's first run brings the ones just sent: again, they would load the list twice
+      if (filters !== sent) {
+        sent = filters;
+        untracked(() => this.activity.setFilters(filters));
+      }
+    });
     reloadOnReturn(this.entries, this.users);
   }
 
-  protected setKind(kind: ActivityKind): void {
-    this.kind.set(kind);
-    this.apply();
-  }
-
-  /** The "Who" select: keeps the chosen person, then asks for the matching lines. */
   protected setUser(event: Event): void {
     const select = event.target as HTMLSelectElement;
     this.userId.set(select.value);
-    this.apply();
-  }
-
-  protected setFromDay(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.fromDay.set(input.value);
-    this.apply();
-  }
-
-  protected setToDay(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.toDay.set(input.value);
-    this.apply();
   }
 
   protected clearFilters(): void {
     this.kind.set('all');
     this.userId.set('');
-    this.fromDay.set('');
-    this.toDay.set('');
-    this.apply();
+    // reset() also empties a box with a text that isn't a day
+    this.dates().reset({ from: '', to: '' });
   }
 
   /** Shows another page and takes the view back to the top of the list. */
@@ -129,28 +158,6 @@ export class DashboardActivityPage {
     this.activity.setPage(page);
     // ?.(): jsdom (the tests) has no scrollIntoView
     this.listTop()?.nativeElement.scrollIntoView?.({ block: 'start' });
-  }
-
-  /** Sends the page's filters to the service, which loads the matching lines. */
-  private apply(): void {
-    // The chip's own filter: an action ("Refused sign-ins") or a target type ("Users")
-    const chip = ACTIVITY_KINDS.find((option) => option.value === this.kind());
-    const filters: ActivityFilters = {
-      action: chip?.filter.action,
-      targetType: chip?.filter.targetType,
-    };
-
-    if (this.userId() !== '') {
-      filters.userId = this.userId();
-    }
-    if (this.fromDay() !== '') {
-      filters.from = this.startOf(this.fromDay(), 0);
-    }
-    if (this.toDay() !== '') {
-      // "To 7 Dec" includes the whole of the 7th: the API's `to` is exclusive, so send the 8th
-      filters.to = this.startOf(this.toDay(), 1);
-    }
-    this.activity.setFilters(filters);
   }
 
   /**

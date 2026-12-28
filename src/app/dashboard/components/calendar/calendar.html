@@ -1,0 +1,94 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="flex items-center">
+  <!-- aria-disabled, not disabled: a disabled button would lose the focus at the last month -->
+  <button
+    type="button"
+    class="dash-icon-button aria-disabled:cursor-default aria-disabled:opacity-40"
+    aria-label="Previous year"
+    [attr.aria-disabled]="!hasEarlier() || null"
+    (click)="turn(-12)"
+  >
+    <span appIcon="phosphorCaretDoubleLeftBold" [size]="16"></span>
+  </button>
+  <button
+    type="button"
+    class="dash-icon-button aria-disabled:cursor-default aria-disabled:opacity-40"
+    aria-label="Previous month"
+    [attr.aria-disabled]="!hasEarlier() || null"
+    (click)="turn(-1)"
+  >
+    <span appIcon="phosphorCaretLeftBold" [size]="16"></span>
+  </button>
+  <h2
+    aria-live="polite"
+    class="min-w-0 grow text-center font-sans text-base font-semibold tracking-normal"
+  >
+    {{ title() }}
+  </h2>
+  <button
+    type="button"
+    class="dash-icon-button aria-disabled:cursor-default aria-disabled:opacity-40"
+    aria-label="Next month"
+    [attr.aria-disabled]="!hasLater() || null"
+    (click)="turn(1)"
+  >
+    <span appIcon="phosphorCaretRightBold" [size]="16"></span>
+  </button>
+  <button
+    type="button"
+    class="dash-icon-button aria-disabled:cursor-default aria-disabled:opacity-40"
+    aria-label="Next year"
+    [attr.aria-disabled]="!hasLater() || null"
+    (click)="turn(12)"
+  >
+    <span appIcon="phosphorCaretDoubleRightBold" [size]="16"></span>
+  </button>
+</div>
+
+<!-- Tall enough for six weeks, so the panel keeps its size from one month to the next -->
+<div class="min-h-73">
+  <!-- The keys come from the days inside, which are the ones that take the focus -->
+  <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -->
+  <table class="w-full table-fixed border-collapse text-center" (keydown)="onKeydown($event)">
+    <caption class="sr-only">
+      {{
+        title()
+      }}
+    </caption>
+    <thead>
+      <tr>
+        @for (weekday of weekdays; track weekday) {
+          <th scope="col" class="h-7 text-sm font-medium text-muted">
+            <span aria-hidden="true">{{ weekday.slice(0, 2) }}</span>
+            <span class="sr-only">{{ weekday }}</span>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (week of weeks(); track $index) {
+        <tr>
+          @for (day of week; track $index) {
+            <td class="p-0">
+              @if (day) {
+                <!-- Today has a line under its number, so it isn't told by color alone -->
+                <button
+                  type="button"
+                  class="relative h-11 w-full cursor-pointer rounded-lg tabular-nums hover:bg-select focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:bg-transparent disabled:text-muted disabled:line-through disabled:opacity-60 aria-[current=date]:font-bold aria-[current=date]:after:absolute aria-[current=date]:after:inset-x-3.5 aria-[current=date]:after:bottom-1.5 aria-[current=date]:after:h-0.5 aria-[current=date]:after:rounded-full aria-[current=date]:after:bg-current aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-page aria-pressed:focus-visible:outline-offset-2"
+                  [attr.aria-label]="day.label"
+                  [attr.aria-current]="day.iso === today ? 'date' : null"
+                  [attr.aria-pressed]="day.iso === value() || null"
+                  [disabled]="day.isOff"
+                  [tabindex]="day.iso === current() ? 0 : -1"
+                  (click)="picked.emit(day.iso)"
+                >
+                  {{ day.number }}
+                </button>
+              }
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

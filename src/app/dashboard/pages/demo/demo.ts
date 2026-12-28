@@ -11,11 +11,26 @@ import {
   PageHeaderImage,
 } from '../../../shared/components/page-header/page-header';
 import { Faq, FaqItem } from '../../../shared/components/faq/faq';
+import { form, FormField } from '@angular/forms/signals';
+import { DateField } from '../../components/date-field/date-field';
+import { TimeField } from '../../components/time-field/time-field';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 
 /** Dev-only playground for the shared components (not part of the product). */
 @Component({
-  imports: [Button, ButtonLink, Select, SelectOption, Checkbox, PageHeader, Faq, EmptyState],
+  imports: [
+    Button,
+    ButtonLink,
+    Select,
+    SelectOption,
+    Checkbox,
+    PageHeader,
+    Faq,
+    EmptyState,
+    DateField,
+    TimeField,
+    FormField,
+  ],
   selector: 'app-demo',
   templateUrl: './demo.html',
 })
@@ -29,6 +44,9 @@ export class Demo {
   /** Shows the inner-page header with its photo or without it. */
   protected headerPhoto = signal<boolean>(false);
   protected place = signal<string | undefined>(undefined);
+
+  /** The dashboard's date and time fields. */
+  protected readonly moment = form(signal({ day: '', time: '' }));
 
   protected readonly sampleCrumbs: Crumb[] = [{ label: 'Parent page', link: '/' }];
   protected readonly sampleImage: PageHeaderImage = {
