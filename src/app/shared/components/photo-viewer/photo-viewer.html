@@ -42,15 +42,18 @@
       <!-- The mouse and the fingers only repeat what the buttons and keys above do -->
       <div
         #stage
+        appPhotoGestures
+        #gestures="photoGestures"
         class="viewer-stage"
         [class.is-zoomed]="view().scale > 1"
-        [class.is-dragging]="isDragging()"
+        [class.is-dragging]="gestures.isDragging()"
         (dblclick)="onDoubleClick($event)"
         (wheel)="onWheel($event)"
         (pointerdown)="onPointerDown($event)"
-        (pointermove)="onPointerMove($event)"
-        (pointerup)="onPointerEnd($event)"
-        (pointercancel)="onPointerEnd($event)"
+        (pointerup)="onPointerUp($event)"
+        (pointercancel)="swipeStart = null"
+        (dragged)="pan($event.x, $event.y)"
+        (pinched)="onPinch($event)"
       >
         <!-- A new image for each photo: its loading state starts again -->
         @for (current of photo() ? [photo()!] : []; track current.url) {

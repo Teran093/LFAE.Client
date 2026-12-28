@@ -3,12 +3,8 @@ import { Component, computed, ElementRef, input, signal, viewChild } from '@angu
 import { Photo } from '../../../core/models/church';
 import { IconDirective } from '../../directives/icon.directive';
 import { PhotoLoading } from '../../directives/photo-loading.directive';
+import { Pinch, PhotoGestures, Point } from '../../directives/photo-gestures.directive';
 import { FIT, MAX_SCALE, nextScale, panBy, PhotoBox, PhotoView, zoomAt } from './photo-zoom';
-
-interface Point {
-  x: number;
-  y: number;
-}
 
 /** How far the arrow keys move a zoomed photo, in px. */
 const KEY_STEP = 80;
@@ -23,7 +19,7 @@ const SWIPE_DISTANCE = 50;
  * Zoom: buttons, + - 0, double click, mouse wheel or two fingers.
  */
 @Component({
-  imports: [IconDirective, NgOptimizedImage, PhotoLoading],
+  imports: [IconDirective, NgOptimizedImage, PhotoGestures, PhotoLoading],
   selector: 'app-photo-viewer',
   styleUrl: './photo-viewer.css',
   templateUrl: './photo-viewer.html',
@@ -54,13 +50,8 @@ export class PhotoViewer {
     const { scale, x, y } = this.view();
     return `translate(${x}px, ${y}px) scale(${scale})`;
   });
-  /** While a finger or the mouse moves the photo, it follows with no transition. */
-  protected readonly isDragging = signal(false);
-
-  /** The fingers (or the mouse button) on the photo now. */
-  private readonly pointers = new Map<number, Point>();
   /** Where a possible swipe began; null when it can't be one (zoomed, or two fingers). */
-  private swipeStart: Point | null = null;
+  protected swipeStart: Point | null = null;
 
   /** Only called from a click, so it never runs on the server. */
   public open(index: number): void {
@@ -75,8 +66,6 @@ export class PhotoViewer {
 
   protected onClosed(): void {
     this.index.set(null);
-    this.pointers.clear();
-    this.isDragging.set(false);
   }
 
   /** The next (1) or previous (-1) photo, going round at both ends. */
@@ -121,48 +110,35 @@ export class PhotoViewer {
     }
   }
 
+  /** With the photo whole, a finger moving sideways goes to the next one. */
   protected onPointerDown(event: PointerEvent): void {
-    if (event.button !== 0) {
-      return;
-    }
-    // The photo keeps following a pointer that leaves the stage
-    this.stage().nativeElement.setPointerCapture(event.pointerId);
-    this.pointers.set(event.pointerId, this.fromCentre(event));
-    const isSwipe =
-      this.pointers.size === 1 && this.view().scale === 1 && event.pointerType !== 'mouse';
+    const isSwipe = event.isPrimary && this.view().scale === 1 && event.pointerType !== 'mouse';
     this.swipeStart = isSwipe ? this.fromCentre(event) : null;
   }
 
-  protected onPointerMove(event: PointerEvent): void {
-    const before = this.pointers.get(event.pointerId);
-    if (!before) {
-      return;
-    }
-    this.isDragging.set(true);
-    const now = this.fromCentre(event);
-    const other = [...this.pointers].find(([id]) => id !== event.pointerId)?.[1];
-    this.pointers.set(event.pointerId, now);
-    if (other) {
-      const ratio = distance(now, other) / Math.max(1, distance(before, other));
-      this.zoomTo(this.view().scale * ratio, middle(now, other));
-      // Two fingers also move the photo: half of what one of them moves
-      this.pan((now.x - before.x) / 2, (now.y - before.y) / 2);
-    } else {
-      this.pan(now.x - before.x, now.y - before.y);
-    }
-  }
-
-  protected onPointerEnd(event: PointerEvent): void {
-    this.pointers.delete(event.pointerId);
-    this.isDragging.set(this.pointers.size > 0);
+  protected onPointerUp(event: PointerEvent): void {
     const start = this.swipeStart;
     this.swipeStart = null;
-    if (start && event.type === 'pointerup') {
+    if (start) {
       const { x, y } = this.fromCentre(event);
       const moved = x - start.x;
       if (Math.abs(moved) > SWIPE_DISTANCE && Math.abs(moved) > Math.abs(y - start.y)) {
         this.move(moved < 0 ? 1 : -1);
       }
+    }
+  }
+
+  protected onPinch({ ratio, middle }: Pinch): void {
+    this.zoomTo(
+      this.view().scale * ratio,
+      this.fromCentre({ clientX: middle.x, clientY: middle.y }),
+    );
+  }
+
+  protected pan(x: number, y: number): void {
+    const box = this.box();
+    if (box) {
+      this.view.update((view) => panBy(view, x, y, box));
     }
   }
 
@@ -187,28 +163,13 @@ export class PhotoViewer {
     }
   }
 
-  private pan(x: number, y: number): void {
-    const box = this.box();
-    if (box) {
-      this.view.update((view) => panBy(view, x, y, box));
-    }
-  }
-
   private box(): PhotoBox | null {
     const photo = this.photo();
     return photo ? { photo, stage: this.stage().nativeElement.getBoundingClientRect() } : null;
   }
 
-  private fromCentre({ clientX, clientY }: MouseEvent): Point {
+  private fromCentre({ clientX, clientY }: Pick<MouseEvent, 'clientX' | 'clientY'>): Point {
     const { left, top, width, height } = this.stage().nativeElement.getBoundingClientRect();
     return { x: clientX - left - width / 2, y: clientY - top - height / 2 };
   }
-}
-
-function distance(a: Point, b: Point): number {
-  return Math.hypot(a.x - b.x, a.y - b.y);
-}
-
-function middle(a: Point, b: Point): Point {
-  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
