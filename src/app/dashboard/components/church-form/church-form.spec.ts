@@ -578,6 +578,25 @@ describe('ChurchForm', () => {
       });
     });
 
+    it("shows the phone prefix of the church's country", async () => {
+      await setUp();
+      await press('Add a contact');
+      const hint = () => section().querySelector('#church-contact-phone-hint')!.textContent!.trim();
+      expect(hint()).toBe('Start with + and the country code.');
+
+      for (const [code, text] of [
+        ['ES', 'Start with + and the country code (Spain: +34).'],
+        ['PT', 'Start with + and the country code (Portugal: +351).'],
+      ]) {
+        const country = field('country') as unknown as HTMLSelectElement;
+        country.value = code;
+        country.dispatchEvent(new Event('change', { bubbles: true }));
+        country.dispatchEvent(new Event('input', { bubbles: true }));
+        await fixture.whenStable();
+        expect(hint()).toBe(text);
+      }
+    });
+
     it('asks for the name, a way to reach them and the consent', async () => {
       await setUp();
       await fillRequired();

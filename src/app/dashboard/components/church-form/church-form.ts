@@ -95,6 +95,10 @@ export class ChurchForm implements OnInit {
   /** The church's version in the fields: `church` may arrive again, newer, without filling them. */
   private version: number | null = null;
 
+  protected readonly chosenCountry = computed(() =>
+    this.countries().find((country) => country.code === this.model().countryCode),
+  );
+
   // TODO: i18n (messages). The limits are those in LFAE.Api's ChurchRequest
   protected readonly churchForm = form(this.model, (path) => {
     required(path.countryCode, { message: 'Choose a country.' });
