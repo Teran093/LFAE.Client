@@ -4,6 +4,8 @@
 >
   @if (image(); as img) {
     <img
+      appPhotoLoading
+      #photo="photoLoading"
       [ngSrc]="img.src"
       fill
       priority
@@ -19,6 +21,10 @@
     <div
       class="absolute inset-0 -z-10 bg-linear-to-t from-primary via-primary/90 to-primary/75 md:bg-linear-to-r md:via-primary/85 md:to-primary/20"
     ></div>
+    @if (photo.loading()) {
+      <!-- A light that crosses the header, so it doesn't look like a page without a photo -->
+      <div aria-hidden="true" class="photo-loading absolute inset-0 -z-10 text-surface"></div>
+    }
   }
 
   <!--

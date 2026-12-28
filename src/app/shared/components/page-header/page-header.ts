@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { PhotoLoading } from '../../directives/photo-loading.directive';
 import { injectGsap } from '../../utils/gsap';
 import { driftOnScroll } from '../../utils/motion';
 
@@ -23,7 +24,7 @@ export interface PageHeaderImage {
  * of the home hero: same photo zoom and crown drift; the heading (the LCP) is never animated.
  */
 @Component({
-  imports: [NgOptimizedImage, RouterLink],
+  imports: [NgOptimizedImage, PhotoLoading, RouterLink],
   selector: 'app-page-header',
   templateUrl: './page-header.html',
   host: { class: 'block' },

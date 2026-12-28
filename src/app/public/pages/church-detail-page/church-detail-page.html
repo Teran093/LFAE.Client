@@ -169,7 +169,20 @@
               <li>
                 <figure class="flex flex-col gap-2">
                   <div class="relative aspect-4/3 overflow-hidden rounded-xl bg-primary/5">
+                    @if (loadingPhoto.loading()) {
+                      <!-- The alt text already describes the photo to screen readers -->
+                      <!-- TODO: i18n -->
+                      <p
+                        aria-hidden="true"
+                        class="photo-loading absolute inset-0 flex flex-col items-center justify-center gap-2"
+                      >
+                        <span appIcon="phosphorImage" [size]="40"></span>
+                        Loading photo…
+                      </p>
+                    }
                     <img
+                      appPhotoLoading
+                      #loadingPhoto="photoLoading"
                       [ngSrc]="photo.url"
                       fill
                       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"

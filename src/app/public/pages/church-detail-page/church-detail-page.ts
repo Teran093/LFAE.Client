@@ -14,6 +14,7 @@ import { ContentUnavailable } from '../../../shared/components/content-unavailab
 import { EventCard } from '../../../shared/components/event-card/event-card';
 import { PageHeader, PageHeaderImage } from '../../../shared/components/page-header/page-header';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { PhotoLoading } from '../../../shared/directives/photo-loading.directive';
 import {
   appleMapsUrl,
   formatMeetingTime,
@@ -30,6 +31,7 @@ import { NotFoundPage } from '../not-found-page/not-found-page';
     RouterLink,
     TextLink,
     PageHeader,
+    PhotoLoading,
     ButtonLink,
     ContentUnavailable,
     EventCard,

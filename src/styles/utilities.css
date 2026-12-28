@@ -17,6 +17,47 @@
   }
 }
 
+/*
+ * Takes a photo's place while it downloads (appPhotoLoading): a soft light, in the text's color,
+ * crosses the box. It waits a moment, so a fast photo shows no flash.
+ */
+.photo-loading {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .photo-loading {
+    animation: photo-loading-in 300ms 200ms both;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        100deg,
+        transparent 30%,
+        color-mix(in oklab, currentColor 12%, transparent) 50%,
+        transparent 70%
+      );
+      animation: photo-loading-light 1.6s ease-in-out infinite;
+    }
+  }
+}
+
+@keyframes photo-loading-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes photo-loading-light {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
 /* A short fade and grow for content that replaces other content (e.g. "Copy" → "Copied"). */
 @media (prefers-reduced-motion: no-preference) {
   .anim-swap-in {
