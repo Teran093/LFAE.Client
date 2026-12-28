@@ -38,6 +38,20 @@
       translate 0.4s ease;
   }
 
+  /*
+   * A photo's caption, over its bottom edge (the photo's box is `relative`). The veil is strong
+   * behind the text, so it passes AA over a white photo, and fades out in the padding above it.
+   */
+  .photo-caption {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 px-5 pt-16 pb-4 font-display text-lg leading-snug font-semibold text-surface md:px-6 md:pb-5;
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--color-primary) 92%, transparent),
+      color-mix(in oklab, var(--color-primary) 76%, transparent) calc(100% - 4rem),
+      transparent
+    );
+  }
+
   /* Text links: gold underline on light bands, gold text on navy (as the home's links) */
   .text-link {
     @apply font-semibold text-primary underline decoration-tertiary underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;

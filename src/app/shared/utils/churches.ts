@@ -17,6 +17,12 @@ export function formatMeetingTime(meeting: Pick<Meeting, 'weekday' | 'startTime'
   return `${WEEKDAY_NAMES[meeting.weekday]} at ${meeting.startTime}`; // TODO: i18n
 }
 
+/** The meetings to show in a church's header: its Sunday ones, or else its first ones. */
+export function mainMeetings(meetings: Meeting[]): Meeting[] {
+  const onSunday = meetings.filter((meeting) => meeting.weekday === 'sunday');
+  return (onSunday.length ? onSunday : meetings).slice(0, 2);
+}
+
 /** Directions in Google Maps: to the exact position, or else to the address. */
 export function googleMapsUrl(church: ChurchSummary): string {
   const place = positionOf(church) ?? encodeURIComponent(addressOf(church));

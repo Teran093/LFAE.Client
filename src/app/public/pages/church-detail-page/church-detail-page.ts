@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject } from '@angular/core';
-import { NgOptimizedImage } from '@angular/common';
+import { NgOptimizedImage, NgTemplateOutlet } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -13,25 +13,29 @@ import { ButtonLink } from '../../../shared/components/button-link/button-link';
 import { ContentUnavailable } from '../../../shared/components/content-unavailable/content-unavailable';
 import { EventCard } from '../../../shared/components/event-card/event-card';
 import { PageHeader, PageHeaderImage } from '../../../shared/components/page-header/page-header';
+import { PhotoViewer } from '../../../shared/components/photo-viewer/photo-viewer';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { PhotoLoading } from '../../../shared/directives/photo-loading.directive';
 import {
   appleMapsUrl,
   formatMeetingTime,
   googleMapsUrl,
+  mainMeetings,
   streetMapOf,
 } from '../../../shared/utils/churches';
 import { CONTACT_EMAIL } from '../../layout/site-links';
 import { NotFoundPage } from '../not-found-page/not-found-page';
 
-/** One church: meetings, address, contact, street map, what to expect, photos and its events. */
+/** One church: when and where in the header, then its details, photos, events and neighbours. */
 @Component({
   imports: [
     NgOptimizedImage,
+    NgTemplateOutlet,
     RouterLink,
     TextLink,
     PageHeader,
     PhotoLoading,
+    PhotoViewer,
     ButtonLink,
     ContentUnavailable,
     EventCard,
@@ -43,14 +47,15 @@ import { NotFoundPage } from '../not-found-page/not-found-page';
   templateUrl: './church-detail-page.html',
 })
 export class ChurchDetailPage {
-  private readonly churches = inject(ChurchService);
+  private readonly service = inject(ChurchService);
+  protected readonly churches = this.service.list;
   private readonly events = inject(EventService);
   private readonly slug = toSignal(
     inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('slug') ?? '')),
     { initialValue: '' },
   );
 
-  private readonly detail = this.churches.detailResource(this.slug);
+  private readonly detail = this.service.detailResource(this.slug);
   protected readonly status = this.detail.status;
 
   /**
@@ -61,7 +66,7 @@ export class ChurchDetailPage {
     if (this.detail.hasValue()) {
       return this.detail.value();
     }
-    const known = this.status() === 'loading' ? this.churches.find(this.slug()) : undefined;
+    const known = this.status() === 'loading' ? this.service.find(this.slug()) : undefined;
     return known && { ...known, description: [], contact: null, gallery: [] };
   });
   /** The API answered that there is no such church, instead of failing. */
@@ -83,9 +88,29 @@ export class ChurchDetailPage {
     return phone ? `tel:${phone.replace(/[^+\d]/g, '')}` : null;
   });
   protected readonly churchEvents = computed(() => this.events.atChurch(this.slug()));
-  protected readonly others = computed(() =>
-    this.churches.list().filter((church) => church.slug !== this.slug()),
-  );
+  /** The other churches of its country. The rest are one link away. */
+  protected readonly others = computed(() => {
+    const church = this.church();
+    return this.churches().filter(
+      ({ slug, country }) => slug !== church?.slug && country.code === church?.country.code,
+    );
+  });
+  protected readonly headerMeetings = computed(() => mainMeetings(this.church()?.meetings ?? []));
+  /** Few photos show bigger, so they don't leave empty columns. `sizes` goes with the columns. */
+  protected readonly gallery = computed(() => {
+    const photos = this.church()?.gallery ?? [];
+    if (photos.length === 1) {
+      return { photos, columns: 'max-w-4xl', sizes: '(min-width: 1024px) 70vw, 100vw' };
+    }
+    if (photos.length === 2 || photos.length === 4) {
+      return { photos, columns: 'sm:grid-cols-2', sizes: '(min-width: 640px) 50vw, 100vw' };
+    }
+    return {
+      photos,
+      columns: 'sm:grid-cols-2 lg:grid-cols-3',
+      sizes: '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw',
+    };
+  });
   protected readonly crumbs = [{ label: 'Churches', link: '/churches' }]; // TODO: i18n
   protected readonly email = CONTACT_EMAIL;
   protected readonly formatMeetingTime = formatMeetingTime;

@@ -150,11 +150,12 @@ content is visible from the first paint (GSAP only animates **from** hidden).
 
 - Tokens: `token.css`, `roles.css`, `controls.css`, `typography.css`.
 - Layout and component classes in `src/styles/components.css`: `.page-section`,
-  `.page-container`, `.band-*`, `.card`, `.panel`, `.icon-tile`, `.polaroid`, `.text-link`,
+  `.page-container`, `.band-*`, `.card`, `.panel`, `.icon-tile`, `.polaroid`, `.photo-caption` (over the photo, on a navy veil), `.text-link`,
   `.text-link-on-dark`, `.prose`, `.form-input`, `.filter-chip`.
 - Motion in `src/styles/utilities.css` (`.anim-photo-zoom`) and
   `src/app/shared/utils/motion.ts` (`driftOnScroll`).
-- Components: `app-page-header` (the inner-page version of the hero), `app-button(-link)`,
+- Components: `app-page-header` (the inner-page version of the hero; `compact` on the churches
+  pages, so what visitors come for shows at once), `app-photo-viewer`, `app-button(-link)`,
   `app-event-card`, `app-carousel`, `app-faq`, `app-empty-state`, `app-copy-button`,
   `app-legal-layout`.
 

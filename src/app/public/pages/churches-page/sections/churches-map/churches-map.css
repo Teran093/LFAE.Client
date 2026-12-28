@@ -1,0 +1,57 @@
+@reference "#styles.css";
+
+.map-halo,
+.map-ring,
+.map-core {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.map-halo,
+.map-ring {
+  opacity: 0;
+  transform: scale(0.4);
+}
+.map-ring {
+  fill: none;
+  stroke: var(--color-tertiary-light);
+  stroke-width: 2.5;
+}
+.map-city {
+  @apply pointer-events-none absolute translate-x-5 -translate-y-1/2 rounded-full bg-surface px-3 py-1 font-display text-base leading-tight font-bold whitespace-nowrap text-primary opacity-0;
+
+  &.on-left {
+    translate: calc(-100% - 1.25rem) -50%;
+  }
+  &.is-lit {
+    @apply opacity-100;
+  }
+}
+.map-light.is-lit {
+  & .map-halo,
+  & .map-ring {
+    opacity: 1;
+    transform: none;
+  }
+  & .map-core {
+    transform: scale(1.4);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map-light,
+  .map-halo,
+  .map-ring,
+  .map-core {
+    transition:
+      opacity 550ms ease-in-out,
+      transform 550ms cubic-bezier(0.33, 1, 0.68, 1);
+  }
+  /* The name goes quickly and comes a little after its light, so two never overlap for long */
+  .map-city {
+    transition: opacity 200ms ease-out;
+
+    &.is-lit {
+      transition: opacity 400ms 150ms ease-in-out;
+    }
+  }
+}

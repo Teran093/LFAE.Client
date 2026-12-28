@@ -1,5 +1,5 @@
 <div
-  class="map-frame relative overflow-hidden rounded-xl bg-white ring-1 ring-primary/10"
+  class="map-frame relative overflow-hidden rounded-xl bg-primary"
   role="img"
   [attr.aria-label]="label()"
 >
@@ -10,21 +10,52 @@
     alt=""
     class="block h-auto w-full"
   />
+  <!-- Europe at night, as in the page's header: each church is a light -->
   <svg
     [attr.viewBox]="viewBox"
     class="absolute inset-0 size-full"
     aria-hidden="true"
     focusable="false"
   >
+    <defs>
+      <radialGradient id="map-glow">
+        <stop offset="0" stop-color="var(--color-tertiary-light)" stop-opacity="0.75" />
+        <stop offset="1" stop-color="var(--color-tertiary-light)" stop-opacity="0" />
+      </radialGradient>
+    </defs>
     @for (dot of dots(); track dot.slug) {
-      <circle
-        class="map-dot fill-primary stroke-surface transition-opacity duration-300 motion-reduce:transition-none"
-        [attr.cx]="dot.x"
-        [attr.cy]="dot.y"
-        r="10"
-        stroke-width="3"
-        [style.opacity]="country() && country() !== dot.country ? 0.2 : 1"
-      />
+      <!-- Always there, on or off: one light goes out while the next one comes on -->
+      <g
+        class="map-light"
+        [class.is-lit]="dot.slug === highlighted()"
+        [style.opacity]="brightness(dot)"
+      >
+        <circle class="map-halo" [attr.cx]="dot.x" [attr.cy]="dot.y" r="44" fill="url(#map-glow)" />
+        <circle [attr.cx]="dot.x" [attr.cy]="dot.y" r="18" fill="url(#map-glow)" />
+        <circle class="map-ring" [attr.cx]="dot.x" [attr.cy]="dot.y" r="15" />
+        <!-- The group grows, not the dot: GSAP moves the dot itself -->
+        <g class="map-core">
+          <circle
+            class="map-dot fill-surface"
+            [class.map-dot-lit]="dot.slug === highlighted()"
+            [attr.cx]="dot.x"
+            [attr.cy]="dot.y"
+            r="5"
+          />
+        </g>
+      </g>
     }
   </svg>
+  @for (dot of dots(); track dot.slug) {
+    <!-- On the side with more room, so the map's edge never cuts it -->
+    <span
+      class="map-city"
+      [class.is-lit]="dot.slug === highlighted()"
+      [class.on-left]="dot.x > 300"
+      [style.left.%]="(dot.x / 600) * 100"
+      [style.top.%]="(dot.y / 450) * 100"
+    >
+      {{ dot.city }}
+    </span>
+  }
 </div>
