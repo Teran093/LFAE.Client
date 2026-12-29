@@ -21,6 +21,7 @@ describe('DASHBOARD_ROUTES', () => {
   it.each([
     ['churches/new', ['owner', 'editor']],
     ['churches/trash', ['owner']],
+    ['events/trash', ['owner']],
   ])('opens %s only for %s, before churches/:id takes it', (path, roles) => {
     const route = layoutRoutes().get(path)!;
     expect(route.canActivate).toContain(roleGuard);
@@ -28,6 +29,12 @@ describe('DASHBOARD_ROUTES', () => {
 
     const paths = [...layoutRoutes().keys()];
     expect(paths.indexOf(path)).toBeLessThan(paths.indexOf('churches/:id'));
+  });
+
+  it('opens events/new before events/:id takes it', () => {
+    const paths = [...layoutRoutes().keys()];
+    expect(paths).toContain('events/new');
+    expect(paths.indexOf('events/new')).toBeLessThan(paths.indexOf('events/:id'));
   });
 
   it('gives every sidebar link the same roles as its route', () => {

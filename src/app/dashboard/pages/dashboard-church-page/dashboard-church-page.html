@@ -74,5 +74,5 @@
 </div>
 
 @if (church() && canEdit()) {
-  <app-move-to-trash-dialog (moved)="onMovedToTrash()"></app-move-to-trash-dialog>
+  <app-move-to-trash-dialog kind="church" (moved)="onMovedToTrash()"></app-move-to-trash-dialog>
 }

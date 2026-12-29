@@ -110,6 +110,9 @@ tokens and the measured contrast are in "Dark mode (plan)" in [DESIGN_SYSTEM.md]
       demo page uses it: use a native `<select class="dash-input">`.
 - [ ] **Make the website's language picker follow the dashboard's languages** once the texts are
       translated: today `SiteLanguageService` has a fixed list (see its TODO).
-- [ ] **Extract `dash-text-field` and `dash-radio-group` when building the events form.** The
-      "Add user" dialog (`user-form-dialog`) writes its label, input, error and radio cards by
-      hand. Once the events form needs the same pieces, move them to shared components.
+- [ ] **Use `app-text-field`, `app-radio-group` and `app-field-message` in the older forms.** The
+      events form has them; the "Add user" dialog (`user-form-dialog`) and the church form still
+      write each label, box and error by hand.
+- [ ] **Put the public site's events on the API.** Until then, publishing an event in the dashboard
+      doesn't show it on the website. The event page needs the compact header (`[compact]="true"`):
+      the previews of the cover in the dashboard already show that one.

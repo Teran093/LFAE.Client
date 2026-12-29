@@ -85,7 +85,7 @@ describe('DashboardChurchesTrashPage', () => {
   }
 
   function rows(): string[] {
-    return [...page.querySelectorAll('[data-church]')].map(text);
+    return [...page.querySelectorAll('[data-trashed]')].map(text);
   }
 
   function button(label: string): HTMLButtonElement {
@@ -155,12 +155,12 @@ describe('DashboardChurchesTrashPage', () => {
 
   it('shows a restored church again when it comes back to the trash', async () => {
     await setUp();
-    fixture.componentInstance['remove'](TOMORROW);
-    fixture.detectChanges();
+    button('Restore Church in Madrid').click();
+    TestBed.tick();
+    backend.expectOne(`${URL}/tomorrow/restore`).flush(null, NO_CONTENT);
+    await afterWrite();
     expect(rows()).toHaveLength(2);
 
-    fixture.componentInstance['churches'].reload();
-    TestBed.tick();
     await answerReload(structuredClone(CHURCHES));
     expect(rows()).toHaveLength(3);
   });

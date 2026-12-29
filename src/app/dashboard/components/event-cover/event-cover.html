@@ -1,0 +1,51 @@
+<!-- TODO: i18n (all strings in this file) -->
+<section aria-labelledby="event-cover-title" class="dash-panel flex flex-col gap-6 p-5 sm:p-8">
+  <div>
+    <!-- tabindex: takes the focus when the pressed button is gone, and when the cover can't be saved -->
+    <h2
+      #title
+      id="event-cover-title"
+      tabindex="-1"
+      class="font-display text-2xl font-bold outline-none"
+    >
+      Cover
+    </h2>
+    <p class="mt-1 text-muted">
+      It changes once you save the event. Only add photos of people who agreed to be published.
+    </p>
+  </div>
+
+  <!-- Always in the page, so screen readers announce the message when it appears -->
+  <div role="status" class="empty:hidden">
+    @if (removed(); as photo) {
+      <div
+        class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg bg-select py-2 pr-2 pl-4"
+      >
+        <p>The cover {{ photo.file ? "was removed." : "will be deleted when you save." }}</p>
+        <app-button [outline]="true" (clicked)="undoRemove()">Undo</app-button>
+      </div>
+    }
+  </div>
+
+  <app-cover-card
+    emptyText="The photo at the top of the event's page and in the list of events. There is none yet."
+    [cover]="cover()"
+    [pending]="isChanged()"
+    (chooseWanted)="photoDialog.open('cover')"
+    (framingWanted)="framingDialog.open($event.url, $event.framing)"
+    (textsWanted)="photoDialog.open('cover', $event)"
+    (removed)="remove($event)"
+  ></app-cover-card>
+</section>
+
+<app-photo-form-dialog
+  #photoDialog
+  subject="event"
+  [languages]="languages()"
+  (chosen)="onChosen($event)"
+></app-photo-form-dialog>
+<app-photo-framing-dialog
+  #framingDialog
+  subject="event"
+  (framed)="onFramed($event)"
+></app-photo-framing-dialog>

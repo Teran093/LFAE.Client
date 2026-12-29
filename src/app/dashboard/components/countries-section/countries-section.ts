@@ -131,7 +131,7 @@ export class CountriesSection {
     if (error instanceof AppError) {
       switch (error.code) {
         case 'COUNTRY_IN_USE':
-          return "A church uses this country now, so it can't be deleted.";
+          return "It can't be deleted: a church or an event uses this country, perhaps in the trash.";
         case 'RESOURCE_NOT_FOUND':
           return 'Someone has already deleted this country.';
       }

@@ -218,8 +218,10 @@ export class ChurchForm implements OnInit {
   protected async save(event: Event): Promise<void> {
     event.preventDefault();
     this.saving.emit();
-    // A new church always goes on: its empty fields have to ask for what is missing
-    if (this.church() && !this.hasChanges() && !this.hasOtherChanges()()) {
+    // An invalid form always goes on, to ask for what is missing: a box may have a text that can't
+    // be read, which isn't a change
+    const isUnchanged = !this.hasChanges() && !this.hasOtherChanges()();
+    if (this.church() && isUnchanged && this.churchForm().valid()) {
       this.unchanged.emit();
       return;
     }

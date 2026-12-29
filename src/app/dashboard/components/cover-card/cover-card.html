@@ -1,0 +1,41 @@
+<!-- TODO: i18n (all strings in this file) -->
+@if (cover(); as photo) {
+  <!-- As the website shows it on a computer -->
+  <div class="w-full max-w-3xl overflow-hidden rounded-lg bg-select" [style.aspect-ratio]="ratio">
+    <!-- <img>, not NgOptimizedImage: the API's photos have one size each -->
+    <img
+      [src]="photo.url"
+      alt=""
+      class="size-full object-cover"
+      [appPhotoFraming]="photo.framing"
+    />
+  </div>
+  <p class="wrap-break-word">{{ altText() }}</p>
+  @if (pending()) {
+    <p class="dash-pill dash-pill-off">Not saved yet</p>
+  }
+  <div class="flex flex-wrap items-center gap-3">
+    <app-button [outline]="true" (clicked)="chooseWanted.emit()">
+      <span appIcon="phosphorImage" [size]="20"></span>
+      Replace cover
+    </app-button>
+    <app-button [outline]="true" (clicked)="framingWanted.emit(photo)">
+      <span appIcon="phosphorCrop" [size]="20"></span>
+      Adjust photo
+    </app-button>
+    <button type="button" class="dash-icon-button" (click)="textsWanted.emit(photo)">
+      <span appIcon="tablerPencil" [size]="20"></span>
+      <span class="sr-only">Edit the texts of the cover</span>
+    </button>
+    <button type="button" class="dash-icon-button" (click)="removed.emit(photo)">
+      <span appIcon="phosphorTrash" [size]="20"></span>
+      <span class="sr-only">Delete cover</span>
+    </button>
+  </div>
+} @else {
+  <p class="text-muted">{{ emptyText() }}</p>
+  <app-button [outline]="true" (clicked)="chooseWanted.emit()">
+    <span appIcon="phosphorPlus" [size]="20"></span>
+    Add a cover
+  </app-button>
+}

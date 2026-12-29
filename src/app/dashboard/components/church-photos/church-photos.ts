@@ -25,8 +25,7 @@ import { Language } from '../../../core/models/language';
 import { ChurchImageService } from '../../../core/services/church-image.service';
 import { Button } from '../../../shared/components/button/button';
 import { IconDirective } from '../../../shared/directives/icon.directive';
-import { PhotoFraming } from '../../../shared/directives/photo-framing.directive';
-import { COVER_RATIOS } from '../../../shared/utils/photo-framing';
+import { CoverCard } from '../cover-card/cover-card';
 import { ChosenPhoto, PhotoFormDialog } from '../photo-form-dialog/photo-form-dialog';
 import { PhotoFramingDialog } from '../photo-framing-dialog/photo-framing-dialog';
 import {
@@ -60,9 +59,9 @@ interface RemovedPhoto {
     CdkDrag,
     CdkDragHandle,
     CdkDropList,
+    CoverCard,
     IconDirective,
     PhotoFormDialog,
-    PhotoFraming,
     PhotoFramingDialog,
   ],
   selector: 'app-church-photos',
@@ -97,9 +96,12 @@ export class ChurchPhotos {
     },
   });
 
-  protected readonly coverRatio = COVER_RATIOS.computer;
   protected readonly maxPhotos = MAX_GALLERY_PHOTOS;
   protected readonly cover = computed(() => this.photos().draft.cover);
+  protected readonly isCoverPending = computed(() => {
+    const cover = this.cover();
+    return cover !== null && this.isPending(cover);
+  });
   protected readonly gallery = computed(() => this.photos().draft.gallery);
   protected readonly isFull = computed(() => this.gallery().length >= MAX_GALLERY_PHOTOS);
 

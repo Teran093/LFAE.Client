@@ -23,6 +23,7 @@ const TARGET_NOUNS: Record<string, string> = {
   language: 'the language ',
   country: 'the country ',
   church: 'the church ',
+  event: 'the event ',
   meeting_type: 'the meeting type ',
 };
 
@@ -79,14 +80,18 @@ export function describeActivity(entry: ActivityEntry): ActivitySentence {
     case 'update':
       return sentence('edited');
     case 'delete':
-      // Deleting a church only moves it to the trash; deleting it for good is 'purge'
-      return entry.targetType === 'church'
+      // A church or an event only moves to the trash; deleting it for good is 'purge'
+      return entry.targetType === 'church' || entry.targetType === 'event'
         ? sentence('moved', ' to the trash')
         : sentence('deleted');
     case 'restore':
       return sentence('restored');
     case 'purge':
       return sentence('permanently deleted');
+    case 'publish':
+      return sentence('published');
+    case 'unpublish':
+      return sentence('took', ' off the website');
     case 'role_change':
       return sentence('changed', "'s role");
     case 'deactivate':
@@ -114,7 +119,7 @@ export const REJECTION_REASONS: Record<LoginRejectionReason, string> = {
 
 /** What the Activity page's chips filter by. */
 export type ActivityKind =
-  'all' | 'rejected' | 'user' | 'language' | 'country' | 'church' | 'meeting_type';
+  'all' | 'rejected' | 'user' | 'language' | 'country' | 'event' | 'church' | 'meeting_type';
 
 /** The chips, in order, and the API filter each one stands for. */
 // TODO: i18n
@@ -124,6 +129,7 @@ export const ACTIVITY_KINDS: { value: ActivityKind; label: string; filter: Activ
   { value: 'user', label: 'Users', filter: { targetType: 'user' } },
   { value: 'language', label: 'Languages', filter: { targetType: 'language' } },
   { value: 'country', label: 'Countries', filter: { targetType: 'country' } },
+  { value: 'event', label: 'Events', filter: { targetType: 'event' } },
   { value: 'church', label: 'Churches', filter: { targetType: 'church' } },
   { value: 'meeting_type', label: 'Meeting types', filter: { targetType: 'meeting_type' } },
 ];

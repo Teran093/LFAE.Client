@@ -1,0 +1,27 @@
+<!-- TODO: i18n (all strings in this file) -->
+<section
+  aria-label="On the website"
+  class="dash-panel flex flex-wrap items-center justify-between gap-4 p-5 sm:px-8"
+>
+  @if (isOver()) {
+    <div>
+      <p class="font-semibold">This event is over</p>
+      <p class="text-muted">It isn't on the website any more. You can still read it here.</p>
+    </div>
+  } @else {
+    <div role="status">
+      <p class="font-semibold">{{ published() ? "On the website" : "Draft" }}</p>
+      <p class="text-muted">
+        {{
+          published()
+            ? "What you save here changes on the website too."
+            : "Only people who use the dashboard can see it."
+        }}
+      </p>
+    </div>
+    <!-- Not [disabled] while busy: a disabled button drops the focus -->
+    <app-button [outline]="published()" (clicked)="change()">
+      {{ published() ? "Take off the website" : "Publish" }}
+    </app-button>
+  }
+</section>

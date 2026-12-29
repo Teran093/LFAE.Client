@@ -16,13 +16,14 @@
       </div>
       <p class="mt-1 text-muted">
         Drag the photo until the important part can be seen in all three. The white lines are where
-        the church's name and times go.
+        {{ subject() === "church" ? "the church's name and times" : "the event's title and days" }}
+        go.
       </p>
     </div>
 
     @if (url(); as url) {
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_11rem_14rem]">
-        @for (preview of previews; track preview.name) {
+        @for (preview of previews(); track preview.name) {
           <figure
             class="flex min-w-0 flex-col gap-2"
             [class.sm:max-lg:col-span-2]="preview.kind === 'computer'"
@@ -65,17 +66,14 @@
                     [appPhotoFraming]="framing()"
                     (load)="onPhotoLoaded($event)"
                   />
-                  @if (preview.kind !== "list") {
-                    <!-- The veil of a compact app-page-header and, as lines, its text: change both together -->
-                    <div
-                      class="veil"
-                      [class]="
-                        preview.kind === 'phone'
-                          ? 'bg-linear-to-t from-primary/85 via-primary/75 to-primary/70'
-                          : 'bg-linear-to-r from-primary/85 via-primary/70 via-50% to-primary/0 to-80%'
-                      "
-                    >
-                      <div class="text-lines" [class.is-phone]="preview.kind === 'phone'">
+                  @if (veil[preview.kind]; as veil) {
+                    <!-- What goes over the photo and, as lines, its text -->
+                    <div class="veil" [class]="veil">
+                      <div
+                        class="text-lines"
+                        [class.is-phone]="preview.kind === 'phone'"
+                        [class.is-card]="preview.kind === 'eventList'"
+                      >
                         <span></span><span></span><span></span><span></span><span></span>
                       </div>
                     </div>

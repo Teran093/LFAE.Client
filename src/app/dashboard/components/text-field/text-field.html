@@ -1,0 +1,45 @@
+<label [for]="inputId()" class="font-semibold">
+  {{ label() }}
+  @if (labelContext()) {
+    <span class="sr-only">{{ labelContext() }}</span>
+  }
+</label>
+@if (rows() > 1) {
+  <textarea
+    #box
+    class="dash-input py-2.5"
+    [id]="inputId()"
+    [rows]="rows()"
+    [value]="value()"
+    [attr.lang]="lang()"
+    [attr.aria-required]="required() || null"
+    [attr.aria-invalid]="touched() && invalid()"
+    [attr.aria-describedby]="message.messageId()"
+    (input)="onInput($event)"
+    (blur)="touch.emit()"
+  ></textarea>
+} @else {
+  <input
+    #box
+    type="text"
+    autocomplete="off"
+    class="dash-input"
+    [id]="inputId()"
+    [value]="value()"
+    [attr.lang]="lang()"
+    [attr.autocapitalize]="code() ? 'none' : null"
+    [attr.spellcheck]="code() ? 'false' : null"
+    [attr.aria-required]="required() || null"
+    [attr.aria-invalid]="touched() && invalid()"
+    [attr.aria-describedby]="message.messageId()"
+    (input)="onInput($event)"
+    (blur)="touch.emit()"
+  />
+}
+<app-field-message
+  #message
+  [inputId]="inputId()"
+  [hint]="hint()"
+  [touched]="touched()"
+  [errors]="errors()"
+></app-field-message>
