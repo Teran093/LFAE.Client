@@ -30,6 +30,12 @@ describe('DASHBOARD_ROUTES', () => {
     expect(paths.indexOf(path)).toBeLessThan(paths.indexOf('churches/:id'));
   });
 
+  it('opens events/new before events/:id takes it', () => {
+    const paths = [...layoutRoutes().keys()];
+    expect(paths).toContain('events/new');
+    expect(paths.indexOf('events/new')).toBeLessThan(paths.indexOf('events/:id'));
+  });
+
   it('gives every sidebar link the same roles as its route', () => {
     const links = DASHBOARD_NAV.flatMap((group) => group.links);
     for (const link of links) {

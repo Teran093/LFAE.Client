@@ -1,0 +1,5 @@
+@if (error(); as error) {
+  <p [id]="messageId()" class="font-semibold text-danger-text">{{ error.message }}</p>
+} @else if (hint()) {
+  <p [id]="messageId()" class="text-sm text-muted">{{ hint() }}</p>
+}

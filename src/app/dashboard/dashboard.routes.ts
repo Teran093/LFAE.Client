@@ -54,7 +54,33 @@ export const DASHBOARD_ROUTES: Routes = [
           ),
         title: 'Languages and countries • Dashboard | LFAE',
       },
-      comingSoon('events', 'Events'),
+      {
+        path: 'events',
+        loadComponent: () =>
+          import('./pages/dashboard-events-page/dashboard-events-page').then(
+            (m) => m.DashboardEventsPage,
+          ),
+        title: 'Events • Dashboard | LFAE',
+      },
+      {
+        path: 'events/new',
+        loadComponent: () =>
+          import('./pages/dashboard-event-page/dashboard-event-page').then(
+            (m) => m.DashboardEventPage,
+          ),
+        title: 'New event • Dashboard | LFAE',
+        canDeactivate: [unsavedChangesGuard],
+      },
+      // After "new", or it would take it for an id
+      {
+        path: 'events/:id',
+        loadComponent: () =>
+          import('./pages/dashboard-event-page/dashboard-event-page').then(
+            (m) => m.DashboardEventPage,
+          ),
+        title: 'Event • Dashboard | LFAE',
+        canDeactivate: [unsavedChangesGuard],
+      },
       {
         path: 'churches',
         loadComponent: () =>

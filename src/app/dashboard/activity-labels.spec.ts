@@ -58,6 +58,15 @@ describe('describeActivity', () => {
     expect(read(entry)).toBe('Isaac edited Church in Madrid');
   });
 
+  it.each<[ActivityAction, string]>([
+    ['create', 'Isaac added the event Youth day'],
+    ['publish', 'Isaac published the event Youth day'],
+    ['unpublish', 'Isaac took the event Youth day off the website'],
+    ['delete', 'Isaac moved the event Youth day to the trash'],
+  ])('%s on an event', (action, sentence) => {
+    expect(read(line(action, { targetType: 'event', targetName: 'Youth day' }))).toBe(sentence);
+  });
+
   it('names the kind of target when it is a meeting type', () => {
     const entry = line('delete', { targetType: 'meeting_type', targetName: 'Prayer' });
     expect(read(entry)).toBe('Isaac deleted the meeting type Prayer');
@@ -110,6 +119,7 @@ describe('describeActivity', () => {
 describe('ACTIVITY_KINDS', () => {
   it.each([
     ['Countries', 'country'],
+    ['Events', 'event'],
     ['Churches', 'church'],
     ['Meeting types', 'meeting_type'],
   ])('lets owners filter by %s', (label, targetType) => {

@@ -1,0 +1,116 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div class="dash-page">
+  <header class="dash-head">
+    <div>
+      <h1 class="dash-title">Events</h1>
+      <p class="dash-lead">An event is a draft until you publish it on the website.</p>
+    </div>
+    <app-button-link link="/dashboard/events/new">
+      <span appIcon="phosphorPlus" [size]="20"></span>
+      New event
+    </app-button-link>
+  </header>
+
+  @if (events.error()) {
+    <div
+      role="alert"
+      class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+    >
+      <p>The events couldn't be loaded. Check your connection and try again.</p>
+      <app-button (clicked)="events.reload()">Try again</app-button>
+    </div>
+  } @else if (events.isLoading() && !list().length) {
+    <p role="status" class="dash-panel px-5 py-8 text-muted">Loading events…</p>
+  } @else if (!list().length) {
+    <app-empty-state
+      heading="No events yet"
+      text="Events appear here once someone adds them."
+      icon="phosphorCalendarBlank"
+    ></app-empty-state>
+  } @else {
+    <div class="flex flex-col gap-6">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <app-chip-group label="Show" [options]="periods()" [(value)]="period"></app-chip-group>
+        <div class="relative sm:w-80">
+          <label for="event-search" class="sr-only">Search by title, city or church</label>
+          <span
+            appIcon="phosphorMagnifyingGlass"
+            [size]="18"
+            class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-muted"
+          ></span>
+          <input
+            #searchBox
+            id="event-search"
+            type="search"
+            autocomplete="off"
+            placeholder="Title, city or church"
+            class="dash-input pl-10"
+            [value]="search()"
+            (input)="onSearch($event)"
+          />
+        </div>
+      </div>
+
+      <!-- Tells screen readers what the filters left on screen -->
+      <p role="status" class="sr-only">
+        Showing {{ visibleEvents().length }} of {{ list().length }} events
+      </p>
+
+      @if (visibleEvents().length) {
+        <ul class="dash-panel dash-rows">
+          @for (event of visibleEvents(); track event.id) {
+            <li data-event class="flex items-center gap-x-3 px-5 py-3">
+              <div
+                class="grid min-w-0 grow items-center gap-x-6 gap-y-1 md:grid-cols-[minmax(0,1fr)_16rem]"
+              >
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-x-3">
+                    <a
+                      [routerLink]="['/dashboard/events', event.id]"
+                      class="text-link inline-flex min-h-11 items-center font-semibold wrap-break-word"
+                      >{{ event.title }}</a
+                    >
+                    @if (!event.published) {
+                      <span class="dash-pill dash-pill-off">Draft</span>
+                    }
+                  </div>
+                  <p class="text-muted wrap-break-word">
+                    {{ event.church ?? event.city + ", " + event.country.name }}
+                  </p>
+                </div>
+                <div>
+                  <p>{{ event.days }}</p>
+                  @if (event.registrationLabel) {
+                    <p class="text-sm text-muted">{{ event.registrationLabel }}</p>
+                  }
+                </div>
+              </div>
+              <a [routerLink]="['/dashboard/events', event.id]" class="dash-icon-button">
+                <span appIcon="tablerPencil" [size]="20"></span>
+                <span class="sr-only">Edit {{ event.title }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else if (search()) {
+        <app-empty-state
+          heading="No events match"
+          text="Try part of a title, a city or a church, or look in the other list."
+          icon="phosphorCalendarBlank"
+        >
+          <app-button (clicked)="clearSearch()">Clear the search</app-button>
+        </app-empty-state>
+      } @else {
+        <app-empty-state
+          [heading]="period() === 'past' ? 'No past events' : 'No upcoming events'"
+          [text]="
+            period() === 'past'
+              ? 'Events move here after their last day.'
+              : 'Add the next one with “New event”.'
+          "
+          icon="phosphorCalendarBlank"
+        ></app-empty-state>
+      }
+    </div>
+  }
+</div>

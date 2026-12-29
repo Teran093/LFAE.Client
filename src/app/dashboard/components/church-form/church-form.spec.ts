@@ -430,6 +430,15 @@ describe('ChurchForm', () => {
       ]);
     });
 
+    it('never says there is nothing to save with an unreadable time in its box', async () => {
+      await setUp(LISBON);
+      fixture.componentRef.setInput('hasOtherChanges', () => false);
+      await fill('meeting-0-time', '25:00');
+      await submitForm();
+      expect(told).toEqual(['saving']);
+      expect(error('meeting-0-time')).toBe('Enter a time like 19:30.');
+    });
+
     it('keeps a saved time that is not in the list', async () => {
       const [prayer] = LISBON.meetings;
       const meetings = [{ ...prayer, startTime: '19:10' }];

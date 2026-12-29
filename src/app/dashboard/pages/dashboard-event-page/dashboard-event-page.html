@@ -1,0 +1,52 @@
+<!-- TODO: i18n (all strings in this file) -->
+<app-edit-header
+  backLink="/dashboard/events"
+  backLabel="All events"
+  [heading]="heading()"
+  [formId]="hasForm() ? 'event-form' : null"
+  [label]="isNew ? 'Add event' : 'Save event'"
+  [busy]="isSaving()"
+  [status]="saveStatus()"
+></app-edit-header>
+
+<div class="dash-page max-w-4xl">
+  @if (isGone()) {
+    <app-empty-state
+      heading="This event isn't here"
+      text="Someone may have moved it to the trash, where an owner can restore it."
+      icon="phosphorCalendarBlank"
+    ></app-empty-state>
+  } @else if ((isNew || event()) && languages()?.length && countries() && churches()) {
+    <div class="flex flex-col gap-6">
+      <!-- A new event has nothing to publish yet: it opens here again once it's added -->
+      @if (!isNew) {
+        <app-event-publishing
+          [published]="isPublished()"
+          [isOver]="isOver()"
+          [busy]="isPublishing()"
+          (wanted)="setPublished($event)"
+        ></app-event-publishing>
+      }
+      <app-event-form
+        [event]="event()"
+        [languages]="languages()!"
+        [countries]="countries()!"
+        [churches]="churches()!"
+        (saving)="dismissNotice()"
+        (unchanged)="showUnchanged()"
+        (saved)="onSaved($event)"
+        (failed)="showError($event)"
+      ></app-event-form>
+    </div>
+  } @else if (hasFailed()) {
+    <div
+      role="alert"
+      class="flex flex-col items-start gap-3 rounded-r-lg border-l-4 border-danger bg-danger-soft p-4"
+    >
+      <p>The event couldn't be loaded. Check your connection and try again.</p>
+      <app-button (clicked)="retry()">Try again</app-button>
+    </div>
+  } @else {
+    <p role="status" class="dash-panel px-5 py-8 text-muted">Loading…</p>
+  }
+</div>

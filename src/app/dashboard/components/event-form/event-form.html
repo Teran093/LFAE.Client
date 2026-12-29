@@ -1,0 +1,283 @@
+<!-- TODO: i18n (all strings in this file) -->
+<!-- novalidate: the form shows its own messages instead of the browser's bubbles -->
+<form novalidate id="event-form" class="flex flex-col gap-6" (submit)="save($event)">
+  <section aria-labelledby="event-when-title" class="dash-panel flex flex-col gap-5 p-5 sm:p-8">
+    <div>
+      <h2 id="event-when-title" class="font-display text-2xl font-bold">When</h2>
+      <p class="mt-1 text-muted">In the local time of the place.</p>
+    </div>
+    <div class="grid items-start gap-5 sm:grid-cols-[14rem_12rem]">
+      @let startDate = eventForm.startDate();
+      <div class="flex flex-col gap-2">
+        <label for="event-start-date" class="font-semibold">First day</label>
+        <app-date-field
+          inputId="event-start-date"
+          [formField]="eventForm.startDate"
+          [describedBy]="startDateMessage.messageId()"
+        ></app-date-field>
+        <app-field-message
+          #startDateMessage
+          inputId="event-start-date"
+          [touched]="startDate.touched()"
+          [errors]="startDate.errors()"
+        ></app-field-message>
+      </div>
+      @let startTime = eventForm.startTime();
+      <div class="flex flex-col gap-2">
+        <label for="event-start-time" class="font-semibold">Starts at (optional)</label>
+        <app-time-field
+          inputId="event-start-time"
+          [formField]="eventForm.startTime"
+          [describedBy]="startTimeMessage.messageId()"
+        ></app-time-field>
+        <app-field-message
+          #startTimeMessage
+          inputId="event-start-time"
+          [touched]="startTime.touched()"
+          [errors]="startTime.errors()"
+        ></app-field-message>
+      </div>
+
+      @let endDate = eventForm.endDate();
+      <div class="flex flex-col gap-2">
+        <label for="event-end-date" class="font-semibold">Last day (optional)</label>
+        <app-date-field
+          inputId="event-end-date"
+          [formField]="eventForm.endDate"
+          [earliest]="startDate.value()"
+          [describedBy]="endDateMessage.messageId()"
+        ></app-date-field>
+        <app-field-message
+          #endDateMessage
+          inputId="event-end-date"
+          hint="Only if it lasts more than one day."
+          [touched]="endDate.touched()"
+          [errors]="endDate.errors()"
+        ></app-field-message>
+      </div>
+      @let endTime = eventForm.endTime();
+      <div class="flex flex-col gap-2">
+        <label for="event-end-time" class="font-semibold">Ends at (optional)</label>
+        <app-time-field
+          inputId="event-end-time"
+          [formField]="eventForm.endTime"
+          [describedBy]="endTimeMessage.messageId()"
+        ></app-time-field>
+        <app-field-message
+          #endTimeMessage
+          inputId="event-end-time"
+          [touched]="endTime.touched()"
+          [errors]="endTime.errors()"
+        ></app-field-message>
+      </div>
+    </div>
+    <!-- Always in the page, so screen readers announce the message when it appears -->
+    <div role="status" class="not-has-[p]:-mt-5">
+      @if (isOver()) {
+        <p class="flex gap-2">
+          <span appIcon="phosphorInfo" [size]="20" class="mt-1 shrink-0"></span>
+          These days are already over, so the event won't be shown on the website.
+        </p>
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="event-where-title" class="dash-panel flex flex-col gap-5 p-5 sm:p-8">
+    <h2 id="event-where-title" class="font-display text-2xl font-bold">Where</h2>
+    <app-radio-group
+      groupName="event-where"
+      legend="Place"
+      [options]="places"
+      [formField]="eventForm.where"
+    ></app-radio-group>
+
+    @if (eventForm.where().value() === "church") {
+      @let church = eventForm.churchId();
+      <div class="flex flex-col gap-2">
+        <label for="event-church" class="font-semibold">Church</label>
+        <select
+          id="event-church"
+          class="dash-input cursor-pointer"
+          aria-required="true"
+          [formField]="eventForm.churchId"
+          [attr.aria-invalid]="church.touched() && church.invalid()"
+          [attr.aria-describedby]="churchMessage.messageId()"
+        >
+          <option value="">Choose a church</option>
+          @for (option of churchOptions(); track option.id) {
+            <option [value]="option.id">{{ option.label }}</option>
+          }
+        </select>
+        <app-field-message
+          #churchMessage
+          inputId="event-church"
+          hint="The website shows its address and map."
+          [touched]="church.touched()"
+          [errors]="church.errors()"
+        ></app-field-message>
+      </div>
+    } @else {
+      <app-text-field
+        inputId="event-venue"
+        label="Name of the place (optional)"
+        hint="Like the name of the hotel or the hall."
+        [formField]="eventForm.venue"
+      ></app-text-field>
+      <div class="grid items-start gap-5 sm:grid-cols-2">
+        @let country = eventForm.countryCode();
+        <div class="flex flex-col gap-2">
+          <label for="event-country" class="font-semibold">Country</label>
+          <select
+            id="event-country"
+            class="dash-input cursor-pointer"
+            aria-required="true"
+            [formField]="eventForm.countryCode"
+            [attr.aria-invalid]="country.touched() && country.invalid()"
+            [attr.aria-describedby]="countryMessage.messageId()"
+          >
+            <option value="">Choose a country</option>
+            @for (option of countries(); track option.code) {
+              <option [value]="option.code">{{ option.name }}</option>
+            }
+          </select>
+          <app-field-message
+            #countryMessage
+            inputId="event-country"
+            [touched]="country.touched()"
+            [errors]="country.errors()"
+          ></app-field-message>
+        </div>
+        <app-text-field
+          inputId="event-city"
+          label="City"
+          hint="In its own language, like Lisboa."
+          [formField]="eventForm.city"
+        ></app-text-field>
+      </div>
+      <app-text-field
+        inputId="event-address"
+        label="Address (optional)"
+        [formField]="eventForm.address"
+      ></app-text-field>
+      <app-text-field
+        inputId="event-coordinates"
+        label="Position on the map (optional)"
+        hint="On a computer, right-click the place in Google Maps, click the two numbers to copy them, and paste them here."
+        [formField]="eventForm.coordinates"
+      ></app-text-field>
+    }
+  </section>
+
+  <section
+    aria-labelledby="event-registration-title"
+    class="dash-panel flex flex-col gap-5 p-5 sm:p-8"
+  >
+    <h2 id="event-registration-title" class="font-display text-2xl font-bold">Registration</h2>
+    <app-radio-group
+      groupName="event-registration"
+      legend="Do people have to register?"
+      [options]="registrations"
+      [formField]="eventForm.registration"
+    ></app-radio-group>
+    @if (eventForm.registration().value() !== "not_needed") {
+      <app-text-field
+        inputId="event-registration-url"
+        hint="The website only shows it while registration is open."
+        [label]="
+          eventForm.registration().value() === 'open'
+            ? 'Address of the form'
+            : 'Address of the form (optional)'
+        "
+        [code]="true"
+        [formField]="eventForm.registrationUrl"
+      ></app-text-field>
+    }
+  </section>
+
+  <section aria-labelledby="event-texts-title" class="dash-panel flex flex-col gap-5 p-5 sm:p-8">
+    <div>
+      <h2 id="event-texts-title" class="font-display text-2xl font-bold">Texts</h2>
+      <p class="mt-1 text-muted">
+        Only the title in {{ defaultLanguage()?.name }} is required. A text left empty in another
+        language shows the {{ defaultLanguage()?.name }} one.
+      </p>
+    </div>
+    <div class="dash-rows">
+      @for (item of eventForm.translations; track item) {
+        @let code = item.languageCode().value();
+        @let language = languageName(code);
+        @let isDefault = code === defaultLanguage()?.code;
+        <!-- Starts open for the default language; after that, the person opens and closes it -->
+        <details class="group" [open]="isDefault">
+          <summary
+            class="-mx-2 flex min-h-14 cursor-pointer list-none flex-wrap items-center gap-x-4 rounded-lg px-2 py-3 focus-visible:outline-2 focus-visible:outline-ink [&::-webkit-details-marker]:hidden"
+          >
+            <span class="font-semibold">{{ language }}</span>
+            <span class="min-w-0 grow truncate text-muted">
+              {{ item.title().value().trim() || "No title yet" }}
+            </span>
+            <span
+              appIcon="phosphorCaretDown"
+              [size]="18"
+              class="text-muted transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
+            ></span>
+          </summary>
+          <div class="flex flex-col gap-5 pt-2 pb-6">
+            <!-- (change) comes from the box inside, when the person leaves it -->
+            <app-text-field
+              label="Title"
+              [inputId]="'event-title-' + code"
+              [labelContext]="'in ' + language"
+              [lang]="code"
+              [formField]="item.title"
+              (change)="isDefault && onTitleTyped()"
+            ></app-text-field>
+            <app-text-field
+              label="Summary (optional)"
+              hint="One or two sentences, for the list of events."
+              [inputId]="'event-summary-' + code"
+              [labelContext]="'in ' + language"
+              [lang]="code"
+              [rows]="2"
+              [formField]="item.summary"
+            ></app-text-field>
+            <app-text-field
+              label="Description (optional)"
+              hint="Leave an empty line between paragraphs."
+              [inputId]="'event-description-' + code"
+              [labelContext]="'in ' + language"
+              [lang]="code"
+              [rows]="6"
+              [formField]="item.description"
+            ></app-text-field>
+            @if (eventForm.where().value() === "other") {
+              <app-text-field
+                hint="Only if it has a different name, like Lisbon for Lisboa."
+                [inputId]="'event-city-' + code"
+                [label]="'City in ' + language + ' (optional)'"
+                [lang]="code"
+                [formField]="item.city"
+              ></app-text-field>
+            }
+          </div>
+        </details>
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="event-web-title" class="dash-panel flex flex-col gap-5 p-5 sm:p-8">
+    <h2 id="event-web-title" class="font-display text-2xl font-bold">Web address</h2>
+    <app-text-field
+      inputId="event-slug"
+      label="Address after /events/"
+      [hint]="
+        event()
+          ? 'If you change it, links to the old address stop working.'
+          : 'The end of the address of its page. We suggest one from the title.'
+      "
+      [code]="true"
+      [formField]="eventForm.slug"
+      (input)="onSlugTyped($event)"
+    ></app-text-field>
+  </section>
+</form>

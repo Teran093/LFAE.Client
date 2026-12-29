@@ -5,6 +5,8 @@ export type ActivityAction =
   | 'delete'
   | 'restore'
   | 'purge'
+  | 'publish'
+  | 'unpublish'
   | 'login'
   | 'login_rejected'
   | 'logout'
