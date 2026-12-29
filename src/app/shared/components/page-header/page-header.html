@@ -64,7 +64,7 @@
     [class]="compact() ? 'pb-12 md:pb-16' : 'pb-16 md:pb-24'"
   >
     <!-- TODO: i18n (aria-label) -->
-    <nav aria-label="Breadcrumb">
+    <nav aria-label="Breadcrumb" [class.lg:max-w-md]="compact()">
       <ol class="flex flex-wrap items-center gap-x-2 text-base text-surface">
         <li class="flex items-center gap-2">
           <a
@@ -95,10 +95,14 @@
       </ol>
     </nav>
 
-    <div class="flex flex-col gap-5" [class]="compact() ? 'max-w-xl' : 'max-w-3xl'">
+    <div
+      class="flex flex-col gap-5"
+      [class]="compact() ? 'max-w-xl lg:max-w-lg xl:max-w-xl' : 'max-w-3xl'"
+    >
       <h1 class="text-surface">{{ heading() }}</h1>
       @if (intro()) {
-        <p class="max-w-2xl text-xl text-surface">{{ intro() }}</p>
+        <!-- Narrower than the heading, like the breadcrumbs: small text needs the darker part of a compact header's veil -->
+        <p class="max-w-2xl text-xl text-surface" [class.lg:max-w-md]="compact()">{{ intro() }}</p>
       }
       <ng-content></ng-content>
     </div>
