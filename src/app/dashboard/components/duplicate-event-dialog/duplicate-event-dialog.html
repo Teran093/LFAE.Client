@@ -1,0 +1,76 @@
+<!-- TODO: i18n (all strings in this file) -->
+<dialog #dialog class="dash-dialog" aria-labelledby="duplicate-title" (cancel)="onCancel($event)">
+  <div class="flex flex-col gap-6 p-6 sm:p-8">
+    <div>
+      <div class="flex items-start justify-between gap-4">
+        <h2 id="duplicate-title" class="min-w-0 font-display text-2xl font-bold wrap-break-word">
+          Duplicate {{ event()?.title }}
+        </h2>
+        <button type="button" class="dash-icon-button -mt-1 -mr-2" (click)="close()">
+          <span appIcon="phosphorX" [size]="20"></span>
+          <span class="sr-only">Close</span>
+        </button>
+      </div>
+      <p class="mt-1 text-muted">
+        The copy is a draft with the same texts, times, place and cover. The address of the
+        registration form isn't copied.
+      </p>
+    </div>
+
+    <!-- novalidate: the form shows its own messages instead of the browser's bubbles -->
+    <form novalidate class="flex flex-col gap-6" (submit)="duplicate($event)">
+      <div class="grid items-start gap-5 sm:grid-cols-2">
+        @let startDate = daysForm.startDate();
+        <div class="flex flex-col gap-2">
+          <label for="duplicate-start-date" class="font-semibold">First day</label>
+          <app-date-field
+            inputId="duplicate-start-date"
+            [formField]="daysForm.startDate"
+            [describedBy]="startMessage.messageId()"
+            (valueChange)="onStartChange($event)"
+          ></app-date-field>
+          <app-field-message
+            #startMessage
+            inputId="duplicate-start-date"
+            [touched]="startDate.touched()"
+            [errors]="startDate.errors()"
+          ></app-field-message>
+        </div>
+        @let endDate = daysForm.endDate();
+        <div class="flex flex-col gap-2">
+          <label for="duplicate-end-date" class="font-semibold">Last day (optional)</label>
+          <app-date-field
+            inputId="duplicate-end-date"
+            [formField]="daysForm.endDate"
+            [earliest]="startDate.value()"
+            [describedBy]="endMessage.messageId()"
+          ></app-date-field>
+          <app-field-message
+            #endMessage
+            inputId="duplicate-end-date"
+            hint="Only if it lasts more than one day."
+            [touched]="endDate.touched()"
+            [errors]="endDate.errors()"
+          ></app-field-message>
+        </div>
+      </div>
+
+      <!-- Always in the page, so screen readers announce the message when it appears -->
+      <div role="alert" class="empty:hidden">
+        @if (error(); as message) {
+          <p class="rounded-r-lg border-l-4 border-danger bg-danger-soft p-3">{{ message }}</p>
+        }
+      </div>
+
+      <!-- Not [disabled] while busy: a disabled button drops the focus out of the dialog -->
+      <div class="flex flex-wrap justify-end gap-3" [attr.aria-busy]="daysForm().submitting()">
+        <app-button [outline]="true" (clicked)="daysForm().submitting() || close()">
+          Cancel
+        </app-button>
+        <app-button type="submit">
+          {{ daysForm().submitting() ? "Duplicating…" : "Duplicate" }}
+        </app-button>
+      </div>
+    </form>
+  </div>
+</dialog>

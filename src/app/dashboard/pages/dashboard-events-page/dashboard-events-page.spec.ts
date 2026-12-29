@@ -1,8 +1,12 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
+import { UserRole } from '../../../core/models/current-user';
 import { DashboardEventSummary } from '../../../core/models/dashboard-event';
+import { AuthService } from '../../../core/services/auth.service';
 import { DashboardEventService } from '../../../core/services/dashboard-event.service';
+import { NotificationService } from '../../../core/services/notification.service';
 import { DashboardEventsPage } from './dashboard-events-page';
 
 function event(id: string, changes: Partial<DashboardEventSummary> = {}): DashboardEventSummary {
@@ -31,13 +35,24 @@ const EVENTS = [
 ];
 
 describe('DashboardEventsPage', () => {
+  beforeAll(() => {
+    // jsdom may lack them: just toggle the open attribute
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  });
+
   let fixture: ComponentFixture<DashboardEventsPage>;
   let page: HTMLElement;
   let reload: ReturnType<typeof vi.fn>;
+  const success = vi.fn();
 
   async function setUp(
     list: DashboardEventSummary[],
-    state: { error?: Error; isLoading?: boolean } = {},
+    state: { error?: Error; isLoading?: boolean; role?: UserRole } = {},
   ): Promise<void> {
     reload = vi.fn();
     const events = {
@@ -49,7 +64,22 @@ describe('DashboardEventsPage', () => {
       reload,
     };
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: DashboardEventService, useValue: { events } }],
+      providers: [
+        provideRouter([]),
+        {
+          provide: DashboardEventService,
+          useValue: {
+            events,
+            moveToTrash: () => of(null),
+            duplicate: () => of({ id: 'copy', translations: [{ title: 'Conference' }] }),
+          },
+        },
+        {
+          provide: AuthService,
+          useValue: { user: signal({ id: '1', role: state.role ?? 'owner' }) },
+        },
+        { provide: NotificationService, useValue: { success } },
+      ],
     });
     fixture = TestBed.createComponent(DashboardEventsPage);
     page = fixture.nativeElement as HTMLElement;
@@ -88,6 +118,50 @@ describe('DashboardEventsPage', () => {
     expect(page.querySelector('[data-event] a')!.getAttribute('href')).toBe(
       '/dashboard/events/Conference',
     );
+  });
+
+  it('moves an event to the trash: it leaves the list and the focus goes to the title', async () => {
+    await setUp(EVENTS);
+    document.body.append(page);
+    button('Move Conference to the trash').click();
+    await fixture.whenStable();
+    page.querySelector<HTMLButtonElement>('.dash-button-danger')!.click();
+    await fixture.whenStable();
+    expect(success).toHaveBeenLastCalledWith('Conference was moved to the trash.');
+    expect(rows()).toHaveLength(1);
+    expect(document.activeElement).toBe(page.querySelector('h1'));
+    page.remove();
+  });
+
+  it('duplicates an event, then opens the copy', async () => {
+    await setUp(EVENTS);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    button('Duplicate Conference').click();
+    await fixture.whenStable();
+    const day = page.querySelector<HTMLInputElement>('#duplicate-start-date')!;
+    day.value = '05/12/2027';
+    day.dispatchEvent(new Event('input', { bubbles: true }));
+    day.dispatchEvent(new Event('change', { bubbles: true }));
+    page
+      .querySelector('app-duplicate-event-dialog form')!
+      .dispatchEvent(new Event('submit', { cancelable: true }));
+    await fixture.whenStable();
+    expect(navigate).toHaveBeenCalledWith(['/dashboard/events', 'copy']);
+    expect(success).toHaveBeenLastCalledWith('This is the copy of Conference. It is a draft.');
+  });
+
+  it('offers what each role can do', async () => {
+    await setUp(EVENTS, { role: 'contributor' });
+    expect(button('Duplicate Conference')).toBeDefined();
+    expect(button('Move Conference to the trash')).toBeUndefined();
+    expect(page.querySelector('a[href="/dashboard/events/trash"]')).toBeNull();
+    TestBed.resetTestingModule();
+    await setUp(EVENTS, { role: 'editor' });
+    expect(button('Move Conference to the trash')).toBeDefined();
+    expect(page.querySelector('a[href="/dashboard/events/trash"]')).toBeNull();
+    TestBed.resetTestingModule();
+    await setUp(EVENTS, { role: 'owner' });
+    expect(page.querySelector('a[href="/dashboard/events/trash"]')).not.toBeNull();
   });
 
   it('keeps the past ones apart', async () => {

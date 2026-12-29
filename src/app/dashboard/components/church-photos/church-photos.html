@@ -33,51 +33,17 @@
   </div>
   <p role="status" data-order-status class="sr-only">{{ orderStatus() }}</p>
 
-  <!-- <img>, not NgOptimizedImage: the API's photos have one size each, so there is no smaller one -->
-  <div data-cover class="flex flex-col items-start gap-4">
+  <div data-cover class="flex flex-col gap-4">
     <h3 class="text-lg">Cover</h3>
-    @if (cover(); as photo) {
-      <!-- As the website shows it on a computer -->
-      <div
-        class="w-full max-w-3xl overflow-hidden rounded-lg bg-select"
-        [style.aspect-ratio]="coverRatio"
-      >
-        <img
-          [src]="photo.url"
-          alt=""
-          class="size-full object-cover"
-          [appPhotoFraming]="photo.framing"
-        />
-      </div>
-      <p class="wrap-break-word">{{ textsOf(photo)?.altText }}</p>
-      @if (isPending(photo)) {
-        <p class="dash-pill dash-pill-off">Not saved yet</p>
-      }
-      <div class="flex flex-wrap items-center gap-3">
-        <app-button [outline]="true" (clicked)="photoDialog.open('cover')">
-          <span appIcon="phosphorImage" [size]="20"></span>
-          Replace cover
-        </app-button>
-        <app-button [outline]="true" (clicked)="framingDialog.open(photo.url, photo.framing)">
-          <span appIcon="phosphorCrop" [size]="20"></span>
-          Adjust photo
-        </app-button>
-        <button type="button" class="dash-icon-button" (click)="photoDialog.open('cover', photo)">
-          <span appIcon="tablerPencil" [size]="20"></span>
-          <span class="sr-only">Edit the texts of the cover</span>
-        </button>
-        <button type="button" class="dash-icon-button" (click)="remove('cover', photo)">
-          <span appIcon="phosphorTrash" [size]="20"></span>
-          <span class="sr-only">Delete cover</span>
-        </button>
-      </div>
-    } @else {
-      <p class="text-muted">The wide photo at the top of the church's page. There is none yet.</p>
-      <app-button [outline]="true" (clicked)="photoDialog.open('cover')">
-        <span appIcon="phosphorPlus" [size]="20"></span>
-        Add a cover
-      </app-button>
-    }
+    <app-cover-card
+      emptyText="The wide photo at the top of the church's page. There is none yet."
+      [cover]="cover()"
+      [pending]="isCoverPending()"
+      (chooseWanted)="photoDialog.open('cover')"
+      (framingWanted)="framingDialog.open($event.url, $event.framing)"
+      (textsWanted)="photoDialog.open('cover', $event)"
+      (removed)="remove('cover', $event)"
+    ></app-cover-card>
   </div>
 
   <div class="flex flex-col items-start gap-4 border-t border-line pt-6">
@@ -99,6 +65,7 @@
             data-photo
             class="flex flex-wrap items-center gap-x-4 gap-y-2 py-4"
           >
+            <!-- <img>, not NgOptimizedImage: the API's photos have one size each -->
             <img
               [src]="photo.url"
               [attr.width]="photo.width"
@@ -185,7 +152,12 @@
 
 <app-photo-form-dialog
   #photoDialog
+  subject="church"
   [languages]="languages()"
   (chosen)="onChosen($event)"
 ></app-photo-form-dialog>
-<app-photo-framing-dialog #framingDialog (framed)="onFramed($event)"></app-photo-framing-dialog>
+<app-photo-framing-dialog
+  #framingDialog
+  subject="church"
+  (framed)="onFramed($event)"
+></app-photo-framing-dialog>

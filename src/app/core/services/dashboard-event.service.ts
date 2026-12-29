@@ -5,6 +5,7 @@ import { SlugSuggestion } from '../models/dashboard-church';
 import {
   DashboardEvent,
   DashboardEventSummary,
+  DuplicateEventRequest,
   EventRequest,
   EventSlugSource,
 } from '../models/dashboard-event';
@@ -12,7 +13,7 @@ import { API_BASE_URL, backendUnavailableError } from '../tokens/api-base-url';
 
 /**
  * The events as the dashboard manages them; the public site reads `EventService`. Every signed-in
- * user reads, writes and publishes them. Every write reloads the list.
+ * user reads, writes and publishes them; owners and editors move them to the trash. Every write reloads the list.
  */
 @Service()
 export class DashboardEventService {
@@ -85,5 +86,23 @@ export class DashboardEventService {
     return this.http
       .put<void>(`${this.url}/${id}/published`, { published })
       .pipe(tap(() => this.events.reload()));
+  }
+
+  /** Adds a draft like this event on other days, with its own copy of the cover. */
+  public duplicate(id: string, days: DuplicateEventRequest): Observable<DashboardEvent> {
+    if (this.url === null) {
+      return throwError(backendUnavailableError);
+    }
+    return this.http
+      .post<DashboardEvent>(`${this.url}/${id}/duplicate`, days)
+      .pipe(tap(() => this.events.reload()));
+  }
+
+  /** Takes an event off the website; owners can restore it from the trash. Owners and editors only. */
+  public moveToTrash(id: string): Observable<void> {
+    if (this.url === null) {
+      return throwError(backendUnavailableError);
+    }
+    return this.http.delete<void>(`${this.url}/${id}`).pipe(tap(() => this.events.reload()));
   }
 }

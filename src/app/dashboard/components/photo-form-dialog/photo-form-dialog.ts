@@ -21,7 +21,7 @@ import { IconDirective } from '../../../shared/directives/icon.directive';
 import { PhotoFraming } from '../../../shared/directives/photo-framing.directive';
 import { CENTRED, COVER_RATIOS } from '../../../shared/utils/photo-framing';
 import { PhotoDraft } from '../church-photos/church-photos-model';
-import { PhotoFramingDialog } from '../photo-framing-dialog/photo-framing-dialog';
+import { CoverSubject, PhotoFramingDialog } from '../photo-framing-dialog/photo-framing-dialog';
 
 /** The API refuses wider photos (IMAGE_TOO_WIDE). Only the cover is shown at full width. */
 const MAX_WIDTH: Record<ImageKind, number> = { cover: 1920, gallery: 1200 };
@@ -43,8 +43,8 @@ export interface ChosenPhoto {
 let nextId = 0;
 
 /**
- * Chooses a photo for a church, or edits a photo's texts, in a native modal <dialog>. It sends
- * nothing: the page keeps the photo until the church is saved.
+ * Chooses a photo for a church or an event, or edits a photo's texts, in a native modal <dialog>. It
+ * sends nothing: the page keeps the photo until the church or the event is saved.
  */
 @Component({
   imports: [Button, FormField, IconDirective, PhotoFraming, PhotoFramingDialog],
@@ -60,6 +60,8 @@ export class PhotoFormDialog {
   private readonly injector = inject(Injector);
   private readonly converter = inject(PhotoConverterService);
 
+  /** Whose photo it is. */
+  public readonly subject = input.required<CoverSubject>();
   public readonly languages = input.required<Language[]>();
   public readonly chosen = output<ChosenPhoto>();
 

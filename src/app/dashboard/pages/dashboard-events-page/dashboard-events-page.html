@@ -2,13 +2,24 @@
 <div class="dash-page">
   <header class="dash-head">
     <div>
-      <h1 class="dash-title">Events</h1>
+      <h1 #title tabindex="-1" class="dash-title outline-none">Events</h1>
       <p class="dash-lead">An event is a draft until you publish it on the website.</p>
     </div>
-    <app-button-link link="/dashboard/events/new">
-      <span appIcon="phosphorPlus" [size]="20"></span>
-      New event
-    </app-button-link>
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      @if (isOwner()) {
+        <a
+          routerLink="/dashboard/events/trash"
+          class="text-link inline-flex min-h-11 items-center gap-2"
+        >
+          <span appIcon="phosphorTrash" [size]="20"></span>
+          Trash
+        </a>
+      }
+      <app-button-link link="/dashboard/events/new">
+        <span appIcon="phosphorPlus" [size]="20"></span>
+        New event
+      </app-button-link>
+    </div>
   </header>
 
   @if (events.error()) {
@@ -59,7 +70,8 @@
       @if (visibleEvents().length) {
         <ul class="dash-panel dash-rows">
           @for (event of visibleEvents(); track event.id) {
-            <li data-event class="flex items-center gap-x-3 px-5 py-3">
+            <!-- On phones the buttons go under the texts, or they would leave no room for a title -->
+            <li data-event class="flex flex-wrap items-center gap-x-3 px-5 py-3 sm:flex-nowrap">
               <div
                 class="grid min-w-0 grow items-center gap-x-6 gap-y-1 md:grid-cols-[minmax(0,1fr)_16rem]"
               >
@@ -85,10 +97,22 @@
                   }
                 </div>
               </div>
-              <a [routerLink]="['/dashboard/events', event.id]" class="dash-icon-button">
-                <span appIcon="tablerPencil" [size]="20"></span>
-                <span class="sr-only">Edit {{ event.title }}</span>
-              </a>
+              <div class="flex w-full shrink-0 justify-end sm:w-auto">
+                <a [routerLink]="['/dashboard/events', event.id]" class="dash-icon-button">
+                  <span appIcon="tablerPencil" [size]="20"></span>
+                  <span class="sr-only">Edit {{ event.title }}</span>
+                </a>
+                <button type="button" class="dash-icon-button" (click)="copyDialog.open(event)">
+                  <span appIcon="phosphorCopy" [size]="20"></span>
+                  <span class="sr-only">Duplicate {{ event.title }}</span>
+                </button>
+                @if (canTrash()) {
+                  <button type="button" class="dash-icon-button" (click)="askToMove(event)">
+                    <span appIcon="phosphorTrash" [size]="20"></span>
+                    <span class="sr-only">Move {{ event.title }} to the trash</span>
+                  </button>
+                }
+              </div>
             </li>
           }
         </ul>
@@ -114,3 +138,14 @@
     </div>
   }
 </div>
+
+<app-duplicate-event-dialog
+  #copyDialog
+  (duplicated)="onDuplicated($event)"
+></app-duplicate-event-dialog>
+@if (canTrash()) {
+  <app-move-to-trash-dialog
+    kind="event"
+    (moved)="onMovedToTrash($event)"
+  ></app-move-to-trash-dialog>
+}

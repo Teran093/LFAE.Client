@@ -113,5 +113,6 @@ tokens and the measured contrast are in "Dark mode (plan)" in [DESIGN_SYSTEM.md]
 - [ ] **Use `app-text-field`, `app-radio-group` and `app-field-message` in the older forms.** The
       events form has them; the "Add user" dialog (`user-form-dialog`) and the church form still
       write each label, box and error by hand.
-- [ ] **Events: cover, duplicating and trash** in the dashboard, and then the public site on the
-      events API. Until then, publishing an event in the dashboard doesn't show it on the website.
+- [ ] **Put the public site's events on the API.** Until then, publishing an event in the dashboard
+      doesn't show it on the website. The event page needs the compact header (`[compact]="true"`):
+      the previews of the cover in the dashboard already show that one.

@@ -20,6 +20,7 @@ describe('PhotoFramingDialog', () => {
 
   function open(framing: ImageFraming = CENTRED): void {
     fixture = TestBed.createComponent(PhotoFramingDialog);
+    fixture.componentRef.setInput('subject', 'church');
     host = fixture.nativeElement as HTMLElement;
     document.body.append(host);
     framed = [];

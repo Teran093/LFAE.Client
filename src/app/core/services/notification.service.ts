@@ -94,7 +94,7 @@ export class NotificationService {
         "Add the country's name in the default language before saving.",
       'ERRORS.COUNTRY_NAME_TAKEN': 'Another country already has this name in the same language.',
       'ERRORS.COUNTRY_IN_USE':
-        "This country can't be deleted: it still has churches, perhaps in the trash.",
+        "This country can't be deleted: it still has churches or events, perhaps in the trash.",
       'ERRORS.DUPLICATE_LANGUAGE': 'Each language can only appear once.',
       'ERRORS.CHURCH_NAME_REQUIRED': "Add the church's name in the default language before saving.",
       'ERRORS.CHURCH_CHANGED':

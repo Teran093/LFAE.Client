@@ -70,6 +70,7 @@ describe('EventForm', () => {
   let saved: DashboardEvent[];
   let failures: string[];
   let unchanged: number;
+  let isCoverChanged: boolean;
 
   async function setUp(event: DashboardEvent | null = null): Promise<void> {
     Element.prototype.scrollIntoView ??= () => undefined;
@@ -81,6 +82,7 @@ describe('EventForm', () => {
     saved = [];
     failures = [];
     unchanged = 0;
+    isCoverChanged = false;
     const slugSuggestionResource = (typed: () => EventSlugSource | undefined) => {
       typedForSlug = typed;
       return { hasValue: () => suggestion() !== undefined, value: suggestion };
@@ -97,6 +99,7 @@ describe('EventForm', () => {
     fixture.componentRef.setInput('languages', LANGUAGES);
     fixture.componentRef.setInput('countries', COUNTRIES);
     fixture.componentRef.setInput('churches', CHURCHES);
+    fixture.componentRef.setInput('hasOtherChanges', () => isCoverChanged);
     fixture.componentInstance.saved.subscribe((answer) => saved.push(answer));
     fixture.componentInstance.failed.subscribe((message) => failures.push(message));
     fixture.componentInstance.unchanged.subscribe(() => unchanged++);
@@ -212,6 +215,14 @@ describe('EventForm', () => {
     await submitForm();
     expect(unchanged).toBe(1);
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it('goes on when only the cover is different', async () => {
+    await setUp(CONFERENCE);
+    isCoverChanged = true;
+    await submitForm();
+    expect(unchanged).toBe(0);
+    expect(saved).toEqual([CONFERENCE]);
   });
 
   it('never says there is nothing to save with an unreadable day in its box', async () => {

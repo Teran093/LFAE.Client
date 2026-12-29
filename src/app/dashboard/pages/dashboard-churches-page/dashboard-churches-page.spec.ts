@@ -301,6 +301,28 @@ describe('DashboardChurchesPage', () => {
       expect(names()).toContain('Church in Madrid');
     });
 
+    it('names the events to come that keep it out of the trash', async () => {
+      await setUp();
+      await moveMadrid();
+      backend
+        .expectOne(MADRID)
+        .flush({ code: 'CHURCH_HAS_EVENTS' }, { status: 409, statusText: 'Conflict' });
+      await new Promise((resolve) => setTimeout(resolve));
+      TestBed.tick();
+      const id = MADRID.split('/').at(-1);
+      backend.expectOne('/api/dashboard/events').flush([
+        { title: 'Conference', churchId: id, over: false },
+        { title: 'Old retreat', churchId: id, over: true },
+        { title: 'Youth day', churchId: 'another', over: false },
+      ]);
+      await settle();
+      const alert = dialog().querySelector('[role=alert]')!.textContent!;
+      expect(alert).toContain('Conference');
+      expect(alert).not.toContain('Old retreat');
+      expect(alert).not.toContain('Youth day');
+      expect(names()).toContain('Church in Madrid');
+    });
+
     it('takes it off the list too when someone else had removed it', async () => {
       await setUp();
       await moveMadrid();

@@ -11,6 +11,7 @@ import { DashboardChurchesPage } from './dashboard-churches-page/dashboard-churc
 import { DashboardChurchesTrashPage } from './dashboard-churches-trash-page/dashboard-churches-trash-page';
 import { DashboardEventPage } from './dashboard-event-page/dashboard-event-page';
 import { DashboardEventsPage } from './dashboard-events-page/dashboard-events-page';
+import { DashboardEventsTrashPage } from './dashboard-events-trash-page/dashboard-events-trash-page';
 import { DashboardLanguagesPage } from './dashboard-languages-page/dashboard-languages-page';
 import { DashboardMeetingTypesPage } from './dashboard-meeting-types-page/dashboard-meeting-types-page';
 import { DashboardUsersPage } from './dashboard-users-page/dashboard-users-page';
@@ -40,6 +41,7 @@ describe('Coming back to a dashboard page', () => {
     ['Events', DashboardEventsPage, ['dashboard/events']],
     ['Churches', DashboardChurchesPage, ['dashboard/churches']],
     ['Trash', DashboardChurchesTrashPage, ['dashboard/churches/trash']],
+    ['Events trash', DashboardEventsTrashPage, ['dashboard/events/trash']],
     ['Meeting types', DashboardMeetingTypesPage, ['dashboard/meeting-types', 'languages']],
     ['Languages', DashboardLanguagesPage, ['dashboard/countries', 'languages']],
     ['Users', DashboardUsersPage, ['dashboard/users']],

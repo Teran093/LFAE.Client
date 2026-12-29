@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, output, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { ImageFraming } from '../../../core/models/church';
 import { Button } from '../../../shared/components/button/button';
 import { IconDirective } from '../../../shared/directives/icon.directive';
@@ -20,6 +20,9 @@ const ZOOM_STEP = 0.1;
 /** Gives each dialog its own ids, as a page can hold several. */
 let nextId = 0;
 
+/** Whose cover it is: the website shows a church's and an event's in different shapes. */
+export type CoverSubject = 'church' | 'event';
+
 /** One of the shapes the website shows a cover in. */
 interface Preview {
   name: string;
@@ -27,10 +30,20 @@ interface Preview {
   kind: keyof typeof COVER_RATIOS;
 }
 
+// TODO: i18n
+const PAGE_PREVIEWS: Preview[] = [
+  { name: 'Computer', ratio: COVER_RATIOS.computer, kind: 'computer' },
+  { name: 'Phone', ratio: COVER_RATIOS.phone, kind: 'phone' },
+];
+const LIST_PREVIEWS: Record<CoverSubject, Preview> = {
+  church: { name: 'List of churches', ratio: COVER_RATIOS.list, kind: 'list' },
+  event: { name: 'List of events', ratio: COVER_RATIOS.eventList, kind: 'eventList' },
+};
+
 /**
  * Chooses which part of a cover stays in view, in a native modal <dialog>: `open(url, framing)`, and
  * (framed) gives the new one. The photo is never cropped, so it can be changed at any time. It sends
- * nothing: the page keeps it until the church is saved.
+ * nothing: the page keeps it until the church or the event is saved.
  */
 @Component({
   imports: [Button, IconDirective, PhotoFraming, PhotoGestures],
@@ -44,19 +57,23 @@ export class PhotoFramingDialog {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly zoomSlider = viewChild.required<ElementRef<HTMLInputElement>>('zoomSlider');
 
+  public readonly subject = input.required<CoverSubject>();
   public readonly framed = output<ImageFraming>();
 
   protected readonly id = `photo-framing-${nextId++}`;
-  // TODO: i18n
-  protected readonly previews: Preview[] = [
-    { name: 'Computer', ratio: COVER_RATIOS.computer, kind: 'computer' },
-    { name: 'Phone', ratio: COVER_RATIOS.phone, kind: 'phone' },
-    { name: 'List of churches', ratio: COVER_RATIOS.list, kind: 'list' },
-  ];
+  protected readonly previews = computed(() => [...PAGE_PREVIEWS, LIST_PREVIEWS[this.subject()]]);
   protected readonly frameWidth: Record<Preview['kind'], string> = {
     computer: 'w-full',
     phone: 'w-36 lg:w-full',
     list: 'w-full max-w-60',
+    eventList: 'w-36 lg:w-full',
+  };
+  /** The veils of a compact app-page-header and of app-event-card: change them together. */
+  protected readonly veil: Record<Preview['kind'], string | null> = {
+    computer: 'bg-linear-to-r from-primary/85 via-primary/70 via-50% to-primary/0 to-80%',
+    phone: 'bg-linear-to-t from-primary/85 via-primary/75 to-primary/70',
+    list: null,
+    eventList: 'bg-linear-to-t from-primary from-30% via-primary/85 via-55% to-primary/0',
   };
   protected readonly maxZoom = MAX_FRAMING_ZOOM;
   protected readonly zoomStep = ZOOM_STEP;

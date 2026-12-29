@@ -21,6 +21,7 @@ describe('DASHBOARD_ROUTES', () => {
   it.each([
     ['churches/new', ['owner', 'editor']],
     ['churches/trash', ['owner']],
+    ['events/trash', ['owner']],
   ])('opens %s only for %s, before churches/:id takes it', (path, roles) => {
     const route = layoutRoutes().get(path)!;
     expect(route.canActivate).toContain(roleGuard);

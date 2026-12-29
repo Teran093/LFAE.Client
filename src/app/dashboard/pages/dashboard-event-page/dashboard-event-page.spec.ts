@@ -1,14 +1,20 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AppError } from '../../../core/errors/app-error';
+import { UserRole } from '../../../core/models/current-user';
 import { DashboardEvent } from '../../../core/models/dashboard-event';
+import { AuthService } from '../../../core/services/auth.service';
 import { CountryService } from '../../../core/services/country.service';
 import { DashboardChurchService } from '../../../core/services/dashboard-church.service';
 import { DashboardEventService } from '../../../core/services/dashboard-event.service';
+import { EventCoverService } from '../../../core/services/event-cover.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { UnsavedChangesService } from '../../../core/services/unsaved-changes.service';
+import { EventCover } from '../../components/event-cover/event-cover';
 import { DashboardEventPage } from './dashboard-event-page';
 
 const DRAFT: DashboardEvent = {
@@ -45,15 +51,38 @@ function resource(value: unknown, error?: unknown) {
 }
 
 describe('DashboardEventPage', () => {
+  beforeAll(() => {
+    // jsdom may lack them: just toggle the open attribute
+    HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+      this.removeAttribute('open');
+    };
+  });
+
   let fixture: ComponentFixture<DashboardEventPage>;
   let page: HTMLElement;
   let hasChanges: () => boolean;
-  let service: Record<'create' | 'update' | 'setPublished', ReturnType<typeof vi.fn>>;
+  let service: Record<
+    'create' | 'update' | 'setPublished' | 'moveToTrash',
+    ReturnType<typeof vi.fn>
+  >;
+  let cover: { isChanged: boolean; save: ReturnType<typeof vi.fn> };
   let notify: Record<'success' | 'info' | 'showError' | 'dismiss', ReturnType<typeof vi.fn>>;
   let navigate: ReturnType<typeof vi.spyOn>;
 
-  async function setUp(event?: DashboardEvent, failure?: unknown): Promise<void> {
-    service = { create: vi.fn(), update: vi.fn(), setPublished: vi.fn().mockReturnValue(of(null)) };
+  async function setUp(
+    event?: DashboardEvent,
+    failure?: unknown,
+    role: UserRole = 'editor',
+  ): Promise<void> {
+    service = {
+      create: vi.fn(),
+      update: vi.fn(),
+      setPublished: vi.fn().mockReturnValue(of(null)),
+      moveToTrash: vi.fn().mockReturnValue(of(null)),
+    };
     notify = {
       success: vi.fn(),
       info: vi.fn().mockReturnValue(6),
@@ -89,6 +118,8 @@ describe('DashboardEventPage', () => {
             languages: resource([{ code: 'en', name: 'English', active: true, isDefault: true }]),
           },
         },
+        { provide: AuthService, useValue: { user: signal({ id: '1', role }) } },
+        { provide: EventCoverService, useValue: {} },
         { provide: NotificationService, useValue: notify },
         {
           provide: UnsavedChangesService,
@@ -101,6 +132,13 @@ describe('DashboardEventPage', () => {
     page = fixture.nativeElement as HTMLElement;
     document.body.append(page);
     await fixture.whenStable();
+    // The cover itself is tested in event-cover.spec.ts
+    const editor = fixture.debugElement.query(By.directive(EventCover))?.componentInstance;
+    cover = { isChanged: false, save: vi.fn().mockResolvedValue(null) };
+    if (editor) {
+      editor.save = cover.save;
+      editor.hasChanges = () => cover.isChanged;
+    }
   }
 
   afterEach(() => page.remove());
@@ -149,6 +187,60 @@ describe('DashboardEventPage', () => {
     expect(page.querySelector('h1')!.textContent).toContain('Youth weekend');
     expect(navigate).not.toHaveBeenCalled();
     expect(hasChanges()).toBe(false);
+  });
+
+  it('saves the cover after the event; if it fails, the event is not added twice', async () => {
+    await setUp();
+    await type('start-date', '05/12/2099');
+    await type('church', 'c1');
+    await type('title-en', 'Youth day');
+    await type('slug', 'youth-day');
+    service.create.mockReturnValue(of(DRAFT));
+    service.update.mockReturnValue(of(DRAFT));
+    cover.save.mockResolvedValueOnce('Try again later.');
+    await press('Add event');
+    expect(cover.save).toHaveBeenCalledWith('1');
+    expect(notify.showError).toHaveBeenCalledWith(
+      'The event was saved, but not its cover. Try again later.',
+    );
+    expect(navigate).not.toHaveBeenCalled();
+
+    await type('title-en', 'Youth weekend');
+    await press('Save event');
+    expect(service.create).toHaveBeenCalledOnce();
+    expect(service.update).toHaveBeenCalledOnce();
+    expect(navigate).toHaveBeenCalledWith(['/dashboard/events', '1'], { replaceUrl: true });
+  });
+
+  it('counts a changed cover as something to save, also before publishing', async () => {
+    await setUp(DRAFT);
+    cover.isChanged = true;
+    expect(hasChanges()).toBe(true);
+    await press('Publish');
+    expect(service.setPublished).not.toHaveBeenCalled();
+  });
+
+  it('moves the event to the trash after the confirmation, and goes to the list', async () => {
+    await setUp(DRAFT);
+    await type('title-en', 'Not saved');
+    await press('Move to trash');
+    const dialog = page.querySelector('app-move-to-trash-dialog')!;
+    expect(dialog.querySelector('h2')!.textContent).toBe('Move Youth day to the trash?');
+    dialog.querySelector<HTMLButtonElement>('.dash-button-danger')!.click();
+    await fixture.whenStable();
+    expect(service.moveToTrash).toHaveBeenCalledExactlyOnceWith('1');
+    expect(notify.success).toHaveBeenCalledWith('Youth day was moved to the trash.');
+    expect(navigate).toHaveBeenCalledWith(['/dashboard/events']);
+    expect(hasChanges()).toBe(false);
+  });
+
+  it('does not offer the trash to contributors, nor for a new event', async () => {
+    await setUp(DRAFT, undefined, 'contributor');
+    expect(page.textContent).not.toContain('Move to trash');
+    TestBed.resetTestingModule();
+    page.remove();
+    await setUp();
+    expect(page.textContent).not.toContain('Move to trash');
   });
 
   it('publishes a draft, and takes it off again', async () => {

@@ -9,6 +9,7 @@ import { API_BASE_URL } from '../tokens/api-base-url';
 import { DashboardEventService } from './dashboard-event.service';
 
 const URL = '/api/dashboard/events';
+const DAYS = { startDate: '2027-07-05', endDate: null };
 const REQUEST = { slug: 'conference' } as EventRequest;
 
 describe('DashboardEventService', () => {
@@ -44,6 +45,8 @@ describe('DashboardEventService', () => {
       { published: true },
       () => service.setPublished('1', true),
     ],
+    ['duplicates', 'POST', `${URL}/1/duplicate`, DAYS, () => service.duplicate('1', DAYS)],
+    ['moves to the trash', 'DELETE', `${URL}/1`, null, () => service.moveToTrash('1')],
   ])('%s an event, then reloads the list', async (_, method, url, body, write) => {
     await setUp();
     const done = firstValueFrom(write());

@@ -144,5 +144,8 @@
 </div>
 
 @if (canEdit()) {
-  <app-move-to-trash-dialog (moved)="onMovedToTrash($event)"></app-move-to-trash-dialog>
+  <app-move-to-trash-dialog
+    kind="church"
+    (moved)="onMovedToTrash($event)"
+  ></app-move-to-trash-dialog>
 }

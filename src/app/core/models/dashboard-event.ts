@@ -92,6 +92,29 @@ export interface EventRequest extends EventFields {
   version: number | null;
 }
 
+/** The days of a copy: everything else comes from the original. */
+export interface DuplicateEventRequest {
+  startDate: string;
+  /** Null for a one-day event. */
+  endDate: string | null;
+}
+
+/** An event in the trash (`GET /api/dashboard/events/trash`). Only owners see them. */
+export interface TrashedEvent {
+  id: string;
+  slug: string;
+  title: string;
+  startDate: string;
+  /** Null for a one-day event. */
+  endDate: string | null;
+  /** ISO instant. */
+  deletedAt: string;
+  /** Who moved it there, as their name reads today. */
+  deletedByName: string | null;
+  /** ISO instant: from then on, the weekly clean-up deletes it for good. */
+  purgeAt: string;
+}
+
 /** What the form has typed so far, to suggest a slug from it. */
 export interface EventSlugSource {
   title: string;

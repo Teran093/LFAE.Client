@@ -66,6 +66,8 @@ export class EventForm implements OnInit {
   public readonly languages = input.required<Language[]>();
   public readonly countries = input.required<CountrySummary[]>();
   public readonly churches = input.required<DashboardChurchSummary[]>();
+  /** Whether the page has something else to save, like the cover. Called when saving. */
+  public readonly hasOtherChanges = input.required<() => boolean>();
   /** The person asked to save: what the page said about the last time is out of date. */
   public readonly saving = output<void>();
   /** Nothing is different, so nothing was sent. */
@@ -261,7 +263,8 @@ export class EventForm implements OnInit {
     this.saving.emit();
     // An invalid form always goes on, to ask for what is missing: a box may have a text that can't
     // be read, which isn't a change
-    if (this.event() && !this.hasChanges() && this.eventForm().valid()) {
+    const isUnchanged = !this.hasChanges() && !this.hasOtherChanges()();
+    if (this.event() && isUnchanged && this.eventForm().valid()) {
       this.unchanged.emit();
       return;
     }

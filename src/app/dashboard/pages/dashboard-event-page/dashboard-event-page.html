@@ -4,8 +4,8 @@
   backLabel="All events"
   [heading]="heading()"
   [formId]="hasForm() ? 'event-form' : null"
-  [label]="isNew ? 'Add event' : 'Save event'"
-  [busy]="isSaving()"
+  [label]="event() ? 'Save event' : 'Add event'"
+  [busy]="isBusy()"
   [status]="saveStatus()"
 ></app-edit-header>
 
@@ -17,7 +17,8 @@
       icon="phosphorCalendarBlank"
     ></app-empty-state>
   } @else if ((isNew || event()) && languages()?.length && countries() && churches()) {
-    <div class="flex flex-col gap-6">
+    <!-- inert: what changed while the cover is being saved could be left out -->
+    <div class="flex flex-col gap-6" [attr.inert]="isSavingCover() ? '' : null">
       <!-- A new event has nothing to publish yet: it opens here again once it's added -->
       @if (!isNew) {
         <app-event-publishing
@@ -32,11 +33,29 @@
         [languages]="languages()!"
         [countries]="countries()!"
         [churches]="churches()!"
+        [hasOtherChanges]="isCoverChanged"
         (saving)="dismissNotice()"
         (unchanged)="showUnchanged()"
         (saved)="onSaved($event)"
         (failed)="showError($event)"
       ></app-event-form>
+      <app-event-cover
+        [event]="loadedEvent() ?? null"
+        [languages]="languages()!"
+        (outdated)="detail.reload()"
+      ></app-event-cover>
+      @if (canTrash() && event(); as event) {
+        <!-- Last on the page, far from the save button -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+          <p class="text-muted">
+            In the trash, the event isn't on the website. An owner can restore it within 90 days.
+          </p>
+          <app-button [outline]="true" (clicked)="askToMove(event)">
+            <span appIcon="phosphorTrash" [size]="20"></span>
+            Move to trash
+          </app-button>
+        </div>
+      }
     </div>
   } @else if (hasFailed()) {
     <div
@@ -50,3 +69,7 @@
     <p role="status" class="dash-panel px-5 py-8 text-muted">Loading…</p>
   }
 </div>
+
+@if (event() && canTrash()) {
+  <app-move-to-trash-dialog kind="event" (moved)="onMovedToTrash()"></app-move-to-trash-dialog>
+}

@@ -71,7 +71,17 @@ export const DASHBOARD_ROUTES: Routes = [
         title: 'New event • Dashboard | LFAE',
         canDeactivate: [unsavedChangesGuard],
       },
-      // After "new", or it would take it for an id
+      {
+        path: 'events/trash',
+        loadComponent: () =>
+          import('./pages/dashboard-events-trash-page/dashboard-events-trash-page').then(
+            (m) => m.DashboardEventsTrashPage,
+          ),
+        title: 'Trash • Dashboard | LFAE',
+        data: { roles: ['owner'] },
+        canActivate: [roleGuard],
+      },
+      // After the two above, or it would take "new" and "trash" for ids
       {
         path: 'events/:id',
         loadComponent: () =>
