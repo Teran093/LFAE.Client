@@ -16,6 +16,7 @@
     [attr.aria-expanded]="showsList()"
     [attr.aria-controls]="showsList() ? inputId() + '-list' : null"
     [attr.aria-activedescendant]="showsList() ? optionId(activeIndex()) : null"
+    [attr.aria-required]="required() || null"
     [attr.aria-invalid]="touched() && invalid()"
     [attr.aria-describedby]="describedBy()"
     (input)="onInput($event)"

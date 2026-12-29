@@ -14,16 +14,11 @@ import { Button } from '../../../shared/components/button/button';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { WEEKDAY_NAMES } from '../../../shared/utils/churches';
 import { ChurchMeetingModel } from '../church-form/church-form-model';
-
-/** Every quarter of an hour from 06:00 to 05:45, so the usual times come first. */
-const TIMES = Array.from({ length: 24 * 4 }, (_, i) => {
-  const hour = (6 + Math.floor(i / 4)) % 24;
-  return `${String(hour).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`;
-});
+import { TimeField } from '../time-field/time-field';
 
 /** The weekly meetings, inside the church form: it edits the form's own list of fields. */
 @Component({
-  imports: [Button, FormField, IconDirective],
+  imports: [Button, FormField, IconDirective, TimeField],
   selector: 'app-church-meetings',
   templateUrl: './church-meetings.html',
   host: { class: 'block' },
@@ -42,11 +37,6 @@ export class ChurchMeetings {
     value,
     label,
   }));
-
-  /** The times to choose from, with the meeting's own one if it isn't a quarter (like 19:10). */
-  protected timesFor(current: string): string[] {
-    return !current || TIMES.includes(current) ? TIMES : [current, ...TIMES];
-  }
 
   /** Adds an empty meeting at the end and goes to it. */
   protected add(): void {

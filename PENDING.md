@@ -108,15 +108,6 @@ tokens and the measured contrast are in "Dark mode (plan)" in [DESIGN_SYSTEM.md]
       skips the options (WCAG 2.1.1). Copy how `app-combobox` does it (`aria-activedescendant`, a
       list that also opens inside a `<dialog>`), and let a `<label>` name it. Until then only the
       demo page uses it: use a native `<select class="dash-input">`.
-- [ ] **A date field of our own (`app-date-field`)**, in a branch right before the events form: the browser's calendar can't be
-      styled, so it doesn't match the theme (Isaac, 2026-12-28). It replaces the three
-      `<input type="date">` (the church contact's consent, From and To on the Activity page) and
-      serves the events form. The date can still be typed; the calendar opens with `appOverlay`,
-      works with the keyboard, and has `min` and `max`.
-- [ ] **A time field of our own (`app-time-field`)**, in the same branch, after the date one. It starts
-      from `app-combobox`: typing "19" leaves 19:00 to 19:45, the list keeps every quarter of an
-      hour, and any other time (19:10) can be typed. It replaces the `<select>` of the church's
-      meetings and serves the events form.
 - [ ] **Make the website's language picker follow the dashboard's languages** once the texts are
       translated: today `SiteLanguageService` has a fixed list (see its TODO).
 - [ ] **Extract `dash-text-field` and `dash-radio-group` when building the events form.** The

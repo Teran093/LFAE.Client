@@ -14,8 +14,9 @@ import { CountrySummary } from '../../../core/models/country';
 import { ChurchContact } from '../../../core/models/dashboard-church';
 import { Button } from '../../../shared/components/button/button';
 import { IconDirective } from '../../../shared/directives/icon.directive';
-import { formatDateRange } from '../../../shared/utils/dates';
+import { formatDateRange, todayIso } from '../../../shared/utils/dates';
 import { phonePrefix } from '../../../shared/utils/phone-prefixes';
+import { DateField } from '../date-field/date-field';
 import {
   asksWhoItIs,
   ChurchContactModel,
@@ -28,7 +29,7 @@ import {
  * only when the change needs one.
  */
 @Component({
-  imports: [Button, FormField, IconDirective, NgTemplateOutlet],
+  imports: [Button, DateField, FormField, IconDirective, NgTemplateOutlet],
   selector: 'app-church-contact',
   templateUrl: './church-contact.html',
   host: { class: 'block' },
@@ -57,6 +58,9 @@ export class ChurchContactSection {
     const example = prefix ? ` (${country.name}: ${prefix})` : '';
     return `Start with + and the country code${example}.`;
   });
+
+  /** Nobody can have agreed later than today. */
+  protected readonly today = todayIso();
 
   /** The day of the current consent: "1 December 2026". */
   protected readonly agreedOn = computed(() => {

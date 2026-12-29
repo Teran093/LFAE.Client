@@ -93,6 +93,20 @@
   </div>
 
   <div>
+    <h2 class="text-xl font-bold">Date and time fields</h2>
+
+    <div class="grid gap-4 py-2 sm:grid-cols-[12rem_9rem]">
+      <div class="flex flex-col gap-2">
+        <label for="demo-day" class="font-semibold">Day</label>
+        <app-date-field inputId="demo-day" [formField]="moment.day"></app-date-field>
+      </div>
+      <div class="flex flex-col gap-2">
+        <label for="demo-time" class="font-semibold">Time</label>
+        <app-time-field inputId="demo-time" [formField]="moment.time"></app-time-field>
+      </div>
+    </div>
+    <p>Value: {{ moment().value().day || "no day" }}, {{ moment().value().time || "no time" }}</p>
+
     <h2 class="text-xl font-bold">Typography</h2>
 
     <div class="flex flex-col gap-4 py-2">

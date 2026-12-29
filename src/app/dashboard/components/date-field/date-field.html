@@ -1,0 +1,60 @@
+<!-- TODO: i18n (all strings in this file) -->
+<div cdkOverlayOrigin #origin="cdkOverlayOrigin" class="relative">
+  <input
+    #input
+    type="text"
+    autocomplete="off"
+    inputmode="numeric"
+    placeholder="dd/mm/yyyy"
+    class="dash-input pr-12"
+    [id]="inputId()"
+    [value]="text()"
+    [attr.aria-required]="required() || null"
+    [attr.aria-invalid]="touched() && invalid()"
+    [attr.aria-describedby]="describedBy()"
+    (focus)="isOpen.set(false)"
+    (change)="onChange()"
+    (blur)="touch.emit()"
+  />
+  <button
+    #opener
+    type="button"
+    class="dash-icon-button absolute top-0 right-0"
+    aria-haspopup="dialog"
+    aria-label="Choose in a calendar"
+    [attr.aria-expanded]="isOpen()"
+    (click)="isOpen.set(!isOpen())"
+  >
+    <span appIcon="phosphorCalendarBlank" [size]="20"></span>
+  </button>
+</div>
+
+<!-- "inline" puts the panel next to the text box, so it stays inside the <dialog> around it.
+     disableClose: Esc is handled in onEscape. A click on the origin isn't an outside one -->
+<ng-template
+  cdkConnectedOverlay
+  cdkConnectedOverlayUsePopover="inline"
+  [cdkConnectedOverlayOrigin]="origin"
+  [cdkConnectedOverlayOpen]="isOpen()"
+  [cdkConnectedOverlayOffsetY]="4"
+  [cdkConnectedOverlayPush]="true"
+  [cdkConnectedOverlayViewportMargin]="8"
+  [cdkConnectedOverlayDisableClose]="true"
+  (overlayOutsideClick)="isOpen.set(false)"
+>
+  <div
+    cdkTrapFocus
+    role="dialog"
+    aria-modal="true"
+    aria-label="Choose a day"
+    class="w-[min(20.5rem,calc(100vw-1rem))] rounded-xl border border-muted bg-panel p-2 text-ink shadow-lg"
+    (keydown.escape)="onEscape($event)"
+  >
+    <app-calendar
+      [value]="value()"
+      [earliest]="earliest()"
+      [latest]="latest()"
+      (picked)="pick($event)"
+    ></app-calendar>
+  </div>
+</ng-template>

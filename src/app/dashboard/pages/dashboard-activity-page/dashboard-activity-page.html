@@ -13,11 +13,11 @@
         label="Show"
         [options]="kinds"
         [value]="kind()"
-        (valueChange)="setKind($event)"
+        (valueChange)="kind.set($event)"
       ></app-chip-group>
 
       <div
-        class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,18rem)_11rem_11rem_auto]"
+        class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,18rem)_11rem_11rem_auto]"
       >
         <div class="flex flex-col gap-2 sm:col-span-2 lg:col-span-1">
           <label for="activity-user" class="font-semibold">Who</label>
@@ -31,29 +31,38 @@
           </select>
         </div>
         <div class="flex flex-col gap-2">
+          @let fromError = dates.from().touched() && dates.from().invalid();
           <label for="activity-from" class="font-semibold">From</label>
-          <input
-            id="activity-from"
-            type="date"
-            class="dash-input cursor-pointer"
-            [value]="fromDay()"
-            [max]="toDay() || null"
-            (change)="setFromDay($event)"
-          />
+          <app-date-field
+            inputId="activity-from"
+            [formField]="dates.from"
+            [latest]="dates.to().value()"
+            [describedBy]="fromError ? 'activity-from-error' : null"
+          ></app-date-field>
+          @if (fromError) {
+            <p id="activity-from-error" class="font-semibold text-danger-text">
+              {{ dates.from().errors()[0].message }}
+            </p>
+          }
         </div>
         <div class="flex flex-col gap-2">
+          @let toError = dates.to().touched() && dates.to().invalid();
           <label for="activity-to" class="font-semibold">To</label>
-          <input
-            id="activity-to"
-            type="date"
-            class="dash-input cursor-pointer"
-            [value]="toDay()"
-            [min]="fromDay() || null"
-            (change)="setToDay($event)"
-          />
+          <app-date-field
+            inputId="activity-to"
+            [formField]="dates.to"
+            [earliest]="dates.from().value()"
+            [describedBy]="toError ? 'activity-to-error' : null"
+          ></app-date-field>
+          @if (toError) {
+            <p id="activity-to-error" class="font-semibold text-danger-text">
+              {{ dates.to().errors()[0].message }}
+            </p>
+          }
         </div>
         @if (filtered()) {
-          <app-button class="w-fit" [outline]="true" (clicked)="clearFilters()">
+          <!-- lg:mt-9: level with the boxes, below the labels -->
+          <app-button class="w-fit lg:mt-9" [outline]="true" (clicked)="clearFilters()">
             Clear filters
           </app-button>
         }

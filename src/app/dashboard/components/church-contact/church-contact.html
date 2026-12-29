@@ -146,15 +146,12 @@
           @let givenAtError = givenAt.touched() && givenAt.invalid();
           <div class="flex flex-col gap-2">
             <label for="church-contact-given-at" class="font-semibold">Day they agreed</label>
-            <input
-              id="church-contact-given-at"
-              type="date"
-              class="dash-input cursor-pointer"
-              aria-required="true"
+            <app-date-field
+              inputId="church-contact-given-at"
               [formField]="contact().givenAt"
-              [attr.aria-invalid]="givenAtError"
-              [attr.aria-describedby]="givenAtError ? 'church-contact-given-at-error' : null"
-            />
+              [latest]="today"
+              [describedBy]="givenAtError ? 'church-contact-given-at-error' : null"
+            ></app-date-field>
             <ng-container
               [ngTemplateOutlet]="message"
               [ngTemplateOutletContext]="{ id: 'church-contact-given-at', field: givenAt }"

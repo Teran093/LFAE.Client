@@ -52,6 +52,8 @@ import {
 import { phosphorCaretDownFill, phosphorMapPinFill } from '@ng-icons/phosphor-icons/fill';
 import {
   phosphorArrowLeftBold,
+  phosphorCaretDoubleLeftBold,
+  phosphorCaretDoubleRightBold,
   phosphorCaretLeftBold,
   phosphorCaretRightBold,
   phosphorCheckBold,
@@ -121,6 +123,8 @@ export const NG_ICON_LIST = {
   phosphorCaretDownFill,
   phosphorMapPinFill,
   phosphorArrowLeftBold,
+  phosphorCaretDoubleLeftBold,
+  phosphorCaretDoubleRightBold,
   phosphorCaretLeftBold,
   phosphorCaretRightBold,
   phosphorCheckBold,
