@@ -3,8 +3,8 @@ import {
   EventPlace,
   EventRequest,
   EventTranslation,
-  RegistrationStatus,
 } from '../../../core/models/dashboard-event';
+import { RegistrationStatus } from '../../../core/models/event';
 import { Language } from '../../../core/models/language';
 import { formatCoordinates, parseCoordinates } from '../../../shared/utils/coordinates';
 

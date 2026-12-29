@@ -292,7 +292,7 @@
           <!-- TODO: i18n -->
           <h2 id="church-events-title" class="text-surface">Upcoming events at this church</h2>
           <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            @for (event of churchEvents(); track event.id) {
+            @for (event of churchEvents(); track event.slug) {
               <li><app-event-card [event]="event"></app-event-card></li>
             }
           </ul>

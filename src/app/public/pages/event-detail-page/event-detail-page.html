@@ -1,68 +1,171 @@
 @if (event(); as event) {
-  <app-page-header
-    [heading]="event.title"
-    [intro]="event.summary"
-    [crumbs]="crumbs"
-    [image]="{ src: event.image, alt: event.imageAlt }"
-  >
-    @if (registrationUrl(); as url) {
-      <div class="flex flex-wrap gap-3 pt-2">
-        <app-button-link [link]="url" variant="surface" size="large" rounded="medium">
-          <!-- TODO: i18n -->
-          Register
-        </app-button-link>
-      </div>
-    }
-  </app-page-header>
-
-  <div class="page-container page-section flex flex-col gap-12">
-    <!-- TODO: i18n (labels) -->
-    <dl class="grid gap-6 sm:grid-cols-3">
-      <div class="flex flex-col gap-2 border-t-4 border-tertiary pt-4">
-        <dt class="flex items-center gap-2 font-display text-lg font-bold text-tertiary">
-          <span appIcon="phosphorCalendarBlank" [size]="24"></span>
-          When
-        </dt>
-        <dd class="text-xl font-semibold">{{ dates() }}</dd>
-      </div>
-      <div class="flex flex-col gap-2 border-t-4 border-tertiary pt-4">
-        <dt class="flex items-center gap-2 font-display text-lg font-bold text-tertiary">
-          <span appIcon="phosphorMapPin" [size]="24"></span>
-          Where
-        </dt>
-        <dd class="text-xl font-semibold">
-          @if (event.venue) {
-            {{ event.venue }}<br />
-          }
-          {{ event.location }}
-          @if (church(); as church) {
-            <br />
-            <app-text-link [link]="'/churches/' + church.slug">{{ church.name }}</app-text-link>
-          }
-        </dd>
-      </div>
-      <div class="flex flex-col gap-2 border-t-4 border-tertiary pt-4">
-        <dt class="flex items-center gap-2 font-display text-lg font-bold text-tertiary">
-          <span appIcon="phosphorCheckBold" [size]="24"></span>
-          Registration
-        </dt>
-        <dd class="text-xl font-semibold">{{ status() }}</dd>
-      </div>
-    </dl>
-
-    @if (event.description?.length) {
-      <div class="prose">
-        @for (paragraph of event.description; track $index) {
-          <p>{{ paragraph }}</p>
+  <!-- A new view for each event: an image can't change its `priority` once it exists -->
+  @for (current of [event]; track current.slug) {
+    <app-page-header
+      [heading]="event.title"
+      [intro]="event.summary ?? undefined"
+      [crumbs]="crumbs"
+      [image]="headerImage()"
+      [compact]="true"
+    >
+      <!-- What most visitors come for: when, where and how to sign up -->
+      <div class="flex flex-col gap-4 text-xl text-surface lg:max-w-md">
+        <p class="flex items-start gap-3">
+          <span
+            appIcon="phosphorCalendarBlank"
+            [size]="28"
+            class="mt-0.5 shrink-0 text-tertiary-light"
+          ></span>
+          <span>
+            <span class="block font-display text-2xl font-bold">{{ dates() }}</span>
+            {{ times() }}
+          </span>
+        </p>
+        <p class="flex items-start gap-3">
+          <span
+            appIcon="phosphorMapPin"
+            [size]="28"
+            class="mt-0.5 shrink-0 text-tertiary-light"
+          ></span>
+          <span>
+            @if (event.place.church?.name ?? event.place.venue; as name) {
+              <span class="block">{{ name }}</span>
+            }
+            {{ event.place.city }}, {{ event.place.country.name }}
+          </span>
+        </p>
+        <!-- TODO: i18n -->
+        @if (event.registrationUrl; as url) {
+          <div class="pt-2">
+            <app-button-link
+              [link]="url"
+              variant="surface"
+              size="large"
+              rounded="medium"
+              class="inline-block"
+            >
+              Register
+            </app-button-link>
+          </div>
+        } @else if (directions(); as links) {
+          <div class="pt-2">
+            <app-button-link
+              [link]="links.google"
+              srText="in Google Maps"
+              variant="surface"
+              size="large"
+              rounded="medium"
+              class="inline-block"
+            >
+              Get directions
+            </app-button-link>
+          </div>
         }
       </div>
-    }
+    </app-page-header>
 
-    <app-text-link link="/events" class="text-lg">
-      <!-- TODO: i18n -->
-      See all events
-    </app-text-link>
-  </div>
-} @else {
+    <div class="page-container page-section flex flex-col gap-12">
+      <div class="grid gap-x-14 gap-y-12 lg:grid-cols-2">
+        <section aria-labelledby="practical-title" class="flex flex-col gap-8">
+          <!-- TODO: i18n -->
+          <h2 id="practical-title">Practical information</h2>
+          <!-- TODO: i18n (labels) -->
+          <dl class="card divide-y divide-primary/10 px-6 md:px-8">
+            <div class="flex flex-col gap-1 py-6">
+              <dt class="flex items-center gap-2 font-display text-lg font-bold">
+                <span appIcon="phosphorCalendarBlank" [size]="24" class="text-tertiary"></span>
+                When
+              </dt>
+              <dd class="text-xl font-semibold">{{ dates() }}</dd>
+              @if (times()) {
+                <dd class="text-lg">{{ times() }}</dd>
+              }
+            </div>
+            <div class="flex flex-col gap-1 py-6">
+              <dt class="flex items-center gap-2 font-display text-lg font-bold">
+                <span appIcon="phosphorMapPin" [size]="24" class="text-tertiary"></span>
+                Where
+              </dt>
+              @if (event.place.church; as church) {
+                <dd>
+                  <app-text-link [link]="'/churches/' + church.slug" class="text-xl">
+                    {{ church.name }}
+                  </app-text-link>
+                </dd>
+              } @else if (event.place.venue) {
+                <dd class="text-xl font-semibold">{{ event.place.venue }}</dd>
+              }
+              @if (event.place.address) {
+                <dd class="text-lg">{{ event.place.address }}</dd>
+              }
+              <dd class="text-lg">{{ event.place.city }}, {{ event.place.country.name }}</dd>
+              @if (directions(); as links) {
+                <dd class="flex flex-wrap gap-3 pt-3">
+                  <app-button-link [link]="links.google" srText="directions" rounded="medium">
+                    Google Maps
+                  </app-button-link>
+                  <app-button-link
+                    [link]="links.apple"
+                    srText="directions"
+                    rounded="medium"
+                    [outline]="true"
+                  >
+                    Apple Maps
+                  </app-button-link>
+                </dd>
+              }
+            </div>
+            <div class="flex flex-col gap-1 py-6">
+              <dt class="flex items-center gap-2 font-display text-lg font-bold">
+                <span appIcon="phosphorCheckCircle" [size]="24" class="text-tertiary"></span>
+                Registration
+              </dt>
+              <dd class="text-xl font-semibold">{{ registration() }}</dd>
+              @if (event.registrationUrl; as url) {
+                <dd class="pt-3">
+                  <app-button-link [link]="url" rounded="medium" class="inline-block">
+                    Register
+                  </app-button-link>
+                </dd>
+              }
+            </div>
+          </dl>
+        </section>
+
+        @if (event.description.length) {
+          <section aria-labelledby="about-title">
+            <div class="prose">
+              <!-- TODO: i18n -->
+              <h2 id="about-title">About this event</h2>
+              @for (paragraph of event.description; track $index) {
+                <p>{{ paragraph }}</p>
+              }
+            </div>
+          </section>
+        }
+      </div>
+
+      <app-text-link link="/events" class="text-lg">
+        <!-- TODO: i18n -->
+        See all events
+      </app-text-link>
+    </div>
+  }
+} @else if (isNotFound()) {
   <app-not-found-page></app-not-found-page>
+} @else if (status() === "loading") {
+  <!-- TODO: i18n -->
+  <p role="status" class="page-container page-section text-xl">Loading the event…</p>
+} @else {
+  <!-- An error, trying again after one ("reloading"), or no backend ("idle") -->
+  <!-- TODO: i18n -->
+  <app-page-header heading="Event" [crumbs]="crumbs"></app-page-header>
+  <div class="page-container page-section">
+    <app-content-unavailable
+      heading="This event can't be shown right now"
+      [canRetry]="status() !== 'idle'"
+      [retrying]="status() === 'reloading'"
+      (retry)="retry()"
+    ></app-content-unavailable>
+  </div>
 }

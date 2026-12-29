@@ -1,82 +1,45 @@
 import { isPlatformBrowser } from '@angular/common';
+import { httpResource, HttpResourceRef } from '@angular/common/http';
 import {
   computed,
   DestroyRef,
   DOCUMENT,
   inject,
-  isDevMode,
   PLATFORM_ID,
   Service,
   signal,
 } from '@angular/core';
-import { MinistryEvent } from '../models/ministry-event';
-import { todayIso } from '../../shared/utils/dates';
+import { injectIsBuildTime } from '../../shared/utils/build-time';
+import { eventsToday, isEventOver } from '../../shared/utils/events';
+import { EventDetail, EventSummary } from '../models/event';
+import { API_BASE_URL } from '../tokens/api-base-url';
 
-// TODO: replace with the API (httpResource)
-// TODO: store event photos somewhere other than public/images/events: they change with every event
-const EVENTS: MinistryEvent[] = [
-  {
-    id: 'spanish-conference-2026',
-    title: 'Spanish Conference 2026', // TODO: i18n
-    startDate: '2026-12-05',
-    endDate: '2026-12-07',
-    location: 'Madrid, Spain', // TODO: i18n
-    status: 'coming-soon',
-    image: '/images/events/madrid.webp',
-    imageAlt: 'Aerial view of Madrid', // TODO: i18n
-  },
-  // Samples so the events carousel can be seen with several events during development
-  {
-    id: 'sample-porto',
-    title: 'Sample event in Porto',
-    startDate: '2027-02-13',
-    location: 'Porto, Portugal',
-    churchSlug: 'porto',
-    status: 'open',
-    registrationUrl: 'https://example.org/sample-registration',
-    image: '/images/events/porto.webp',
-    imageAlt: 'View of Porto',
-    sample: true,
-  },
-  {
-    id: 'sample-vaihingen',
-    title: 'Sample event in Vaihingen',
-    startDate: '2027-04-02',
-    endDate: '2027-04-04',
-    location: 'Vaihingen, Germany',
-    status: 'coming-soon',
-    image: '/images/events/vaihingen.webp',
-    imageAlt: 'View of Vaihingen',
-    sample: true,
-  },
-  {
-    id: 'sample-european-conference',
-    title: 'Sample European conference with a longer title',
-    startDate: '2027-07-23',
-    endDate: '2027-07-26',
-    location: 'Torres Vedras, Portugal',
-    status: 'closed',
-    image: '/images/events/portugal.webp',
-    imageAlt: 'Portuguese landscape',
-    sample: true,
-  },
-];
-
-// TODO: review the architecture of this service (temporary, built during the site migration)
-/** Upcoming ministry events. The home and the events page read them from here. */
+/** The upcoming events as visitors see them. The dashboard has its own service. */
 @Service()
 export class EventService {
-  private readonly today = signal(todayIso());
+  private readonly baseUrl = inject(API_BASE_URL);
+  private readonly url = this.baseUrl === null ? null : `${this.baseUrl}/api/events`;
+  private readonly isBuildTime = injectIsBuildTime();
+  private readonly today = signal(eventsToday());
 
-  /** Upcoming events, soonest first. Ended events, and samples in production, are left out. */
-  public readonly upcoming = computed(() => upcomingEvents(EVENTS, this.today()));
+  /** The API's answer, soonest first. Show `upcoming` instead: this one may be a day old. */
+  public readonly events = httpResource<EventSummary[]>(
+    () => (this.isBuildTime ? undefined : (this.url ?? undefined)),
+    { defaultValue: [] },
+  );
+
+  /** Upcoming events, soonest first; none while loading or after an error. */
+  public readonly upcoming = computed(() =>
+    // value() throws after an error
+    this.events.hasValue() ? this.events.value().filter((event) => !this.isOver(event)) : [],
+  );
 
   constructor() {
     // A tab left open past midnight must drop the events that ended. Browser only: on the server
     // the service lives for one request, and a timer would keep the render from finishing.
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
       const document = inject(DOCUMENT);
-      const refresh = (): void => this.today.set(todayIso());
+      const refresh = (): void => this.today.set(eventsToday());
       const timer = setInterval(refresh, 60 * 60 * 1000);
       // Background tabs throttle timers: check again as soon as the tab is shown
       document.addEventListener('visibilitychange', refresh);
@@ -87,21 +50,28 @@ export class EventService {
     }
   }
 
+  /** Whether an event ended since the API answered: the Worker keeps answers for up to a day. */
+  public isOver(event: Pick<EventSummary, 'startDate' | 'endDate'>): boolean {
+    return isEventOver(event, this.today());
+  }
+
   /** Upcoming events hosted by one church, soonest first. */
-  public atChurch(slug: string): MinistryEvent[] {
-    return this.upcoming().filter((event) => event.churchSlug === slug);
+  public atChurch(slug: string): EventSummary[] {
+    return this.upcoming().filter((event) => event.place.church?.slug === slug);
   }
 
-  /** An upcoming event by its id. Past and unknown events give `undefined` (a 404). */
-  public find(id: string): MinistryEvent | undefined {
-    return this.upcoming().find((event) => event.id === id);
+  /** An upcoming event of the list by its slug. */
+  public find(slug: string): EventSummary | undefined {
+    return this.upcoming().find((event) => event.slug === slug);
   }
-}
 
-/** An event stays upcoming until the end of its last day. */
-function upcomingEvents(events: MinistryEvent[], today: string): MinistryEvent[] {
-  return events
-    .filter((event) => isDevMode() || !event.sample)
-    .filter((event) => (event.endDate ?? event.startDate) >= today)
-    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+  /**
+   * The page of the event `slug` returns. Call it where `inject()` works (e.g. a component's
+   * field): the resource is destroyed with whoever creates it.
+   */
+  public detailResource(slug: () => string): HttpResourceRef<EventDetail | undefined> {
+    return httpResource<EventDetail>(() =>
+      this.url === null ? undefined : `${this.url}/${encodeURIComponent(slug())}`,
+    );
+  }
 }

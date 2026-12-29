@@ -8,13 +8,31 @@
   class="event-card group relative isolate flex aspect-3/4 flex-col justify-end overflow-hidden rounded-2xl bg-primary text-surface ring-1 ring-surface/15 focus-within:ring-4 focus-within:ring-tertiary-light md:aspect-4/5"
 >
   <div class="event-photo absolute inset-0 -z-20 overflow-hidden">
-    <img
-      [ngSrc]="event().image"
-      fill
-      sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 85vw"
-      [alt]="event().imageAlt"
-      class="object-cover transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transition-none"
-    />
+    @if (event().cover; as cover) {
+      <!-- The hover zoom has its own layer: the photo's "scale" is the framing's -->
+      <div
+        class="event-zoom absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transition-none"
+      >
+        <img
+          [ngSrc]="cover.url"
+          fill
+          sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 85vw"
+          [alt]="cover.alt"
+          class="object-cover"
+          [appPhotoFraming]="cover.framing"
+        />
+      </div>
+    } @else {
+      <!-- No photo yet: the ministry's crown, in the part the text leaves free -->
+      <img
+        ngSrc="/images/brand/lfae-crown-white.webp"
+        width="1024"
+        height="613"
+        sizes="50vw"
+        alt=""
+        class="mx-auto mt-28 h-auto w-1/2 opacity-40"
+      />
+    }
   </div>
   <div
     class="event-veil absolute inset-0 -z-10 bg-linear-to-t from-primary from-30% via-primary/85 via-55% to-primary/0"
@@ -31,7 +49,7 @@
   <!-- Small gold text (status) goes last, on the solid navy at the bottom, for AA contrast -->
   <div class="event-info flex flex-col gap-2 p-6">
     <h3 class="line-clamp-2 text-xl text-balance text-surface md:text-2xl">
-      <a [routerLink]="['/events', event().id]" class="outline-none after:absolute after:inset-0">
+      <a [routerLink]="['/events', event().slug]" class="outline-none after:absolute after:inset-0">
         {{ event().title }}
       </a>
     </h3>
@@ -41,8 +59,10 @@
     </p>
     <p class="flex items-center gap-2">
       <span appIcon="phosphorMapPin" [size]="20" class="shrink-0 text-tertiary-light"></span>
-      {{ event().location }}
+      {{ event().place.city }}, {{ event().place.country.name }}
     </p>
-    <p class="pt-1 font-bold text-tertiary-light">{{ status() }}</p>
+    @if (status()) {
+      <p class="pt-1 font-bold text-tertiary-light">{{ status() }}</p>
+    }
   </div>
 </article>

@@ -126,6 +126,13 @@ describe('handleApi', () => {
       expect(again.headers.get('Content-Type')).toContain('application/json');
     });
 
+    it.each(['/api/events', '/api/events/conference-2027'])('keeps %s', async (path) => {
+      await send(SITE + path);
+      await send(SITE + path);
+
+      expect(api).toHaveBeenCalledTimes(1);
+    });
+
     it('never keeps cookies', async () => {
       api.mockImplementation(async () =>
         Response.json([], { headers: { 'Set-Cookie': 'XSRF-TOKEN=of-someone' } }),
@@ -140,6 +147,8 @@ describe('handleApi', () => {
     it.each([
       ['a private answer', `${SITE}/api/me`],
       ['the dashboard', `${SITE}/api/dashboard/churches`],
+      ["the dashboard's events", `${SITE}/api/dashboard/events`],
+      ['anything deeper than one event', `${SITE}/api/events/a/b`],
       // Any query would be one more copy: a bot could fill the cache with invented ones
       ['a query', `${LIST}?x=1`],
     ])('does not keep %s', async (_, url) => {

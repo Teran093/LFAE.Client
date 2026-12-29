@@ -7,7 +7,7 @@ import { injectGsap } from '../../../../../shared/utils/gsap';
 
 /**
  * The next three events as poster cards: a carousel on small screens, a row on large ones where
- * the hovered card widens. The whole section hides when there are no events.
+ * the hovered card widens. The home shows it only when there are events.
  */
 @Component({
   imports: [RouterLink, Carousel, EventCard],
@@ -21,7 +21,7 @@ export class HomeEvents {
   protected readonly events = computed(() => this.upcoming().slice(0, 3));
 
   constructor() {
-    injectGsap(({ gsap }) => {
+    injectGsap(({ gsap, ScrollTrigger }) => {
       // The posters are revealed once, one after another, like a curtain rising
       gsap.from('.event-card', {
         clipPath: 'inset(100% 0% 0% 0% round 1rem)',
@@ -31,6 +31,8 @@ export class HomeEvents {
         stagger: 0.12,
         scrollTrigger: { trigger: '.events-carousel', start: 'top 85%', once: true },
       });
+      // Events that arrive after the page push the sections below down: measure them again
+      ScrollTrigger.refresh();
     });
   }
 }

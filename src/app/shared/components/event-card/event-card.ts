@@ -1,16 +1,11 @@
 import { Component, computed, input } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { MinistryEvent, RegistrationStatus } from '../../../core/models/ministry-event';
+import { EventSummary } from '../../../core/models/event';
 import { IconDirective } from '../../directives/icon.directive';
+import { PhotoFraming } from '../../directives/photo-framing.directive';
 import { dateBadge, formatDateRange } from '../../utils/dates';
-
-// TODO: i18n
-const STATUS_LABELS: Record<RegistrationStatus, string> = {
-  open: 'Registration open',
-  'coming-soon': 'Registration coming soon',
-  closed: 'Registration closed',
-};
+import { REGISTRATION_LABELS } from '../../utils/events';
 
 /**
  * Poster card of an event: photo, date badge, title, dates, place and registration status.
@@ -18,15 +13,15 @@ const STATUS_LABELS: Record<RegistrationStatus, string> = {
  * The title is an h3: place the card under an h2.
  */
 @Component({
-  imports: [NgOptimizedImage, RouterLink, IconDirective],
+  imports: [NgOptimizedImage, PhotoFraming, RouterLink, IconDirective],
   selector: 'app-event-card',
   styleUrl: './event-card.css',
   templateUrl: './event-card.html',
 })
 export class EventCard {
-  public event = input.required<MinistryEvent>();
+  public event = input.required<EventSummary>();
 
   protected dates = computed(() => formatDateRange(this.event().startDate, this.event().endDate));
   protected badge = computed(() => dateBadge(this.event().startDate));
-  protected status = computed(() => STATUS_LABELS[this.event().status]);
+  protected status = computed(() => REGISTRATION_LABELS[this.event().registration]);
 }

@@ -12,24 +12,42 @@
       Upcoming events
     </h2>
     <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      @for (event of events(); track event.id) {
+      @for (event of events(); track event.slug) {
         <li><app-event-card [event]="event"></app-event-card></li>
       }
     </ul>
   } @else {
-    <!-- TODO: i18n (heading, text) -->
-    <app-empty-state
-      heading="There are no events scheduled right now"
-      text="Follow us on Instagram and YouTube to hear as soon as we announce the next one."
-    >
-      @for (channel of channels; track channel.link) {
-        <app-button-link [link]="channel.link" size="large" rounded="medium">
-          <span class="flex items-center gap-2">
-            <span [appIcon]="channel.icon" [size]="20"></span>
-            {{ channel.label }}
-          </span>
-        </app-button-link>
+    @switch (status()) {
+      @case ("resolved") {
+        <!-- TODO: i18n (heading, text) -->
+        <app-empty-state
+          heading="There are no events scheduled right now"
+          text="Follow us on Instagram and YouTube to hear as soon as we announce the next one."
+        >
+          @for (channel of channels; track channel.link) {
+            <app-button-link [link]="channel.link" size="large" rounded="medium">
+              <span class="flex items-center gap-2">
+                <span [appIcon]="channel.icon" [size]="20"></span>
+                {{ channel.label }}
+              </span>
+            </app-button-link>
+          }
+        </app-empty-state>
       }
-    </app-empty-state>
+      @case ("loading") {
+        <!-- TODO: i18n -->
+        <p role="status" class="text-xl">Loading the events…</p>
+      }
+      @default {
+        <!-- An error, trying again after one ("reloading"), or no backend ("idle") -->
+        <!-- TODO: i18n -->
+        <app-content-unavailable
+          heading="The events can't be shown right now"
+          [canRetry]="status() !== 'idle'"
+          [retrying]="status() === 'reloading'"
+          (retry)="retry()"
+        ></app-content-unavailable>
+      }
+    }
   }
 </div>

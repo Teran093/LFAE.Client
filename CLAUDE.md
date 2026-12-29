@@ -19,14 +19,14 @@ Life For All Europe (LFAE) is an evangelical Christian ministry with churches in
 
 ### Pages
 
-Public area (`public/`, routes under `/`). All of them are built. The churches come from the API;
+Public area (`public/`, routes under `/`). All of them are built. The churches and events come from the API;
 the rest comes from the old site and the colleague's (João's) port of it, migrated in Nov 2026.
 
 | Page           | Route                          | Content                                                                                                     |
 | -------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | Home           | `/`                            | Landing page and the **reference page** for the visual identity (see `DESIGN_SYSTEM.md`).                   |
 | Churches       | `/churches`, `/churches/:slug` | Country filter, an overview map (inline SVG, **no Leaflet**, no map requests to third parties), street maps |
-| Events         | `/events`, `/events/:id`       | Upcoming ministry events; past events are never shown. An event with a `churchSlug` links to its church     |
+| Events         | `/events`, `/events/:slug`     | Published events that aren't over. One held at a church links to it, and shows on the church's page too     |
 | Programs       | `/programs`                    | IVPT's programs, word for word from IVPT's English site, as `<details>` items                               |
 | CEAPE          | `/ceape`                       | Missionary training in Torres Vedras: the old site's text                                                   |
 | Resources      | `/resources`                   | Google Drive folders, in four groups. Titles as published                                                   |
@@ -46,7 +46,7 @@ Dashboard (`dashboard/`, routes under `/dashboard`, auth required):
 - Manage languages and countries.
 - Manage the invitation letters for events.
 
-Current status: the public site is built. The dashboard has its shell (sidebar, a drawer on small screens, dark mode that follows the system), a Google sign-in page, the "Languages and countries" page (everyone reads it, owners change it), the churches pages (list, form with photos, meeting types and trash), the events pages (list, form with cover, publishing, duplicating and trash), and the Users and Activity pages (owners only); the other sections are "coming soon" stand-ins. Only the languages, countries, sign-in, users and activity APIs (`LanguageService`, `CountryService`, `AuthService`, `UserService`, `ActivityService`) and the dashboard's churches and events ones are wired up, plus the public churches: the public site's events and the other content come from static data in services (see [Data access](#data-access)). Open tasks before launch (João) and the pages still to review (Isaac) are in [PENDING.md](PENDING.md). The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
+Current status: the public site is built. The dashboard has its shell (sidebar, a drawer on small screens, dark mode that follows the system), a Google sign-in page, the "Languages and countries" page (everyone reads it, owners change it), the churches pages (list, form with photos, meeting types and trash), the events pages (list, form with cover, publishing, duplicating and trash), and the Users and Activity pages (owners only); the other sections are "coming soon" stand-ins. Only the languages, countries, sign-in, users and activity APIs (`LanguageService`, `CountryService`, `AuthService`, `UserService`, `ActivityService`) and the dashboard's churches and events ones are wired up, plus the public churches and events: the public site's other content comes from static data in services (see [Data access](#data-access)). Open tasks before launch (João) and the pages still to review (Isaac) are in [PENDING.md](PENDING.md). The domain names used in code and the API are in English (`event`, `church`, `language`, `country`, `invitationLetter`, `offering`).
 
 ### Audience and design direction
 
@@ -127,20 +127,21 @@ Services use `httpResource` for reads and `HttpClient` for writes, then call `.r
 
 **Dashboard pages that show a list** call [`reloadOnReturn(resource, …)`](src/app/shared/utils/reload-on-return.ts) in the constructor: coming back to the tab after a minute or more loads the list again, and a failed reload keeps the old one. Never on data being edited in the page (e.g. `DashboardChurchPage`): it would replace what was typed.
 
-**Public pages on the API** (`ChurchService` is the reference):
+**Public pages on the API** (`ChurchService` and `EventService` are the reference):
 
 - The server renders them with the API's answer. The browser reuses it only if its URL is in the `filter` of `withHttpTransferCacheOptions` ([app.config.ts](src/app/app.config.ts)): the API marks every answer as not cacheable. Add only public URLs whose answer is the same for everyone.
-- Prerendered pages (Contact us) must not ask at build time: the answer would stay in the page until the next build (see `isBuildTime`).
+- Prerendered pages (Contact us) must not ask at build time: the answer would stay in the page until the next build (see [`injectIsBuildTime`](src/app/shared/utils/build-time.ts)).
 - When the API fails, show `app-content-unavailable` (the server answers 503), never the 404 page.
+- The Worker may keep an answer for a day, so what expires is checked again on the page: `EventService` hides the events that ended since (the day ends in Lisbon, as in the API), and their pages show the 404.
 - Street maps are fixed images, listed in [churches.ts](src/app/shared/utils/churches.ts) with the point they were drawn around. A church that has moved shows none.
 
-**Content without an API yet** (events, programs, resources, offerings, photo albums): an English-only interface in `core/models/` and a `@Service()` in `core/services/` that exposes a typed static array as signals, marked `// TODO: replace with the API (httpResource)`. Components only talk to the service, so swapping in the API later doesn't touch them. `EventService` is the reference: it hides past events, and sample entries (`sample: true`) only show in dev mode. Compute dates in services, never with `new Date()` in templates.
+**Content without an API yet** (programs, resources, offerings, photo albums): an English-only interface in `core/models/` and a `@Service()` in `core/services/` that exposes a typed static array as signals, marked `// TODO: replace with the API (httpResource)`. Components only talk to the service, so swapping in the API later doesn't touch them. `ProgramService` is the reference. Compute dates in services, never with `new Date()` in templates.
 
 ### The Worker and the API
 
 [api-proxy.ts](src/server/api-proxy.ts) runs in the Cloudflare Worker and sends `/api/**` to LFAE.Api on Cloud Run (`API_ORIGIN` in [wrangler.jsonc](wrangler.jsonc)), with the secret `API_WORKER_SECRET`. `ng serve` doesn't use it.
 
-- **Public answers are kept in Workers KV** (`API_CACHE`): today the churches list and each church. A new public endpoint goes in `CACHEABLE`, and only if its answer is the same for everyone.
+- **Public answers are kept in Workers KV** (`API_CACHE`): today the lists of churches and events, and each church and event. A new public endpoint goes in `CACHEABLE`, and only if its answer is the same for everyone.
 - **Any write empties the cache**, except those in `PRIVATE_WRITES`. The change can take up to a minute to show everywhere. People signed in to the dashboard never get a kept answer.
 - **While rendering a page**, a Worker can't call its own address: [SsrApiBackend](src/server/ssr-api-backend.ts) calls the proxy's code directly.
 - To try it: put `API_ORIGIN` and `API_WORKER_SECRET` in `.dev.vars` (a local or mock API, never production's secret), `pnpm build`, then `npx wrangler dev`.
@@ -177,7 +178,7 @@ The API writes an activity log (sign-ins and every change made in the dashboard)
 - **Trash and covers in the dashboard:** a trash page is `app-trash-view` with its `TrashConfig`; `app-move-to-trash-dialog` asks before moving a church or an event there; `app-cover-card` shows a cover with its buttons (`ChurchPhotos` and `EventCover` save it). The previews in `app-photo-framing-dialog` copy the shapes and veils of the compact header and of `app-event-card`: change them together.
 - **Overlays**: `[appOverlay]="templateRef"` ([overlay.directive.ts](src/app/shared/directives/overlay.directive.ts)) wraps CDK Overlay for menus, selects and popovers. It supports click or hover, positioning, Escape/outside-click close, focus return and enter/leave transitions. Panels of links need `[panelInTabOrder]="true"` (so the keyboard reaches them) and a named `<nav>` inside (CDK renders them at the end of `<body>`, outside the landmarks).
 - **Focus rings:** `.ctrl-*` controls, `.text-link` and `.prose` links draw their own. Any other link or button gets the `focus-ring` utility (navy, on light backgrounds) or `focus-ring-on-dark` (light gold, on navy). Never leave the browser's default: it is hard to see on navy.
-- **Inner pages** start with `app-page-header` (breadcrumbs, the `<h1>`, intro, optional photo; as tall as the home hero, or shorter with `[compact]="true"` on pages whose content visitors come straight for, like the churches). Long text goes in `<div class="prose">`, questions in `app-faq`, empty lists in `app-empty-state`, photos to see larger in `app-photo-viewer` (full screen, with zoom), covers from the dashboard with `[appPhotoFraming]="photo.framing"` (shows the part chosen in `app-photo-framing-dialog`; its previews copy the veil and shape of the compact header), links outside running text in `app-text-link` (it handles new tabs, `mailto:`/`tel:` and the 44px target). All of them can be seen on `/dashboard/demo`. The visual rules taken from the home (bands, cards, panels, spacing) are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md); the shared classes are in `components.css`.
+- **Inner pages** start with `app-page-header` (breadcrumbs, the `<h1>`, intro, optional photo; as tall as the home hero, or shorter with `[compact]="true"` on pages whose content visitors come straight for, like the churches and each event). Long text goes in `<div class="prose">`, questions in `app-faq`, empty lists in `app-empty-state`, photos to see larger in `app-photo-viewer` (full screen, with zoom), covers from the dashboard with `[appPhotoFraming]="photo.framing"` (shows the part chosen in `app-photo-framing-dialog`; its previews copy the veil and shape of the compact header), links outside running text in `app-text-link` (it handles new tabs, `mailto:`/`tel:` and the 44px target). All of them can be seen on `/dashboard/demo`. The visual rules taken from the home (bands, cards, panels, spacing) are in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md); the shared classes are in `components.css`.
 
 ### Animation and carousels
 

@@ -23,27 +23,33 @@ export function mainMeetings(meetings: Meeting[]): Meeting[] {
   return (onSunday.length ? onSunday : meetings).slice(0, 2);
 }
 
+/** What the map links need to know about a place. */
+export type MapPlace = Pick<
+  ChurchSummary,
+  'name' | 'address' | 'city' | 'country' | 'latitude' | 'longitude'
+>;
+
 /** Directions in Google Maps: to the exact position, or else to the address. */
-export function googleMapsUrl(church: ChurchSummary): string {
-  const place = positionOf(church) ?? encodeURIComponent(addressOf(church));
-  return `https://www.google.com/maps?q=${place}`;
+export function googleMapsUrl(place: MapPlace): string {
+  const query = positionOf(place) ?? encodeURIComponent(addressOf(place));
+  return `https://www.google.com/maps?q=${query}`;
 }
 
-/** Directions in Apple Maps, with the church's name as the pin label when its position is known. */
-export function appleMapsUrl(church: ChurchSummary): string {
-  const position = positionOf(church);
+/** Directions in Apple Maps, with the place's name as the pin label when its position is known. */
+export function appleMapsUrl(place: MapPlace): string {
+  const position = positionOf(place);
   if (position === null) {
-    return `https://maps.apple.com/?q=${encodeURIComponent(addressOf(church))}`;
+    return `https://maps.apple.com/?q=${encodeURIComponent(addressOf(place))}`;
   }
-  return `https://maps.apple.com/?ll=${position}&q=${encodeURIComponent(church.name)}`;
+  return `https://maps.apple.com/?ll=${position}&q=${encodeURIComponent(place.name)}`;
 }
 
-function positionOf({ latitude, longitude }: ChurchSummary): string | null {
+function positionOf({ latitude, longitude }: MapPlace): string | null {
   return latitude === null || longitude === null ? null : `${latitude},${longitude}`;
 }
 
-function addressOf(church: ChurchSummary): string {
-  return [church.address, church.city, church.country.name].filter(Boolean).join(', ');
+function addressOf(place: MapPlace): string {
+  return [place.address, place.city, place.country.name].filter(Boolean).join(', ');
 }
 
 /** The street maps in `public/images/churches/maps/<slug>.webp`, with the point at their centre. */

@@ -100,7 +100,7 @@ Treatments on the home:
 | Panel             | `rounded-3xl bg-primary/5 ring-1 ring-primary/10 p-8 md:p-12` (resources)                                                                                                                                                               |
 | Icon tile         | `rounded-2xl bg-white text-tertiary shadow-md ring-1 ring-primary/10`, 64–80 px, icon 36 px                                                                                                                                             |
 | Pills             | `rounded-full px-3 py-1 font-semibold`: outline `ring-1 ring-surface/40` on navy, current one filled `bg-tertiary-light text-primary`                                                                                                   |
-| Poster card       | `app-event-card`: photo, navy veil, date badge `bg-primary/90 rounded-xl`, gold status                                                                                                                                                  |
+| Poster card       | `app-event-card`: photo, navy veil, date badge `bg-primary/90 rounded-xl`, gold status; the faint crown when it has no photo                                                                                                            |
 | Carousel          | `app-carousel` with previous/next buttons, static row from `lg`                                                                                                                                                                         |
 | Polaroid          | `rounded-md bg-white p-2.5 pb-8 shadow-xl ring-1 ring-primary/5`, slight tilt (−4°…+5°), straightens and lifts on hover                                                                                                                 |
 | Nav link          | Manrope semibold `text-lg`, gold underline that scales in from the left on hover / current page (300 ms)                                                                                                                                |
@@ -155,7 +155,7 @@ content is visible from the first paint (GSAP only animates **from** hidden).
 - Motion in `src/styles/utilities.css` (`.anim-photo-zoom`) and
   `src/app/shared/utils/motion.ts` (`driftOnScroll`).
 - Components: `app-page-header` (the inner-page version of the hero; `compact` on the churches
-  pages, so what visitors come for shows at once), `app-photo-viewer`, `appPhotoFraming` (the part of a cover chosen in the
+  pages and each event's, so what visitors come for shows at once), `app-photo-viewer`, `appPhotoFraming` (the part of a cover chosen in the
   dashboard), `app-button(-link)`,
   `app-event-card`, `app-carousel`, `app-faq`, `app-empty-state`, `app-copy-button`,
   `app-legal-layout`.

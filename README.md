@@ -17,7 +17,7 @@ The application has two areas:
 | ------------- | ------------------------------ | --------------------------------------------------------- |
 | Home          | `/`                            | Ministry landing page                                     |
 | Churches      | `/churches`, `/churches/:slug` | Church directory with a map, directions and meeting times |
-| Events        | `/events`, `/events/:id`       | Upcoming events of the ministry and its churches          |
+| Events        | `/events`, `/events/:slug`     | Upcoming events of the ministry and its churches          |
 | Programs      | `/programs`                    | The programs of the Instituto Vida Para Todos             |
 | CEAPE         | `/ceape`                       | The ministry's missionary training centre                 |
 | Resources     | `/resources`                   | Downloadable material in Google Drive                     |

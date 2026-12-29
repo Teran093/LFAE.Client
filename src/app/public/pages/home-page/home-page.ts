@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { EventService } from '../../../core/services/event.service';
 import { HomeEvents } from './sections/home-events/home-events';
 import { HomeGive } from './sections/home-give/home-give';
 import { HomeHero } from './sections/home-hero/home-hero';
@@ -24,4 +25,8 @@ import { HomeVision } from './sections/home-vision/home-vision';
   styleUrl: './home-page.css',
   templateUrl: './home-page.html',
 })
-export class HomePage {}
+export class HomePage {
+  private readonly events = inject(EventService);
+  /** The section is created once there are events: its animation looks for their cards only then. */
+  protected readonly hasEvents = computed(() => this.events.upcoming().length > 0);
+}

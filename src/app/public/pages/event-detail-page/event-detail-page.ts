@@ -2,56 +2,86 @@ import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
-import { TextLink } from '../../../shared/components/text-link/text-link';
 import { map } from 'rxjs';
-import { RegistrationStatus } from '../../../core/models/ministry-event';
-import { ChurchService } from '../../../core/services/church.service';
+import { AppError } from '../../../core/errors/app-error';
+import { EventDetail, RegistrationStatus } from '../../../core/models/event';
 import { EventService } from '../../../core/services/event.service';
 import { ButtonLink } from '../../../shared/components/button-link/button-link';
-import { PageHeader } from '../../../shared/components/page-header/page-header';
+import { ContentUnavailable } from '../../../shared/components/content-unavailable/content-unavailable';
+import { PageHeader, PageHeaderImage } from '../../../shared/components/page-header/page-header';
+import { TextLink } from '../../../shared/components/text-link/text-link';
 import { IconDirective } from '../../../shared/directives/icon.directive';
+import { appleMapsUrl, googleMapsUrl } from '../../../shared/utils/churches';
 import { formatDateRange } from '../../../shared/utils/dates';
+import { eventMapPlace, formatEventTimes } from '../../../shared/utils/events';
 import { NotFoundPage } from '../not-found-page/not-found-page';
 
+/** Under the word "Registration". */
 // TODO: i18n
-const STATUS_LABELS: Record<RegistrationStatus, string> = {
-  open: 'Registration open',
-  'coming-soon': 'Registration coming soon',
-  closed: 'Registration closed',
+const REGISTRATION: Record<RegistrationStatus, string> = {
+  not_needed: 'Not needed',
+  coming_soon: 'Coming soon',
+  open: 'Open',
+  closed: 'Closed',
 };
 
-/** One upcoming event: photo, dates, place, registration. Past or unknown events show the 404. */
+/** One upcoming event: when and where in the header, then its details. Past ones show the 404. */
 @Component({
-  imports: [PageHeader, ButtonLink, IconDirective, TextLink, NotFoundPage],
+  imports: [PageHeader, ButtonLink, ContentUnavailable, IconDirective, TextLink, NotFoundPage],
   selector: 'app-event-detail-page',
   styleUrl: './event-detail-page.css',
   templateUrl: './event-detail-page.html',
 })
 export class EventDetailPage {
-  private readonly events = inject(EventService);
-  private readonly churches = inject(ChurchService);
-  private readonly id = toSignal(
-    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('id') ?? '')),
+  private readonly service = inject(EventService);
+  private readonly slug = toSignal(
+    inject(ActivatedRoute).paramMap.pipe(map((params) => params.get('slug') ?? '')),
     { initialValue: '' },
   );
 
-  protected readonly event = computed(() => this.events.find(this.id()));
-  protected readonly church = computed(() => {
-    const slug = this.event()?.churchSlug;
-    return slug ? this.churches.find(slug) : undefined;
+  private readonly detail = this.service.detailResource(this.slug);
+  protected readonly status = this.detail.status;
+
+  /** The API's answer, or what the list knows while the rest (its description) arrives. */
+  private readonly answer = computed<EventDetail | undefined>(() => {
+    if (this.detail.hasValue()) {
+      return this.detail.value();
+    }
+    const known = this.status() === 'loading' ? this.service.find(this.slug()) : undefined;
+    return known && { ...known, description: [] };
+  });
+  private readonly isOver = computed(() => {
+    const event = this.answer();
+    return event !== undefined && this.service.isOver(event);
+  });
+  protected readonly event = computed(() => (this.isOver() ? undefined : this.answer()));
+  /** It is over, or the API answered that there is no such event, instead of failing. */
+  protected readonly isNotFound = computed(() => {
+    const error = this.detail.error();
+    return this.isOver() || (error instanceof AppError && error.httpStatus === 404);
+  });
+
+  protected readonly headerImage = computed<PageHeaderImage | undefined>(() => {
+    const cover = this.event()?.cover;
+    return cover ? { src: cover.url, alt: cover.alt, framing: cover.framing } : undefined;
   });
   protected readonly dates = computed(() => {
     const event = this.event();
     return event ? formatDateRange(event.startDate, event.endDate) : '';
   });
-  protected readonly status = computed(() => {
+  protected readonly times = computed(() => {
     const event = this.event();
-    return event ? STATUS_LABELS[event.status] : '';
+    return event ? formatEventTimes(event) : null;
   });
-  /** The button only makes sense while people can actually register. */
-  protected readonly registrationUrl = computed(() => {
+  protected readonly registration = computed(() => {
     const event = this.event();
-    return event?.status === 'open' ? event.registrationUrl : undefined;
+    return event ? REGISTRATION[event.registration] : '';
+  });
+  /** The links to the maps, when the place is known well enough. */
+  protected readonly directions = computed(() => {
+    const event = this.event();
+    const place = event && eventMapPlace(event);
+    return place ? { google: googleMapsUrl(place), apple: appleMapsUrl(place) } : null;
   });
   protected readonly crumbs = [{ label: 'Events', link: '/events' }]; // TODO: i18n
 
@@ -59,9 +89,13 @@ export class EventDetailPage {
     // The route title can't know the event's name, so it is set here
     const title = inject(Title);
     effect(() => {
-      const event = this.event();
+      const fallback = this.isNotFound() ? 'Page not found' : 'Event';
       // TODO: i18n
-      title.setTitle(`${event ? event.title : 'Page not found'} | Life For All Europe`);
+      title.setTitle(`${this.event()?.title ?? fallback} | Life For All Europe`);
     });
+  }
+
+  protected retry(): void {
+    this.detail.reload();
   }
 }

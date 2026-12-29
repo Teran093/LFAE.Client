@@ -27,8 +27,8 @@ export interface Background {
   waitUntil(work: Promise<unknown>): void;
 }
 
-/** Public answers, the same for every visitor: the churches list and each church's page. */
-const CACHEABLE = /^\/api\/churches(\/[^/]{1,200})?$/;
+/** Public answers, the same for every visitor: the lists of churches and events, and each one's page. */
+const CACHEABLE = /^\/api\/(churches|events)(\/[^/]{1,200})?$/;
 /** Writes that change nothing the public site shows. Any other one empties the cache. */
 const PRIVATE_WRITES = /^\/api\/(logout|me|oauth2|login|dashboard\/users)(\/|$)/;
 /** A safety net: a change made directly in the database shows up within a day. */

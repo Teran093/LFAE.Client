@@ -52,7 +52,12 @@ Checked for serious errors before the merge (AXE, console errors, sideways scrol
 keyboard). Still to do: look at each one in the browser, read its code and adjust it to taste.
 
 - [ ] Home and its 8 sections
-- [ ] Events and event detail
+- [ ] Events and event detail. **Isaac reviews the branch `dev-public-events` before its PR is opened**
+      (2026-12-29): the events come from the API now, with a new event page. Try it with the real API
+      (so far only a mock one was used): publish an event, with and without a cover, and look at the
+      home, `/events`, its page and its church's page
+- [ ] Decide what to do with the 8 city photos in `public/images/events/` that no page uses any more
+      (all but `header.webp`): delete them, or keep them as covers
 - [ ] Churches (with `churches-map`) and church detail. Their design was redone on 2026-12-28 (by
       country, photos, header with the meeting times, photo viewer): look at them again together with
       the events pages
@@ -113,6 +118,3 @@ tokens and the measured contrast are in "Dark mode (plan)" in [DESIGN_SYSTEM.md]
 - [ ] **Use `app-text-field`, `app-radio-group` and `app-field-message` in the older forms.** The
       events form has them; the "Add user" dialog (`user-form-dialog`) and the church form still
       write each label, box and error by hand.
-- [ ] **Put the public site's events on the API.** Until then, publishing an event in the dashboard
-      doesn't show it on the website. The event page needs the compact header (`[compact]="true"`):
-      the previews of the cover in the dashboard already show that one.

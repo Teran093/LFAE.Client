@@ -1,10 +1,6 @@
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import {
-  DashboardEvent,
-  DashboardEventSummary,
-  RegistrationStatus,
-} from '../../../core/models/dashboard-event';
+import { DashboardEvent, DashboardEventSummary } from '../../../core/models/dashboard-event';
 import { AuthService } from '../../../core/services/auth.service';
 import { DashboardEventService } from '../../../core/services/dashboard-event.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -13,6 +9,7 @@ import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { formatDateRange } from '../../../shared/utils/dates';
+import { REGISTRATION_LABELS } from '../../../shared/utils/events';
 import { reloadOnReturn } from '../../../shared/utils/reload-on-return';
 import { canTrashEvents } from '../../../shared/utils/roles';
 import { searchText } from '../../../shared/utils/search-text';
@@ -21,15 +18,6 @@ import { DuplicateEventDialog } from '../../components/duplicate-event-dialog/du
 import { MoveToTrashDialog } from '../../components/move-to-trash-dialog/move-to-trash-dialog';
 
 type Period = 'upcoming' | 'past';
-
-/** Said only when people have to register. */
-// TODO: i18n
-const REGISTRATION_LABELS: Record<RegistrationStatus, string | null> = {
-  not_needed: null,
-  coming_soon: 'Registration coming soon',
-  open: 'Registration open',
-  closed: 'Registration closed',
-};
 
 /** The ministry's events, drafts and past ones too. Every signed-in user adds and changes them. */
 @Component({

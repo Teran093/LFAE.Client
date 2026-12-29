@@ -55,7 +55,7 @@
   }
 
   /* Slightly zoomed in at rest, so the hover can zoom out */
-  :host ::ng-deep .events-carousel .event-photo img {
+  :host ::ng-deep .events-carousel .event-zoom {
     scale: 1.08;
     transition: scale 0.7s cubic-bezier(0.33, 1, 0.68, 1);
   }
@@ -64,7 +64,7 @@
     transition: scale 0.5s cubic-bezier(0.33, 1, 0.68, 1);
   }
 
-  :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-photo img {
+  :host ::ng-deep .events-carousel app-event-card:is(:hover, :focus-within) .event-zoom {
     scale: 1;
   }
   /* Shorter veil: the top of the photo clears up, the text below stays on dark navy */
