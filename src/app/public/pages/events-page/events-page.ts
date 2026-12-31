@@ -3,14 +3,14 @@ import { EventService } from '../../../core/services/event.service';
 import { ButtonLink } from '../../../shared/components/button-link/button-link';
 import { ContentUnavailable } from '../../../shared/components/content-unavailable/content-unavailable';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
-import { EventCard } from '../../../shared/components/event-card/event-card';
 import { PageHeader, PageHeaderImage } from '../../../shared/components/page-header/page-header';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { SOCIAL_LINKS } from '../../layout/site-links';
+import { EventRow } from './sections/event-row/event-row';
 
-/** Every upcoming event as a poster. When there are none, it points to the ministry's channels. */
+/** Every upcoming event with a large photo. When there are none, it points to the ministry's channels. */
 @Component({
-  imports: [PageHeader, EventCard, EmptyState, ContentUnavailable, ButtonLink, IconDirective],
+  imports: [PageHeader, EventRow, EmptyState, ContentUnavailable, ButtonLink, IconDirective],
   selector: 'app-events-page',
   styleUrl: './events-page.css',
   templateUrl: './events-page.html',

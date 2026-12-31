@@ -14,6 +14,16 @@ const MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 });
 
+const LONG_MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const DAY_MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
 const WEEKDAY_FORMAT = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' });
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -39,6 +49,29 @@ export function formatDateRange(start: string, end?: string | null): string {
     return DATE_FORMAT.format(startDate);
   }
   return DATE_FORMAT.formatRange(startDate, new Date(end));
+}
+
+/**
+ * The days of an event to show large, apart from the month: "14–17" and "May 2027". From one month to
+ * another they need the months too: "30 Nov – 2 Dec" and "2026" (`isLong`, for a smaller text).
+ */
+export function shortDateRange(
+  start: string,
+  end?: string | null,
+): { days: string; month: string; isLong: boolean } {
+  const from = new Date(start);
+  const to = new Date(end || start);
+  const month = LONG_MONTH_FORMAT.format(from);
+  if (month === LONG_MONTH_FORMAT.format(to)) {
+    const [first, last] = [DAY_FORMAT.format(from), DAY_FORMAT.format(to)];
+    return { days: first === last ? first : `${first}–${last}`, month, isLong: false };
+  }
+  const [firstYear, lastYear] = [from.getUTCFullYear(), to.getUTCFullYear()];
+  return {
+    days: `${DAY_MONTH_FORMAT.format(from)} – ${DAY_MONTH_FORMAT.format(to)}`,
+    month: firstYear === lastYear ? `${firstYear}` : `${firstYear} – ${lastYear}`,
+    isLong: true,
+  };
 }
 
 /**

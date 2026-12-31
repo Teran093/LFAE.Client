@@ -1,0 +1,119 @@
+<article
+  class="event-row relative grid gap-x-12 gap-y-6 lg:items-center xl:gap-x-16"
+  [class]="
+    reversed()
+      ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)]'
+      : 'lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]'
+  "
+>
+  <div class="event-frame relative" [class.lg:order-last]="reversed()">
+    <!-- Always the same shape (COVER_RATIOS.list), so it looks as in the dashboard's preview -->
+    <div class="event-window relative isolate aspect-3/2 overflow-hidden rounded-3xl bg-primary">
+      <div class="event-depth relative size-full">
+        @if (event().cover; as cover) {
+          <!-- The hover has its own layer: the photo's "scale" is the framing's -->
+          <div class="event-zoom absolute inset-0">
+            <img
+              appPhotoLoading
+              #photo="photoLoading"
+              [ngSrc]="cover.url"
+              fill
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              [alt]="cover.alt"
+              class="object-cover"
+              [appPhotoFraming]="cover.framing"
+            />
+          </div>
+          @if (photo.loading()) {
+            <div aria-hidden="true" class="photo-loading absolute inset-0 text-surface"></div>
+          }
+        } @else {
+          <div class="grid size-full place-items-center">
+            <img
+              ngSrc="/images/brand/lfae-crown-white.webp"
+              width="1024"
+              height="613"
+              sizes="30vw"
+              alt=""
+              class="h-auto w-2/5 opacity-40"
+            />
+          </div>
+        }
+      </div>
+      <!-- Not for the keyboard or screen readers: the title is the same link -->
+      <a
+        [routerLink]="['/events', event().slug]"
+        tabindex="-1"
+        aria-hidden="true"
+        class="event-photo-link absolute inset-0"
+      ></a>
+    </div>
+    <p class="date-notch" [class.is-end]="!reversed()">
+      <span
+        class="block font-display leading-none font-extrabold tracking-tight whitespace-nowrap"
+        [class]="days().isLong ? 'text-2xl sm:text-4xl' : 'text-5xl sm:text-6xl'"
+        >{{ days().days }}</span
+      >
+      <!-- The space keeps both parts apart for screen readers -->
+      {{ " " }}
+      <span class="block font-display text-lg font-bold text-tertiary sm:text-xl">{{
+        days().month
+      }}</span>
+    </p>
+  </div>
+
+  <div class="flex flex-col items-start gap-4">
+    <h3 class="text-3xl sm:text-4xl">
+      <a [routerLink]="['/events', event().slug]" class="event-title focus-ring rounded-sm">{{
+        event().title
+      }}</a>
+    </h3>
+    @if (event().summary) {
+      <p class="max-w-prose">{{ event().summary }}</p>
+    }
+    <div class="flex flex-col gap-2">
+      @if (times()) {
+        <p class="flex items-start gap-2">
+          <span appIcon="phosphorClock" [size]="22" class="mt-1 shrink-0 text-tertiary"></span>
+          {{ times() }}
+        </p>
+      }
+      <p class="flex items-start gap-2">
+        <span appIcon="phosphorMapPin" [size]="22" class="mt-1 shrink-0 text-tertiary"></span>
+        {{ place() }}
+      </p>
+      @if (status()) {
+        <p class="flex items-start gap-2">
+          <span
+            [appIcon]="event().registration === 'open' ? 'phosphorCheckCircle' : 'phosphorInfo'"
+            [size]="22"
+            class="mt-1 shrink-0 text-tertiary"
+          ></span>
+          {{ status() }}
+        </p>
+      }
+    </div>
+    <!-- TODO: i18n -->
+    <div class="flex flex-wrap gap-3 pt-2">
+      @if (event().registrationUrl; as url) {
+        <app-button-link
+          [link]="url"
+          [srText]="'for ' + event().title"
+          size="large"
+          rounded="medium"
+        >
+          Register
+        </app-button-link>
+      }
+      <app-button-link
+        [link]="'/events/' + event().slug"
+        [srText]="'of ' + event().title"
+        size="large"
+        rounded="medium"
+        [outline]="true"
+      >
+        See details
+      </app-button-link>
+    </div>
+  </div>
+</article>

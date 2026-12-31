@@ -8,10 +8,10 @@ export const CENTRED: ImageFraming = { focusX: 50, focusY: 50, zoom: 1 };
 export const MAX_FRAMING_ZOOM = 2;
 
 /**
- * The shapes (width / height) a cover is shown in: the header of its page, and its photo in the list
- * of churches or of events (`app-event-card`).
+ * The shapes (width / height) a cover is shown in: the header of its page, its photo in the list of
+ * churches or of events, and the event cards of the home and the church pages (`app-event-card`).
  */
-export const COVER_RATIOS = { computer: 8 / 3, phone: 4 / 5, list: 3 / 2, eventList: 4 / 5 };
+export const COVER_RATIOS = { computer: 8 / 3, phone: 4 / 5, list: 3 / 2, eventCard: 4 / 5 };
 
 /** The photo's size in a box it covers, where 1 is the box's own side: 1.5 hides a third of it. */
 export function coveredSize(photoRatio: number, boxRatio: number, zoom: number): Size {

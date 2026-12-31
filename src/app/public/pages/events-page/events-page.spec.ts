@@ -3,6 +3,7 @@ import { ApplicationRef, RESPONSE_INIT } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { appConfig } from '../../../app.config';
 import { API_BASE_URL } from '../../../core/tokens/api-base-url';
+import { loadGsap } from '../../../shared/utils/gsap';
 import { EventsPage } from './events-page';
 
 const URL = '/api/events';
@@ -32,6 +33,11 @@ describe('EventsPage', () => {
       ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as never;
   });
 
+  // The pages load GSAP by themselves: ending before it arrives is an error in Vitest
+  afterAll(async () => {
+    await loadGsap();
+  });
+
   function open(apiBaseUrl: string | null = ''): void {
     response = {};
     TestBed.configureTestingModule({
@@ -58,7 +64,7 @@ describe('EventsPage', () => {
     expect(page.querySelector('[role="status"]')!.textContent).toContain('Loading the events');
     backend.expectOne(URL).flush([EVENT, { ...EVENT, slug: 'other' }]);
     await settle();
-    const links = [...page.querySelectorAll('app-event-card h3 a')];
+    const links = [...page.querySelectorAll('app-event-row h3 a')];
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '/events/conference-2099',
       '/events/other',
@@ -87,7 +93,7 @@ describe('EventsPage', () => {
     TestBed.tick();
     backend.expectOne(URL).flush([EVENT]);
     await settle();
-    expect(page.querySelectorAll('app-event-card')).toHaveLength(1);
+    expect(page.querySelectorAll('app-event-row')).toHaveLength(1);
   });
 
   it('offers no retry without a backend', async () => {

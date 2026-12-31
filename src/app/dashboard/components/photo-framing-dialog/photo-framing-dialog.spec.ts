@@ -76,6 +76,14 @@ describe('PhotoFramingDialog', () => {
     }
   });
 
+  it("shows an event's cover in its card and in the list too", () => {
+    open();
+    fixture.componentRef.setInput('subject', 'event');
+    fixture.detectChanges();
+    const names = [...host.querySelectorAll('figcaption')].map((name) => name.textContent);
+    expect(names).toEqual(['Computer', 'Phone', 'Home page', 'List of events']);
+  });
+
   it('moves the photo with the hand, only to the sides that hide something', () => {
     open();
     // The phone hides the photo's sides, and the computer its top and bottom
