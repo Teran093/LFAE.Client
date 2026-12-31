@@ -6,6 +6,7 @@ import { ActivatedRoute, convertToParamMap, ParamMap } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { appConfig } from '../../../app.config';
 import { API_BASE_URL } from '../../../core/tokens/api-base-url';
+import { loadGsap } from '../../../shared/utils/gsap';
 import { EventDetailPage } from './event-detail-page';
 
 const LIST = '/api/events';
@@ -53,6 +54,11 @@ describe('EventDetailPage', () => {
     // jsdom has none and GSAP asks for it; "no match" runs no animation
     window.matchMedia ??= () =>
       ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as never;
+  });
+
+  // The pages load GSAP by themselves: ending before it arrives is an error in Vitest
+  afterAll(async () => {
+    await loadGsap();
   });
 
   beforeEach(() => {

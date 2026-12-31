@@ -1,5 +1,7 @@
 import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { AppError } from '../../../core/errors/app-error';
 import { DashboardEvent, DashboardEventSummary } from '../../../core/models/dashboard-event';
 import { AuthService } from '../../../core/services/auth.service';
 import { DashboardEventService } from '../../../core/services/dashboard-event.service';
@@ -42,7 +44,8 @@ export class DashboardEventsPage {
   private readonly notifications = inject(NotificationService);
   private readonly searchBox = viewChild<ElementRef<HTMLInputElement>>('searchBox');
 
-  protected readonly events = inject(DashboardEventService).events;
+  private readonly eventService = inject(DashboardEventService);
+  protected readonly events = this.eventService.events;
 
   protected readonly isOwner = computed(() => this.auth.user()?.role === 'owner');
   protected readonly canTrash = computed(() => canTrashEvents(this.auth.user()?.role));
@@ -52,6 +55,11 @@ export class DashboardEventsPage {
    * the objects, not their ids: a new list brings new objects, so a restored event shows again.
    */
   private readonly gone = signal<readonly DashboardEventSummary[]>([]);
+
+  /** Published or taken off here: shown at once. By object too, so a new list wins over it. */
+  private readonly changed = signal<ReadonlyMap<DashboardEventSummary, boolean>>(new Map());
+  /** Ids of the events waiting for the API's answer. */
+  private readonly saving = new Set<string>();
 
   /** The events, or none while loading or after an error (value() throws in that state). */
   protected readonly list = computed(() => {
@@ -78,6 +86,8 @@ export class DashboardEventsPage {
       .filter((event) => event.over === (this.period() === 'past') && matches(event, query))
       .map((event) => ({
         ...event,
+        source: event,
+        published: this.isPublished(event),
         days: formatDateRange(event.startDate, event.endDate ?? undefined),
         registrationLabel: REGISTRATION_LABELS[event.registration],
       }));
@@ -100,6 +110,39 @@ export class DashboardEventsPage {
     this.searchBox()?.nativeElement.focus();
   }
 
+  /** Publishes an event or takes it off at once: it's easy to undo, so there is no confirmation. */
+  // TODO: i18n (messages)
+  protected async togglePublished(event: DashboardEventSummary): Promise<void> {
+    const { id, title } = event;
+    if (this.saving.has(id)) {
+      return;
+    }
+    const published = !this.isPublished(event);
+    this.saving.add(id);
+    try {
+      await firstValueFrom(this.eventService.setPublished(id, published), {
+        defaultValue: undefined,
+      });
+      this.changed.update((changes) => new Map(changes).set(event, published));
+      const now = published ? 'now on the website' : 'no longer on the website';
+      this.notifications.success(`${title} is ${now}.`);
+    } catch (error) {
+      let message = `${title} couldn't be changed. Check your connection and try again.`;
+      if (error instanceof AppError) {
+        // Shown here: the global handler must not notify again
+        error.markAsHandled();
+        if (error.code === 'RESOURCE_NOT_FOUND') {
+          message = `Someone has moved ${title} to the trash.`;
+        }
+      }
+      this.notifications.showError(message);
+      // Someone else may have changed it meanwhile
+      this.events.reload();
+    } finally {
+      this.saving.delete(id);
+    }
+  }
+
   protected askToMove({ id, title }: DashboardEventSummary): void {
     this.trashDialog()?.open({ id, name: title });
   }
@@ -116,6 +159,10 @@ export class DashboardEventsPage {
     // TODO: i18n
     this.notifications.success(`This is the copy of ${translations[0]?.title}. It is a draft.`);
     void this.router.navigate(['/dashboard/events', id]);
+  }
+
+  private isPublished(event: DashboardEventSummary): boolean {
+    return this.changed().get(event) ?? event.published;
   }
 }
 

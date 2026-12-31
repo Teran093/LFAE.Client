@@ -6,6 +6,7 @@ import { ActivatedRoute, convertToParamMap, ParamMap } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { appConfig } from '../../../app.config';
 import { API_BASE_URL } from '../../../core/tokens/api-base-url';
+import { loadGsap } from '../../../shared/utils/gsap';
 import { ChurchDetailPage } from './church-detail-page';
 
 const LIST = '/api/churches';
@@ -58,6 +59,11 @@ describe('ChurchDetailPage', () => {
     // jsdom has none and GSAP asks for it; "no match" runs no animation
     window.matchMedia ??= () =>
       ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as never;
+  });
+
+  // The pages load GSAP by themselves: ending before it arrives is an error in Vitest
+  afterAll(async () => {
+    await loadGsap();
   });
 
   function open(slug: string): void {
@@ -162,7 +168,10 @@ describe('ChurchDetailPage', () => {
   });
 
   it('opens a photo of the gallery in the viewer', async () => {
-    HTMLDialogElement.prototype.showModal = vi.fn();
+    // It stays for the specs that run after this one, so it has to open the dialog
+    HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    });
     await setUp({ gallery: [photo('one'), photo('two')] });
     page.querySelectorAll<HTMLButtonElement>('[aria-labelledby="photos-title"] button')[1].click();
     fixture.detectChanges();

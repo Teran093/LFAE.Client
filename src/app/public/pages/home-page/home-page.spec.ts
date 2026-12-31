@@ -3,6 +3,7 @@ import { ApplicationRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { appConfig } from '../../../app.config';
 import { API_BASE_URL } from '../../../core/tokens/api-base-url';
+import { loadGsap } from '../../../shared/utils/gsap';
 import { HomePage } from './home-page';
 
 const URL = '/api/events';
@@ -35,6 +36,11 @@ describe('HomePage', () => {
     }
     window.IntersectionObserver ??= NoObserver as never;
     window.ResizeObserver ??= NoObserver as never;
+  });
+
+  // The pages load GSAP by themselves: ending before it arrives is an error in Vitest
+  afterAll(async () => {
+    await loadGsap({ splitText: true });
   });
 
   beforeEach(() => {

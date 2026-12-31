@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
+import { AppError } from '../../../core/errors/app-error';
 import { UserRole } from '../../../core/models/current-user';
 import { DashboardEventSummary } from '../../../core/models/dashboard-event';
 import { AuthService } from '../../../core/services/auth.service';
@@ -49,12 +50,17 @@ describe('DashboardEventsPage', () => {
   let page: HTMLElement;
   let reload: ReturnType<typeof vi.fn>;
   const success = vi.fn();
+  const showError = vi.fn();
+  const setPublished = vi.fn();
 
   async function setUp(
     list: DashboardEventSummary[],
     state: { error?: Error; isLoading?: boolean; role?: UserRole } = {},
   ): Promise<void> {
     reload = vi.fn();
+    success.mockClear();
+    showError.mockClear();
+    setPublished.mockReset().mockReturnValue(of(null));
     const events = {
       hasValue: () => !state.error,
       value: signal(list),
@@ -71,6 +77,7 @@ describe('DashboardEventsPage', () => {
           useValue: {
             events,
             moveToTrash: () => of(null),
+            setPublished,
             duplicate: () => of({ id: 'copy', translations: [{ title: 'Conference' }] }),
           },
         },
@@ -78,7 +85,7 @@ describe('DashboardEventsPage', () => {
           provide: AuthService,
           useValue: { user: signal({ id: '1', role: state.role ?? 'owner' }) },
         },
-        { provide: NotificationService, useValue: { success } },
+        { provide: NotificationService, useValue: { success, showError } },
       ],
     });
     fixture = TestBed.createComponent(DashboardEventsPage);
@@ -112,12 +119,73 @@ describe('DashboardEventsPage', () => {
     expect(rows()[0]).toMatch(/5\s–\s7 December 2026/);
     expect(rows()[0]).toContain('Lisboa, Portugal');
     expect(rows()[0]).toContain('Registration open');
+    expect(rows()[0]).toContain('Published');
     expect(rows()[0]).not.toContain('Draft');
     expect(rows()[1]).toContain('Draft');
     expect(rows()[1]).toContain('Church in Gijón');
     expect(page.querySelector('[data-event] a')!.getAttribute('href')).toBe(
       '/dashboard/events/Conference',
     );
+  });
+
+  function publishSwitch(title: string): HTMLButtonElement | undefined {
+    return [...page.querySelectorAll<HTMLButtonElement>('[role="switch"]')].find((b) =>
+      b.textContent!.includes(title),
+    );
+  }
+
+  it('publishes a draft from the list, and takes an event off the website', async () => {
+    await setUp(EVENTS);
+    expect(publishSwitch('Youth day')!.getAttribute('aria-checked')).toBe('false');
+    publishSwitch('Youth day')!.click();
+    await fixture.whenStable();
+    expect(setPublished).toHaveBeenLastCalledWith('Youth day', true);
+    expect(publishSwitch('Youth day')!.getAttribute('aria-checked')).toBe('true');
+    expect(rows()[1]).not.toContain('Draft');
+    expect(success).toHaveBeenLastCalledWith('Youth day is now on the website.');
+
+    publishSwitch('Conference')!.click();
+    await fixture.whenStable();
+    expect(setPublished).toHaveBeenLastCalledWith('Conference', false);
+    expect(rows()[0]).toContain('Draft');
+    expect(success).toHaveBeenLastCalledWith('Conference is no longer on the website.');
+  });
+
+  it('waits for the answer before changing the same event again', async () => {
+    await setUp(EVENTS);
+    const answer = new Subject<null>();
+    setPublished.mockReturnValue(answer);
+    publishSwitch('Youth day')!.click();
+    publishSwitch('Youth day')!.click();
+    await fixture.whenStable();
+    expect(setPublished).toHaveBeenCalledTimes(1);
+    expect(rows()[1]).toContain('Draft');
+    answer.next(null);
+    answer.complete();
+    await vi.waitFor(() => expect(rows()[1]).toContain('Published'));
+  });
+
+  it('says why when it fails, keeps the state and loads the list again', async () => {
+    await setUp(EVENTS);
+    setPublished.mockReturnValue(throwError(() => new AppError('No', 'RESOURCE_NOT_FOUND')));
+    publishSwitch('Youth day')!.click();
+    await fixture.whenStable();
+    expect(showError).toHaveBeenCalledTimes(1);
+    expect(publishSwitch('Youth day')!.getAttribute('aria-checked')).toBe('false');
+    expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers no switch once an event is over', async () => {
+    await setUp([
+      event('Old retreat', { over: true }),
+      event('Never out', { over: true, published: false }),
+    ]);
+    button('Past').click();
+    await fixture.whenStable();
+    expect(page.querySelector('[role="switch"]')).toBeNull();
+    expect(rows()[0]).toContain('Over');
+    expect(rows()[0]).not.toContain('Published');
+    expect(rows()[1]).toContain('Draft');
   });
 
   it('moves an event to the trash: it leaves the list and the focus goes to the title', async () => {

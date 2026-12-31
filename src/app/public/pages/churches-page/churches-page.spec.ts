@@ -3,6 +3,7 @@ import { ApplicationRef, RESPONSE_INIT } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { appConfig } from '../../../app.config';
 import { API_BASE_URL } from '../../../core/tokens/api-base-url';
+import { loadGsap } from '../../../shared/utils/gsap';
 import { ChurchesPage } from './churches-page';
 
 const URL = '/api/churches';
@@ -43,6 +44,11 @@ describe('ChurchesPage', () => {
     // jsdom has none and GSAP asks for it; "no match" runs no animation
     window.matchMedia ??= () =>
       ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as never;
+  });
+
+  // The pages load GSAP by themselves: ending before it arrives is an error in Vitest
+  afterAll(async () => {
+    await loadGsap();
   });
 
   function open(apiBaseUrl: string | null = ''): void {

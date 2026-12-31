@@ -73,7 +73,7 @@
             <!-- On phones the buttons go under the texts, or they would leave no room for a title -->
             <li data-event class="flex flex-wrap items-center gap-x-3 px-5 py-3 sm:flex-nowrap">
               <div
-                class="grid min-w-0 grow items-center gap-x-6 gap-y-1 md:grid-cols-[minmax(0,1fr)_16rem]"
+                class="grid min-w-0 grow items-center gap-x-6 gap-y-1 xl:grid-cols-[minmax(0,1fr)_16rem]"
               >
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-x-3">
@@ -82,9 +82,6 @@
                       class="text-link inline-flex min-h-11 items-center font-semibold wrap-break-word"
                       >{{ event.title }}</a
                     >
-                    @if (!event.published) {
-                      <span class="dash-pill dash-pill-off">Draft</span>
-                    }
                   </div>
                   <p class="text-muted wrap-break-word">
                     {{ event.church ?? event.city + ", " + event.country.name }}
@@ -97,7 +94,35 @@
                   }
                 </div>
               </div>
-              <div class="flex w-full shrink-0 justify-end sm:w-auto">
+              <div class="flex w-full shrink-0 items-center justify-end sm:w-auto">
+                <!-- On phones it goes to the left, under the texts. The fixed width keeps the switch still when the word changes -->
+                <div class="mr-auto flex w-38 items-center justify-between sm:mr-3 sm:w-44">
+                  <!-- A dot next to the word: the color is never the only sign -->
+                  <span class="inline-flex items-center gap-2">
+                    @if (event.published && !event.over) {
+                      <span aria-hidden="true" class="size-2.5 rounded-full bg-success"></span>
+                      Published
+                    } @else {
+                      <span
+                        aria-hidden="true"
+                        class="size-2.5 rounded-full border-2 border-muted"
+                      ></span>
+                      {{ event.published ? "Over" : "Draft" }}
+                    }
+                  </span>
+                  <!-- Once it is over the website doesn't show it, published or not -->
+                  @if (!event.over) {
+                    <button
+                      type="button"
+                      role="switch"
+                      class="dash-switch"
+                      [attr.aria-checked]="event.published"
+                      (click)="togglePublished(event.source)"
+                    >
+                      <span class="sr-only">{{ event.title }} published</span>
+                    </button>
+                  }
+                </div>
                 <a [routerLink]="['/dashboard/events', event.id]" class="dash-icon-button">
                   <span appIcon="tablerPencil" [size]="20"></span>
                   <span class="sr-only">Edit {{ event.title }}</span>
