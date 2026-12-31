@@ -56,8 +56,6 @@ keyboard). Still to do: look at each one in the browser, read its code and adjus
       (2026-12-29): the events come from the API now, with a new event page. Try it with the real API
       (so far only a mock one was used): publish an event, with and without a cover, and look at the
       home, `/events`, its page and its church's page
-- [ ] Decide what to do with the 8 city photos in `public/images/events/` that no page uses any more
-      (all but `header.webp`): delete them, or keep them as covers
 - [ ] Churches (with `churches-map`) and church detail. Their design was redone on 2026-12-28 (by
       country, photos, header with the meeting times, photo viewer): look at them again together with
       the events pages
