@@ -15,11 +15,22 @@
       </a>
     </div>
 
-    <!-- TODO: i18n (label) -->
-    <app-carousel class="events-carousel" label="Upcoming events" [onDark]="true" staticFrom="lg">
-      @for (event of events(); track event.slug) {
-        <app-event-card role="listitem" [event]="event"></app-event-card>
-      }
-    </app-carousel>
+    @if (events().length === 3) {
+      <!-- TODO: i18n (label) -->
+      <app-carousel class="events-carousel" label="Upcoming events" [onDark]="true" staticFrom="lg">
+        @for (event of events(); track event.slug) {
+          <app-event-card role="listitem" [event]="event"></app-event-card>
+        }
+      </app-carousel>
+    } @else {
+      <!-- One or two cards would leave half of the band empty -->
+      <ul class="flex flex-col gap-14 lg:gap-20">
+        @for (event of events(); track event.slug) {
+          <li>
+            <app-event-row [event]="event" [onDark]="true" [reversed]="$odd"></app-event-row>
+          </li>
+        }
+      </ul>
+    }
   </div>
 </section>

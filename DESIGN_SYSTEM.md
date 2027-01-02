@@ -100,8 +100,8 @@ Treatments on the home:
 | Panel             | `rounded-3xl bg-primary/5 ring-1 ring-primary/10 p-8 md:p-12` (resources)                                                                                                                                                               |
 | Icon tile         | `rounded-2xl bg-white text-tertiary shadow-md ring-1 ring-primary/10`, 64–80 px, icon 36 px                                                                                                                                             |
 | Pills             | `rounded-full px-3 py-1 font-semibold`: outline `ring-1 ring-surface/40` on navy, current one filled `bg-tertiary-light text-primary`                                                                                                   |
-| Poster card       | `app-event-card`: photo, navy veil, date badge `bg-primary/90 rounded-xl`, gold status; the faint crown when it has no photo                                                                                                            |
-| Event row         | `app-event-row` (`/events`): a large 3/2 photo with nothing over it, the days in a notch cut out of its corner, the text beside it; photos alternate sides from `lg`                                                                    |
+| Event card        | `app-event-card` (home): on navy, `border-surface/15 bg-surface/5`; the cover on top (3/2) with nothing over it, a poster (tall or wide) whole over itself out of focus, the faint crown without one; the text under it, gold status |
+| Event row         | `app-event-row` (`/events`; on navy with `onDark` in a church's page, and on the home with one or two events): the cover, large, in its own shape (posters whole, never taller than the screen) and with nothing over it; the days, large, above the title beside it; covers alternate sides from `lg`, posters from `md`                                                                    |
 | Carousel          | `app-carousel` with previous/next buttons, static row from `lg`                                                                                                                                                                         |
 | Polaroid          | `rounded-md bg-white p-2.5 pb-8 shadow-xl ring-1 ring-primary/5`, slight tilt (−4°…+5°), straightens and lifts on hover                                                                                                                 |
 | Nav link          | Manrope semibold `text-lg`, gold underline that scales in from the left on hover / current page (300 ms)                                                                                                                                |
@@ -134,9 +134,10 @@ layout's scroll area). CSS motion sits in `@media (prefers-reduced-motion: no-pr
 | Hero photo  | Slow zoom out from `scale(1.08)`                                     | CSS keyframes on load        | 8 s, `cubic-bezier(0.22, 1, 0.36, 1)`             |
 | Hero crown  | Drifts down 30 % while the hero scrolls away                         | GSAP, scrubbed ScrollTrigger | `ease: none`, from `top top` to `bottom top`      |
 | Mission     | **Signature**: words light up (muted → navy) and grow from 0.9 to 1  | GSAP SplitText, scrubbed     | stagger 0.1, `top 80%` → `bottom 45%`             |
-| Events      | Posters rise like a curtain (`clip-path` + 40 px)                    | GSAP once on scroll          | 0.9 s `power3.out`, stagger 0.12, start `top 85%` |
-| Events (lg) | Hovered poster widens, veil sinks, photo zooms out                   | CSS hover / focus            | 0.5–0.7 s `cubic-bezier(0.33, 1, 0.68, 1)`        |
-| Events page | Photos grow from 75 % as they arrive and shrink to 94 % as they go   | GSAP, scrubbed               | `ease: none`, scrub 0.4, `top bottom` → `top 40%` |
+| Events      | Cards rise like a curtain     (`clip-path` + 40 px)                    | GSAP once on scroll          | 0.9 s `power3.out`, stagger 0.12, start `top 85%` |
+| Events (lg) | Hovered card widens, photo zooms to 105 %                            | CSS hover / focus            | 0.5–0.7 s `cubic-bezier(0.33, 1, 0.68, 1)`        |
+| Events page | Photos grow from 90 % as they arrive and shrink to 94 % as they go   | GSAP, scrubbed               | `ease: none`, scrub 0.4, `top bottom` → `top 40%` |
+| Back link   | "See all events": arrow moves 4 px left, 8 px while pressed         | CSS hover / active           | 0.2 s `ease-out`                                  |
 | Event row   | Over the photo or the title: title underlined, photo zooms to 105 %  | CSS hover / focus            | 0.2–0.7 s `ease-out`                              |
 | Join        | Polaroids drop into place, then move at different depths (parallax)  | GSAP, scrubbed               | `ease: none`                                      |
 | Polaroids   | Straighten and lift 8 px on hover                                    | CSS transition               | 0.4 s `ease`                                      |
@@ -158,9 +159,9 @@ content is visible from the first paint (GSAP only animates **from** hidden).
 - Motion in `src/styles/utilities.css` (`.anim-photo-zoom`) and
   `src/app/shared/utils/motion.ts` (`driftOnScroll`).
 - Components: `app-page-header` (the inner-page version of the hero; `compact` on the pages
-  of churches and events, so what visitors come for shows at once), `app-photo-viewer`, `appPhotoFraming` (the part of a cover chosen in the
+  of churches and events, so what visitors come for shows at once; an event's `poster` goes whole beside the text, under it on small screens), `app-street-map`, `app-photo-viewer`, `appPhotoFraming` (the part of a cover chosen in the
   dashboard), `app-button(-link)`,
-  `app-event-card` (home and church pages), `app-event-row` (`/events`), `app-carousel`, `app-faq`, `app-empty-state`, `app-copy-button`,
+  `app-event-card` (home), `app-event-row` (`/events`, church pages), `app-carousel`, `app-faq`, `app-empty-state`, `app-copy-button`,
   `app-legal-layout`.
 
 ## Dashboard (option A, chosen Dec 2026)

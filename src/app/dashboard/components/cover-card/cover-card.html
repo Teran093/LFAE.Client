@@ -1,15 +1,10 @@
 <!-- TODO: i18n (all strings in this file) -->
 @if (cover(); as photo) {
-  <!-- As the website shows it on a computer -->
-  <div class="w-full max-w-3xl overflow-hidden rounded-lg bg-select" [style.aspect-ratio]="ratio">
-    <!-- <img>, not NgOptimizedImage: the API's photos have one size each -->
-    <img
-      [src]="photo.url"
-      alt=""
-      class="size-full object-cover"
-      [appPhotoFraming]="photo.framing"
-    />
-  </div>
+  <app-cover-preview
+    [subject]="subject()"
+    [url]="photo.url"
+    [framing]="photo.framing"
+  ></app-cover-preview>
   <p class="wrap-break-word">{{ altText() }}</p>
   @if (pending()) {
     <p class="dash-pill dash-pill-off">Not saved yet</p>

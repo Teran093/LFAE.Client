@@ -46,6 +46,8 @@ describe('EventCard', () => {
     const link = card.querySelector('h3 a')!;
     expect(link.getAttribute('href')).toBe('/events/conference-2027');
     expect(link.textContent).toContain('Conference 2027');
+    // Once: a badge with the day over the cover would hide the text of a poster
+    expect(card.textContent!.match(/2027/g)).toHaveLength(2);
     expect(card.textContent).toMatch(/16\s*–\s*18 January 2027/);
     expect(card.textContent).toContain('Porto, Portugal');
     expect(card.textContent).toContain('Registration open');
@@ -55,6 +57,11 @@ describe('EventCard', () => {
     const image = show().querySelector<HTMLImageElement>('img')!;
     expect(image.alt).toBe('People singing');
     expect(image.style.objectPosition).toBe('20% 30%');
+  });
+
+  it.each([1500, 675])('shows a poster whole, over itself out of focus (1200 x %i)', (height) => {
+    const images = [...show({ cover: { ...EVENT.cover!, height } }).querySelectorAll('img')];
+    expect(images.map((image) => image.alt)).toEqual(['', 'People singing']);
   });
 
   it('shows the crown when there is no cover', () => {

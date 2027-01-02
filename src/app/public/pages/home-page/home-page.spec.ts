@@ -71,6 +71,14 @@ describe('HomePage', () => {
       '/events/two',
       '/events/three',
     ]);
+    expect(page.querySelectorAll('app-event-card')).toHaveLength(3);
+  });
+
+  it('shows one or two events as large rows, as cards would leave the band half empty', async () => {
+    backend.expectOne(URL).flush(['one', 'two'].map(event));
+    await settle();
+    expect(page.querySelectorAll('app-home-events app-event-row')).toHaveLength(2);
+    expect(page.querySelector('app-event-card')).toBeNull();
   });
 
   it('has no section of events without any, or when the API fails', async () => {

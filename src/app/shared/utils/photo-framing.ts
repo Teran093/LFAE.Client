@@ -9,9 +9,26 @@ export const MAX_FRAMING_ZOOM = 2;
 
 /**
  * The shapes (width / height) a cover is shown in: the header of its page, its photo in the list of
- * churches or of events, and the event cards of the home and the church pages (`app-event-card`).
+ * churches, and the event cards of the home (`app-event-card`). The list of
+ * events and the posters have their own: see eventListRatio().
  */
-export const COVER_RATIOS = { computer: 8 / 3, phone: 4 / 5, list: 3 / 2, eventCard: 4 / 5 };
+export const COVER_RATIOS = { computer: 8 / 3, phone: 4 / 5, list: 3 / 2 };
+
+/**
+ * The shape of a cover in the list of events, and of a poster in its page: its own, as many are posters whose text would be cut.
+ * Only extreme ones are cropped, to a phone's screen (9:16) or a wide banner (2:1).
+ */
+export function eventListRatio(photoRatio: number): number {
+  return Math.min(2, Math.max(9 / 16, photoRatio));
+}
+
+/**
+ * Whether an event's cover is square or tall, like most posters. Its page shows it whole beside the
+ * text, and the list gives it a narrower column, or it would be taller than the screen.
+ */
+export function isPoster(photoRatio: number): boolean {
+  return photoRatio < 1.2;
+}
 
 /** The photo's size in a box it covers, where 1 is the box's own side: 1.5 hides a third of it. */
 export function coveredSize(photoRatio: number, boxRatio: number, zoom: number): Size {

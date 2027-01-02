@@ -1,0 +1,88 @@
+@reference "#styles.css";
+
+:host {
+  @apply block;
+}
+
+.event-row {
+  --accent: var(--color-tertiary);
+  --empty: var(--color-primary);
+
+  &.is-on-dark {
+    --accent: var(--color-tertiary-light);
+    --empty: var(--color-primary-active);
+    color: var(--color-surface);
+  }
+}
+/* Navy only without a photo: behind one it shows as a thin line at the edge */
+.event-window.is-empty {
+  background: var(--empty);
+}
+
+/* The line waits outside the text: with no width, some screens still draw a dot of it */
+.event-title {
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat -8px 100% / 0 3px;
+  padding-bottom: 0.1em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .event-zoom {
+    scale: var(--zoom, 1);
+    transition: scale 0.7s ease-out;
+  }
+  .event-title {
+    transition: background-size 0.4s ease-out;
+  }
+}
+
+/* The photo and the title are the same link, so they answer together */
+.event-row:has(.event-photo-link:hover, .event-title:hover, .event-title:focus-visible) {
+  --zoom: 1.05;
+
+  & .event-title {
+    background-position: 0 100%;
+    background-size: 100% 3px;
+  }
+}
+/* Pressing the photo, also on touch screens */
+.event-row:has(.event-photo-link:active) {
+  --zoom: 1.02;
+}
+
+/* --ratio: the cover's own shape */
+.event-window {
+  aspect-ratio: var(--ratio);
+}
+
+/* A poster is never taller than the screen, so it can be read whole */
+.is-poster .event-frame {
+  width: min(100%, min(42rem, 82svh) * var(--ratio));
+}
+
+@media (width >= 48rem) {
+  .event-row.is-poster {
+    @apply grid-cols-[auto_minmax(0,1fr)] items-center;
+
+    &.is-reversed {
+      @apply grid-cols-[minmax(0,1fr)_auto];
+    }
+    & .event-frame {
+      width: min(45vw, min(42rem, 82svh) * var(--ratio));
+    }
+  }
+  .is-poster.is-reversed .event-frame {
+    @apply order-last;
+  }
+}
+@media (width >= 64rem) {
+  .event-row:not(.is-poster) {
+    @apply grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)] items-center;
+
+    &.is-reversed {
+      @apply grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)];
+    }
+  }
+  .is-reversed .event-frame {
+    @apply order-last;
+  }
+}

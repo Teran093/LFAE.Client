@@ -1,0 +1,32 @@
+<figure class="flex flex-col gap-2">
+  <div class="relative overflow-hidden rounded-xl ring-1 ring-primary/10">
+    <!-- TODO: i18n (alt) -->
+    <img
+      [ngSrc]="src()"
+      width="640"
+      height="480"
+      sizes="(min-width: 1024px) 40vw, 100vw"
+      [priority]="priority()"
+      [alt]="'Street map around ' + address() + '. The pin marks the church.'"
+      class="block h-auto w-full"
+    />
+    <!-- The church is at the centre of every street map: the pin's tip sits on it -->
+    <span
+      appIcon="phosphorMapPinFill"
+      [size]="48"
+      class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-full text-primary drop-shadow-[0_2px_2px_rgb(255_255_255/0.9)]"
+    ></span>
+  </div>
+  <figcaption class="text-base">
+    <a
+      href="https://www.openstreetmap.org/copyright"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="focus-ring inline-flex min-h-11 items-center underline underline-offset-4"
+    >
+      <!-- TODO: i18n -->
+      © OpenStreetMap contributors
+      <span class="sr-only">(opens in a new tab)</span>
+    </a>
+  </figcaption>
+</figure>

@@ -24,6 +24,15 @@ export interface PageHeaderImage {
   framing?: ImageFraming;
 }
 
+/** An event's poster, whole and beside the text: a text over another would be hard to read. */
+export interface PageHeaderPoster {
+  src: string;
+  alt: string;
+  /** Width divided by height, from eventListRatio(). */
+  ratio: number;
+  framing?: ImageFraming;
+}
+
 /**
  * The navy header every inner page starts with: breadcrumbs, the page's only `<h1>`, an optional
  * intro and photo. Projected content (e.g. buttons) goes under the intro. The inner-page version
@@ -41,6 +50,8 @@ export class PageHeader {
   /** Crumbs between "Home" and this page. Leave empty for pages right under Home. */
   public crumbs = input<Crumb[]>([]);
   public image = input<PageHeaderImage>();
+  /** Instead of `image`. Under the text on small screens. */
+  public poster = input<PageHeaderPoster>();
   /** Shorter than the screen, for pages whose content visitors come straight for. */
   public compact = input(false);
 

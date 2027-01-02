@@ -13,7 +13,7 @@
       Upcoming events
     </h2>
     <!-- The photos change sides from one event to the next -->
-    <ul class="flex flex-col gap-20 lg:gap-28">
+    <ul class="flex flex-col gap-14 lg:gap-20">
       @for (event of events(); track event.slug) {
         <li><app-event-row [event]="event" [reversed]="$odd"></app-event-row></li>
       }

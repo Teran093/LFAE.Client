@@ -73,7 +73,9 @@ const SAME_PLACE_DEGREES = 0.0002;
  * at the centre, so a church that has moved since (or has no address) gets none: it would point at
  * the wrong place. Churches added in the dashboard have none either.
  */
-export function streetMapOf(church: ChurchSummary): string | null {
+export function streetMapOf(
+  church: Pick<ChurchSummary, 'slug' | 'address' | 'latitude' | 'longitude'>,
+): string | null {
   const centre = Object.hasOwn(STREET_MAPS, church.slug) ? STREET_MAPS[church.slug] : null;
   if (!centre || !church.address || church.latitude === null || church.longitude === null) {
     return null;

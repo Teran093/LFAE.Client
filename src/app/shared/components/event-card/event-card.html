@@ -1,64 +1,73 @@
 <!--
-  Poster card: the photo fills the card, a navy gradient keeps the text readable, and the
-  fixed aspect ratio gives every card the same height. The title link covers the whole card.
-  The event-* classes let a parent restyle the layers (e.g. the home widens the card on hover
-  and pulls the veil back from the photo).
+  The photo on top with nothing over it, and the text under it. The title link covers the whole card.
+  The event-* classes let a parent restyle the parts (e.g. the home widens the card on hover).
 -->
 <article
-  class="event-card group relative isolate flex aspect-3/4 flex-col justify-end overflow-hidden rounded-2xl bg-primary text-surface ring-1 ring-surface/15 focus-within:ring-4 focus-within:ring-tertiary-light md:aspect-4/5"
+  class="event-card group relative flex w-full flex-col overflow-hidden rounded-2xl border border-surface/15 bg-surface/5 text-surface outline-tertiary-light focus-within:outline-4 focus-within:-outline-offset-4"
 >
-  <div class="event-photo absolute inset-0 -z-20 overflow-hidden">
+  <div class="event-photo relative aspect-3/2 shrink-0 overflow-hidden bg-primary-active">
     @if (event().cover; as cover) {
-      <!-- The hover zoom has its own layer: the photo's "scale" is the framing's -->
-      <div
-        class="event-zoom absolute inset-0 transition-transform duration-700 ease-out group-hover:scale-110 motion-reduce:transition-none"
-      >
+      @if (fit() !== "fill") {
+        <!-- Posters, tall or wide, are seen whole, over themselves out of focus -->
         <img
           [ngSrc]="cover.url"
           fill
-          sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 85vw"
-          [alt]="cover.alt"
-          class="object-cover"
-          [appPhotoFraming]="cover.framing"
+          sizes="30vw"
+          alt=""
+          class="scale-125 object-cover opacity-50 blur-2xl"
         />
+      }
+      <!-- The hover zoom has its own layer: the photo's "scale" is the framing's -->
+      <div
+        class="event-zoom absolute inset-0 flex items-center justify-center transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
+        [class.py-3]="fit() === 'tall'"
+      >
+        <div
+          class="relative overflow-hidden"
+          [class]="{ tall: 'h-full rounded-md', wide: 'w-full', fill: 'size-full' }[fit()]"
+          [style.aspect-ratio]="fit() === 'fill' ? null : ratio()"
+        >
+          <img
+            [ngSrc]="cover.url"
+            fill
+            sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 85vw"
+            [alt]="cover.alt"
+            class="object-cover"
+            [appPhotoFraming]="cover.framing"
+          />
+        </div>
       </div>
     } @else {
-      <!-- No photo yet: the ministry's crown, in the part the text leaves free -->
-      <img
-        ngSrc="/images/brand/lfae-crown-white.webp"
-        width="1024"
-        height="613"
-        sizes="50vw"
-        alt=""
-        class="mx-auto mt-28 h-auto w-1/2 opacity-40"
-      />
+      <!-- No photo yet: the ministry's crown -->
+      <div class="grid size-full place-items-center">
+        <img
+          ngSrc="/images/brand/lfae-crown-white.webp"
+          width="1024"
+          height="613"
+          sizes="30vw"
+          alt=""
+          class="h-auto w-36 opacity-40"
+        />
+      </div>
     }
   </div>
-  <div
-    class="event-veil absolute inset-0 -z-10 bg-linear-to-t from-primary from-30% via-primary/85 via-55% to-primary/0"
-  ></div>
 
-  <!-- Date badge: the start day, large, so the date reads at a glance -->
-  <p
-    class="event-badge absolute top-4 left-4 flex flex-col items-center rounded-xl bg-primary/90 px-4 py-2 leading-tight"
-  >
-    <span class="font-display text-3xl font-extrabold">{{ badge().day }}</span>
-    <span class="text-base font-bold text-tertiary-light">{{ badge().month }}</span>
-  </p>
-
-  <!-- Small gold text (status) goes last, on the solid navy at the bottom, for AA contrast -->
-  <div class="event-info flex flex-col gap-2 p-6">
+  <div class="event-info flex flex-col gap-2 p-5 md:p-6">
     <h3 class="line-clamp-2 text-xl text-balance text-surface md:text-2xl">
       <a [routerLink]="['/events', event().slug]" class="outline-none after:absolute after:inset-0">
         {{ event().title }}
       </a>
     </h3>
-    <p class="flex items-center gap-2">
-      <span appIcon="phosphorCalendarBlank" [size]="20" class="shrink-0 text-tertiary-light"></span>
+    <p class="flex items-start gap-2">
+      <span
+        appIcon="phosphorCalendarBlank"
+        [size]="20"
+        class="mt-1 shrink-0 text-tertiary-light"
+      ></span>
       {{ dates() }}
     </p>
-    <p class="flex items-center gap-2">
-      <span appIcon="phosphorMapPin" [size]="20" class="shrink-0 text-tertiary-light"></span>
+    <p class="flex items-start gap-2">
+      <span appIcon="phosphorMapPin" [size]="20" class="mt-1 shrink-0 text-tertiary-light"></span>
       {{ event().place.city }}, {{ event().place.country.name }}
     </p>
     @if (status()) {

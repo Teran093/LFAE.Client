@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { EventSummary } from '../../../../../core/models/event';
-import { loadGsap } from '../../../../../shared/utils/gsap';
+import { EventSummary } from '../../../core/models/event';
+import { loadGsap } from '../../utils/gsap';
 import { EventRow } from './event-row';
 
 const EVENT: EventSummary = {
@@ -90,6 +90,14 @@ describe('EventRow', () => {
     expect(images.map((img) => img.getAttribute('src'))).toEqual([
       '/images/brand/lfae-crown-white.webp',
     ]);
+  });
+
+  it('shows a poster whole, with nothing over it', () => {
+    const poster = { ...EVENT.cover!, width: 1080, height: 1350 };
+    const row = show({ cover: poster });
+    const article = row.querySelector<HTMLElement>('.event-row')!;
+    expect(article.style.getPropertyValue('--ratio')).toBe('0.8');
+    expect(row.querySelector('.event-frame')!.textContent!.trim()).toBe('');
   });
 
   it('offers the form only while registration is open', () => {

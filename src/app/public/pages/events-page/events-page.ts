@@ -6,7 +6,7 @@ import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { PageHeader, PageHeaderImage } from '../../../shared/components/page-header/page-header';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { SOCIAL_LINKS } from '../../layout/site-links';
-import { EventRow } from './sections/event-row/event-row';
+import { EventRow } from '../../../shared/components/event-row/event-row';
 
 /** Every upcoming event with a large photo. When there are none, it points to the ministry's channels. */
 @Component({

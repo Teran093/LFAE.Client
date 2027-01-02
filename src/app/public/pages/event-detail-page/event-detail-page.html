@@ -6,6 +6,7 @@
       [intro]="event.summary ?? undefined"
       [crumbs]="crumbs"
       [image]="headerImage()"
+      [poster]="poster()"
       [compact]="true"
     >
       <!-- What most visitors come for: when, where and how to sign up -->
@@ -65,12 +66,15 @@
     </app-page-header>
 
     <div class="page-container page-section flex flex-col gap-12">
-      <div class="grid gap-x-14 gap-y-12 lg:grid-cols-2">
-        <section aria-labelledby="practical-title" class="flex flex-col gap-8">
+      <div class="grid gap-x-14 gap-y-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr]">
+        <!-- "contents": its heading, card and map are cells of the grid, as in a church's page -->
+        <section aria-labelledby="practical-title" class="contents">
           <!-- TODO: i18n -->
           <h2 id="practical-title">Practical information</h2>
           <!-- TODO: i18n (labels) -->
-          <dl class="card divide-y divide-primary/10 px-6 md:px-8">
+          <dl
+            class="card divide-y divide-primary/10 px-6 md:px-8 lg:col-start-1 lg:row-start-2 lg:self-start"
+          >
             <div class="flex flex-col gap-1 py-6">
               <dt class="flex items-center gap-2 font-display text-lg font-bold">
                 <span appIcon="phosphorCalendarBlank" [size]="24" class="text-tertiary"></span>
@@ -130,10 +134,24 @@
               }
             </div>
           </dl>
+          @if (streetMap(); as map) {
+            <app-street-map
+              [src]="map"
+              [address]="event.place.address ?? ''"
+              class="lg:col-start-2 lg:row-start-2"
+            ></app-street-map>
+          }
         </section>
 
         @if (event.description.length) {
-          <section aria-labelledby="about-title">
+          <!-- Beside the practical information, or under it when the map is there -->
+          <section
+            aria-labelledby="about-title"
+            class="pt-4"
+            [class]="
+              streetMap() ? 'lg:col-span-2' : 'lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:pt-0'
+            "
+          >
             <div class="prose">
               <!-- TODO: i18n -->
               <h2 id="about-title">About this event</h2>
@@ -145,7 +163,13 @@
         }
       </div>
 
-      <app-text-link link="/events" class="text-lg">
+      <app-text-link link="/events" class="group gap-2 self-start text-lg">
+        <!-- The arrow points the way: a little on hover, more when pressed -->
+        <span
+          appIcon="phosphorArrowLeftBold"
+          [size]="20"
+          class="transition-transform duration-200 ease-out motion-safe:group-hover:-translate-x-1 motion-safe:group-active:-translate-x-2"
+        ></span>
         <!-- TODO: i18n -->
         See all events
       </app-text-link>

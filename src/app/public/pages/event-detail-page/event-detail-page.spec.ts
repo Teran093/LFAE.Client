@@ -128,6 +128,28 @@ describe('EventDetailPage', () => {
     expect(image.style.objectPosition).toBe('20% 30%');
   });
 
+  it('shows a poster whole beside the text, not behind it', async () => {
+    await setUp({ cover: { ...COVER, width: 1080, height: 1350 } });
+    const images = header().querySelectorAll<HTMLImageElement>('img[alt="People singing"]');
+    expect(images).toHaveLength(1);
+    const box = images[0].closest<HTMLElement>('.header-poster')!;
+    expect(box.style.getPropertyValue('--ratio')).toBe('0.8');
+    expect(box.querySelector('h1')).toBeNull();
+  });
+
+  it('shows the street map of the church where it takes place', async () => {
+    const church = { slug: 'madrid', name: 'Church in Madrid' };
+    const position = { latitude: 40.461296, longitude: -3.702508 };
+    await setUp({ place: { ...PLACE, ...position, venue: null, church } });
+    const map = page.querySelector('img[src*="/images/churches/maps/"]')!;
+    expect(map.getAttribute('src')).toBe('/images/churches/maps/madrid.webp');
+  });
+
+  it('shows no street map for a place of its own', async () => {
+    await setUp();
+    expect(page.querySelector('app-street-map')).toBeNull();
+  });
+
   it('links to the church where it takes place', async () => {
     await setUp({
       place: { ...PLACE, venue: null, church: { slug: 'porto', name: 'Church in Porto' } },

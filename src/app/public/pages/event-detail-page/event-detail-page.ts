@@ -8,12 +8,18 @@ import { EventDetail, RegistrationStatus } from '../../../core/models/event';
 import { EventService } from '../../../core/services/event.service';
 import { ButtonLink } from '../../../shared/components/button-link/button-link';
 import { ContentUnavailable } from '../../../shared/components/content-unavailable/content-unavailable';
-import { PageHeader, PageHeaderImage } from '../../../shared/components/page-header/page-header';
+import {
+  PageHeader,
+  PageHeaderImage,
+  PageHeaderPoster,
+} from '../../../shared/components/page-header/page-header';
+import { StreetMap } from '../../../shared/components/street-map/street-map';
 import { TextLink } from '../../../shared/components/text-link/text-link';
 import { IconDirective } from '../../../shared/directives/icon.directive';
-import { appleMapsUrl, googleMapsUrl } from '../../../shared/utils/churches';
+import { appleMapsUrl, googleMapsUrl, streetMapOf } from '../../../shared/utils/churches';
 import { formatDateRange } from '../../../shared/utils/dates';
 import { eventMapPlace, formatEventTimes } from '../../../shared/utils/events';
+import { eventListRatio, isPoster } from '../../../shared/utils/photo-framing';
 import { NotFoundPage } from '../not-found-page/not-found-page';
 
 /** Under the word "Registration". */
@@ -27,7 +33,15 @@ const REGISTRATION: Record<RegistrationStatus, string> = {
 
 /** One upcoming event: when and where in the header, then its details. Past ones show the 404. */
 @Component({
-  imports: [PageHeader, ButtonLink, ContentUnavailable, IconDirective, TextLink, NotFoundPage],
+  imports: [
+    PageHeader,
+    ButtonLink,
+    ContentUnavailable,
+    IconDirective,
+    StreetMap,
+    TextLink,
+    NotFoundPage,
+  ],
   selector: 'app-event-detail-page',
   styleUrl: './event-detail-page.css',
   templateUrl: './event-detail-page.html',
@@ -63,7 +77,17 @@ export class EventDetailPage {
 
   protected readonly headerImage = computed<PageHeaderImage | undefined>(() => {
     const cover = this.event()?.cover;
-    return cover ? { src: cover.url, alt: cover.alt, framing: cover.framing } : undefined;
+    return cover && !isPoster(cover.width / cover.height)
+      ? { src: cover.url, alt: cover.alt, framing: cover.framing }
+      : undefined;
+  });
+  protected readonly poster = computed<PageHeaderPoster | undefined>(() => {
+    const cover = this.event()?.cover;
+    if (!cover || !isPoster(cover.width / cover.height)) {
+      return undefined;
+    }
+    const ratio = eventListRatio(cover.width / cover.height);
+    return { src: cover.url, alt: cover.alt, ratio, framing: cover.framing };
   });
   protected readonly dates = computed(() => {
     const event = this.event();
@@ -82,6 +106,11 @@ export class EventDetailPage {
     const event = this.event();
     const place = event && eventMapPlace(event);
     return place ? { google: googleMapsUrl(place), apple: appleMapsUrl(place) } : null;
+  });
+  /** Only at a church that has one: its picture was drawn for the church's page. */
+  protected readonly streetMap = computed(() => {
+    const place = this.event()?.place;
+    return place?.church ? streetMapOf({ ...place, slug: place.church.slug }) : null;
   });
   protected readonly crumbs = [{ label: 'Events', link: '/events' }]; // TODO: i18n
 

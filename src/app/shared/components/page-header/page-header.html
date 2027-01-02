@@ -52,7 +52,7 @@
       ngSrc="/images/brand/lfae-crown-white.webp"
       width="1024"
       height="613"
-      [priority]="!image()"
+      [priority]="!image() && !poster()"
       alt=""
       class="header-crown pointer-events-none absolute top-1/2 -left-32 -z-10 w-160 max-w-none -translate-y-1/2 opacity-[0.07]"
     />
@@ -60,51 +60,76 @@
 
   <!-- Breadcrumbs at the top, the heading at the bottom as in the home hero -->
   <div
-    class="page-container flex w-full flex-col justify-between gap-10 pt-8"
+    class="page-container flex w-full flex-col gap-x-16 gap-y-10 pt-8 lg:flex-row"
     [class]="compact() ? 'pb-12 md:pb-16' : 'pb-16 md:pb-24'"
   >
-    <!-- TODO: i18n (aria-label) -->
-    <nav aria-label="Breadcrumb" [class.lg:max-w-md]="compact()">
-      <ol class="flex flex-wrap items-center gap-x-2 text-base text-surface">
-        <li class="flex items-center gap-2">
-          <a
-            routerLink="/"
-            class="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-tertiary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tertiary-light"
-          >
-            <!-- TODO: i18n -->
-            Home
-          </a>
-          <span aria-hidden="true">/</span>
-        </li>
-        @for (crumb of crumbs(); track crumb.link) {
+    <div class="flex min-w-0 grow flex-col justify-between gap-10">
+      <!-- TODO: i18n (aria-label) -->
+      <nav aria-label="Breadcrumb" [class.lg:max-w-md]="compact()">
+        <ol class="flex flex-wrap items-center gap-x-2 text-base text-surface">
           <li class="flex items-center gap-2">
             <a
-              [routerLink]="crumb.link"
+              routerLink="/"
               class="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-tertiary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tertiary-light"
             >
-              {{ crumb.label }}
+              <!-- TODO: i18n -->
+              Home
             </a>
             <span aria-hidden="true">/</span>
           </li>
-        }
-        <li>
-          <span aria-current="page" class="inline-flex min-h-11 items-center font-semibold">
-            {{ heading() }}
-          </span>
-        </li>
-      </ol>
-    </nav>
+          @for (crumb of crumbs(); track crumb.link) {
+            <li class="flex items-center gap-2">
+              <a
+                [routerLink]="crumb.link"
+                class="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-tertiary-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tertiary-light"
+              >
+                {{ crumb.label }}
+              </a>
+              <span aria-hidden="true">/</span>
+            </li>
+          }
+          <li>
+            <span aria-current="page" class="inline-flex min-h-11 items-center font-semibold">
+              {{ heading() }}
+            </span>
+          </li>
+        </ol>
+      </nav>
 
-    <div
-      class="flex flex-col gap-5"
-      [class]="compact() ? 'max-w-xl lg:max-w-lg xl:max-w-xl' : 'max-w-3xl'"
-    >
-      <h1 class="text-surface">{{ heading() }}</h1>
-      @if (intro()) {
-        <!-- Narrower than the heading, like the breadcrumbs: small text needs the darker part of a compact header's veil -->
-        <p class="max-w-2xl text-xl text-surface" [class.lg:max-w-md]="compact()">{{ intro() }}</p>
-      }
-      <ng-content></ng-content>
+      <div
+        class="flex flex-col gap-5"
+        [class]="compact() ? 'max-w-xl lg:max-w-lg xl:max-w-xl' : 'max-w-3xl'"
+      >
+        <h1 class="text-surface">{{ heading() }}</h1>
+        @if (intro()) {
+          <!-- Narrower than the heading, like the breadcrumbs: small text needs the darker part of a compact header's veil -->
+          <p class="max-w-2xl text-xl text-surface" [class.lg:max-w-md]="compact()">
+            {{ intro() }}
+          </p>
+        }
+        <ng-content></ng-content>
+      </div>
     </div>
+    @if (poster(); as poster) {
+      <div
+        class="header-poster relative aspect-(--ratio) w-[min(100%,min(42rem,82svh)*var(--ratio))] shrink-0 self-start overflow-hidden rounded-3xl bg-primary-active lg:w-[min(45%,min(36rem,75svh)*var(--ratio))] lg:self-center"
+        [style.--ratio]="poster.ratio"
+      >
+        <img
+          appPhotoLoading
+          #posterPhoto="photoLoading"
+          [ngSrc]="poster.src"
+          fill
+          priority
+          sizes="(min-width: 1024px) 40vw, 100vw"
+          [alt]="poster.alt"
+          class="object-cover"
+          [appPhotoFraming]="poster.framing"
+        />
+        @if (posterPhoto.loading()) {
+          <div aria-hidden="true" class="photo-loading absolute inset-0 text-surface"></div>
+        }
+      </div>
+    }
   </div>
 </div>

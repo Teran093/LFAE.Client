@@ -52,12 +52,10 @@ Checked for serious errors before the merge (AXE, console errors, sideways scrol
 keyboard). Still to do: look at each one in the browser, read its code and adjust it to taste.
 
 - [ ] Home and its 8 sections
-- [ ] Events and event detail. **Isaac reviews the branch `dev-public-events` before its PR is opened**
-      (2026-12-29): the events come from the API now, with a new event page. Try it with the real API
-      (so far only a mock one was used): publish an event, with and without a cover, and look at the
-      home, `/events`, its page and its church's page
-- [ ] Maybe show a map in each event's page (Isaac, 2026-12-31). The churches' street maps are images
-      drawn once by hand, so events, which are added in the dashboard, need another way
+- [ ] Events and event detail. They come from the API now, and Isaac went over their design before the
+      PR (2027-01-02). Still to do: look at them on a real phone, with real posters as covers
+- [ ] Maybe show a map in the page of events held outside a church (Isaac, 2026-12-31). Those at a
+      church show its street map, but these are images drawn once by hand, so other places need another way
 - [ ] Churches (with `churches-map`) and church detail. Their design was redone on 2026-12-28 (by
       country, photos, header with the meeting times, photo viewer): look at them again together with
       the events pages

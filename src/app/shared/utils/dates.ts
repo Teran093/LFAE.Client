@@ -8,11 +8,6 @@ const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', {
 });
 
 const DAY_FORMAT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', timeZone: 'UTC' });
-const MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', {
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
 
 const LONG_MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', {
   month: 'long',
@@ -27,12 +22,6 @@ const DAY_MONTH_FORMAT = new Intl.DateTimeFormat('en-GB', {
 const WEEKDAY_FORMAT = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' });
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
-
-/** Day and month of an ISO date as separate parts, for date badges: { day: "5", month: "Dec 2026" }. */
-export function dateBadge(date: string): { day: string; month: string } {
-  const value = new Date(date);
-  return { day: DAY_FORMAT.format(value), month: MONTH_FORMAT.format(value) };
-}
 
 /** The day of the week of an ISO date: "Saturday". */
 export function formatWeekday(date: string): string {

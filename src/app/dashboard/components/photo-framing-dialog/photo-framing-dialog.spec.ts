@@ -76,12 +76,32 @@ describe('PhotoFramingDialog', () => {
     }
   });
 
-  it("shows an event's cover in its card and in the list too", () => {
+  it("shows an event's cover in the home and the lists too", () => {
     open();
     fixture.componentRef.setInput('subject', 'event');
     fixture.detectChanges();
     const names = [...host.querySelectorAll('figcaption')].map((name) => name.textContent);
-    expect(names).toEqual(['Computer', 'Phone', 'Home page', 'List of events']);
+    expect(names).toEqual(['Computer', 'Phone', 'Home and lists of events']);
+  });
+
+  it('shows a poster in its own shape in the list and in its page, as the website does', () => {
+    open();
+    fixture.componentRef.setInput('subject', 'event');
+    fixture.detectChanges();
+    const photo = host.querySelector<HTMLImageElement>('img')!;
+    Object.defineProperties(photo, {
+      naturalWidth: { value: 1000 },
+      naturalHeight: { value: 1250 },
+    });
+    photo.dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+    const list = [...host.querySelectorAll('figure')].at(-1)!;
+    // It is shown whole in every page, so one preview is enough
+    const names = [...host.querySelectorAll('figcaption')].map((name) => name.textContent);
+    expect(names).toEqual(['Everywhere on the website']);
+    // The whole poster fits its box: nothing is hidden at any side
+    const { width, height } = list.querySelector<HTMLElement>('.hidden-part')!.style;
+    expect([width, height]).toEqual(['100%', '100%']);
   });
 
   it('moves the photo with the hand, only to the sides that hide something', () => {
