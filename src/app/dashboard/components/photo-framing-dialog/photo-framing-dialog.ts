@@ -8,7 +8,9 @@ import {
   CENTRED,
   COVER_RATIOS,
   coveredSize,
+  eventListRatio,
   hasSameFraming,
+  isPoster,
   MAX_FRAMING_ZOOM,
   moveFraming,
   zoomFraming,
@@ -35,10 +37,7 @@ const PAGE_PREVIEWS: Preview[] = [
   { name: 'Computer', ratio: COVER_RATIOS.computer, kind: 'computer' },
   { name: 'Phone', ratio: COVER_RATIOS.phone, kind: 'phone' },
 ];
-const LIST_PREVIEWS: Record<CoverSubject, Preview> = {
-  church: { name: 'List of churches', ratio: COVER_RATIOS.list, kind: 'list' },
-  event: { name: 'List of events', ratio: COVER_RATIOS.eventList, kind: 'eventList' },
-};
+const CHURCH_LIST: Preview = { name: 'List of churches', ratio: COVER_RATIOS.list, kind: 'list' };
 
 /**
  * Chooses which part of a cover stays in view, in a native modal <dialog>: `open(url, framing)`, and
@@ -61,19 +60,29 @@ export class PhotoFramingDialog {
   public readonly framed = output<ImageFraming>();
 
   protected readonly id = `photo-framing-${nextId++}`;
-  protected readonly previews = computed(() => [...PAGE_PREVIEWS, LIST_PREVIEWS[this.subject()]]);
+  protected readonly previews = computed(() => {
+    if (this.subject() === 'church') {
+      return [...PAGE_PREVIEWS, CHURCH_LIST];
+    }
+    // A poster is shown whole everywhere, with nothing over it
+    return this.isPoster()
+      ? [{ ...this.eventList(), name: 'Everywhere on the website' }]
+      : [...PAGE_PREVIEWS, this.eventList()];
+  });
+  protected readonly isPoster = computed(() => {
+    const ratio = this.photoRatio();
+    return this.subject() === 'event' && ratio !== null && isPoster(ratio);
+  });
   protected readonly frameWidth: Record<Preview['kind'], string> = {
     computer: 'w-full',
     phone: 'w-36 lg:w-full',
     list: 'w-full max-w-60',
-    eventList: 'w-36 lg:w-full',
   };
-  /** The veils of a compact app-page-header and of app-event-card: change them together. */
+  /** The veils of a compact app-page-header: change them together. */
   protected readonly veil: Record<Preview['kind'], string | null> = {
     computer: 'bg-linear-to-r from-primary/85 via-primary/70 via-50% to-primary/0 to-80%',
     phone: 'bg-linear-to-t from-primary/85 via-primary/75 to-primary/70',
     list: null,
-    eventList: 'bg-linear-to-t from-primary from-30% via-primary/85 via-55% to-primary/0',
   };
   protected readonly maxZoom = MAX_FRAMING_ZOOM;
   protected readonly zoomStep = ZOOM_STEP;
@@ -83,6 +92,12 @@ export class PhotoFramingDialog {
   protected readonly zoomPercent = computed(() => `${Math.round(this.framing().zoom * 100)}%`);
   /** Width divided by height; null until the photo has loaded. */
   private readonly photoRatio = signal<number | null>(null);
+  /** The home and the lists show each event's cover in its own shape, known once the photo has loaded. */
+  private readonly eventList = computed<Preview>(() => ({
+    name: 'Home and lists of events',
+    ratio: eventListRatio(this.photoRatio() ?? COVER_RATIOS.list),
+    kind: 'list',
+  }));
   /** The framing when the dialog opened, to know whether something is different. */
   private startedWith = CENTRED;
 

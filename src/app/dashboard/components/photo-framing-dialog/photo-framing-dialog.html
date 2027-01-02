@@ -15,15 +15,29 @@
         </button>
       </div>
       <p class="mt-1 text-muted">
-        Drag the photo until the important part can be seen in all three. The white lines are where
-        {{ subject() === "church" ? "the church's name and times" : "the event's title and days" }}
-        go.
+        @if (isPoster()) {
+          A poster is shown whole. Zoom in only to hide its edges.
+        } @else {
+          Drag the photo until the important part can be seen in every one. The white lines are
+          where
+          {{
+            subject() === "church" ? "the church's name and times" : "the event's title and days"
+          }}
+          go.
+        }
       </p>
     </div>
 
     @if (url(); as url) {
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_11rem_14rem]">
-        @for (preview of previews(); track preview.name) {
+      <div
+        class="grid gap-4"
+        [class]="
+          isPoster()
+            ? 'sm:grid-cols-[16rem] sm:justify-center'
+            : 'sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_11rem_14rem]'
+        "
+      >
+        @for (preview of previews(); track preview.kind) {
           <figure
             class="flex min-w-0 flex-col gap-2"
             [class.sm:max-lg:col-span-2]="preview.kind === 'computer'"
@@ -69,11 +83,7 @@
                   @if (veil[preview.kind]; as veil) {
                     <!-- What goes over the photo and, as lines, its text -->
                     <div class="veil" [class]="veil">
-                      <div
-                        class="text-lines"
-                        [class.is-phone]="preview.kind === 'phone'"
-                        [class.is-card]="preview.kind === 'eventList'"
-                      >
+                      <div class="text-lines" [class.is-phone]="preview.kind === 'phone'">
                         <span></span><span></span><span></span><span></span><span></span>
                       </div>
                     </div>

@@ -1,0 +1,133 @@
+<article
+  class="event-row relative grid gap-x-12 gap-y-6 xl:gap-x-16"
+  [class.is-poster]="isPoster()"
+  [class.is-reversed]="reversed()"
+  [class.is-on-dark]="onDark()"
+  [style.--ratio]="ratio()"
+>
+  <div class="event-frame relative">
+    <!-- The same shape as in the dashboard's preview (eventListRatio) -->
+    <div
+      class="event-window relative isolate overflow-hidden rounded-3xl"
+      [class.is-empty]="!event().cover"
+    >
+      <div class="event-depth relative size-full">
+        @if (event().cover; as cover) {
+          <!-- The hover has its own layer: the photo's "scale" is the framing's -->
+          <div class="event-zoom absolute inset-0">
+            <img
+              appPhotoLoading
+              #photo="photoLoading"
+              [ngSrc]="cover.url"
+              fill
+              [sizes]="
+                isPoster() ? '(min-width: 768px) 45vw, 100vw' : '(min-width: 1024px) 60vw, 100vw'
+              "
+              [alt]="cover.alt"
+              class="object-cover"
+              [appPhotoFraming]="cover.framing"
+            />
+          </div>
+          @if (photo.loading()) {
+            <div
+              aria-hidden="true"
+              class="photo-loading absolute inset-0 bg-primary text-surface"
+            ></div>
+          }
+        } @else {
+          <div class="grid size-full place-items-center">
+            <img
+              ngSrc="/images/brand/lfae-crown-white.webp"
+              width="1024"
+              height="613"
+              sizes="30vw"
+              alt=""
+              class="h-auto w-2/5 opacity-40"
+            />
+          </div>
+        }
+      </div>
+      <!-- Not for the keyboard or screen readers: the title is the same link -->
+      <a
+        [routerLink]="['/events', event().slug]"
+        tabindex="-1"
+        aria-hidden="true"
+        class="event-photo-link absolute inset-0"
+      ></a>
+    </div>
+  </div>
+
+  <div class="flex flex-col items-start gap-4">
+    <!-- On one line, so the text is about as tall as a wide cover and leaves no gaps around it -->
+    <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1 font-display leading-none">
+      <span
+        class="font-extrabold tracking-tight whitespace-nowrap"
+        [class]="days().isLong ? 'text-3xl' : 'text-5xl'"
+        >{{ days().days }}</span
+      >
+      <!-- The space keeps both parts apart for screen readers -->
+      {{ " " }}
+      <span class="text-xl font-bold text-(--accent) sm:text-2xl">{{ days().month }}</span>
+    </p>
+    <h3 class="text-3xl sm:text-4xl" [class.text-surface]="onDark()">
+      <a
+        [routerLink]="['/events', event().slug]"
+        class="event-title rounded-sm"
+        [class]="onDark() ? 'focus-ring-on-dark' : 'focus-ring'"
+        >{{ event().title }}</a
+      >
+    </h3>
+    @if (event().summary) {
+      <!-- Its page has the whole text. A poster is taller, so there is room for more -->
+      <p class="max-w-prose" [class]="isPoster() ? 'line-clamp-6' : 'line-clamp-3'">
+        {{ event().summary }}
+      </p>
+    }
+    <div class="flex flex-col gap-2">
+      @if (times()) {
+        <p class="flex items-start gap-2">
+          <span appIcon="phosphorClock" [size]="22" class="mt-1 shrink-0 text-(--accent)"></span>
+          {{ times() }}
+        </p>
+      }
+      <p class="flex items-start gap-2">
+        <span appIcon="phosphorMapPin" [size]="22" class="mt-1 shrink-0 text-(--accent)"></span>
+        {{ place() }}
+      </p>
+      @if (status()) {
+        <p class="flex items-start gap-2">
+          <span
+            [appIcon]="event().registration === 'open' ? 'phosphorCheckCircle' : 'phosphorInfo'"
+            [size]="22"
+            class="mt-1 shrink-0 text-(--accent)"
+          ></span>
+          {{ status() }}
+        </p>
+      }
+    </div>
+    <!-- TODO: i18n -->
+    <div class="flex flex-wrap gap-3 pt-2">
+      @if (event().registrationUrl; as url) {
+        <app-button-link
+          [link]="url"
+          [srText]="'for ' + event().title"
+          [variant]="onDark() ? 'surface' : 'primary'"
+          size="large"
+          rounded="medium"
+        >
+          Register
+        </app-button-link>
+      }
+      <app-button-link
+        [link]="'/events/' + event().slug"
+        [srText]="'of ' + event().title"
+        [variant]="onDark() ? 'surface' : 'primary'"
+        size="large"
+        rounded="medium"
+        [outline]="true"
+      >
+        See details
+      </app-button-link>
+    </div>
+  </div>
+</article>

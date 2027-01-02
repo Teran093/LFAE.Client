@@ -19,7 +19,7 @@ export const PUBLIC_ROUTES: Routes = [
         title: 'Events | Life For All Europe',
       },
       {
-        path: 'events/:id',
+        path: 'events/:slug',
         loadComponent: () =>
           import('../public/pages/event-detail-page/event-detail-page').then(
             (m) => m.EventDetailPage,

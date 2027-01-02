@@ -24,17 +24,12 @@
         <div #chooser class="flex flex-col items-start gap-3">
           @if (previewUrl(); as url) {
             @if (kind() === "cover") {
-              <div
-                class="w-full overflow-hidden rounded-lg bg-select"
-                [style.aspect-ratio]="coverRatio"
-              >
-                <img
-                  [src]="url"
-                  alt="The chosen photo"
-                  class="size-full object-cover"
-                  [appPhotoFraming]="framing()"
-                />
-              </div>
+              <app-cover-preview
+                [subject]="subject()"
+                [url]="url"
+                [framing]="framing()"
+                alt="The chosen photo"
+              ></app-cover-preview>
             } @else {
               <img
                 [src]="url"
@@ -64,9 +59,11 @@
             }
           </div>
           <p class="text-sm text-muted">
-            @if (kind() === "cover") {
-              JPG or PNG. A wide photo works best: it goes across the top of the {{ subject() }}'s
-              page.
+            @if (kind() === "cover" && subject() === "event") {
+              JPG or PNG. A poster, shown whole, or a wide photo, which goes across the top of the
+              event's page.
+            } @else if (kind() === "cover") {
+              JPG or PNG. A wide photo works best: it goes across the top of the church's page.
             } @else {
               JPG or PNG. It is made smaller here, so a large photo is fine.
             }

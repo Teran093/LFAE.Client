@@ -27,7 +27,7 @@ export const appConfig: ApplicationConfig = {
       // all as not cacheable, so this names the ones that are public and the same for everyone.
       withHttpTransferCacheOptions({
         includeNonCacheableRequests: true,
-        filter: (request) => /\/api\/churches(\/|$)/.test(request.url),
+        filter: (request) => /\/api\/(churches|events)(\/|$)/.test(request.url),
       }),
     ),
     provideHttpClient(

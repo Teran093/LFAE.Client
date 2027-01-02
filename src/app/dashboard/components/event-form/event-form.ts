@@ -25,18 +25,15 @@ import { firstValueFrom } from 'rxjs';
 import { AppError } from '../../../core/errors/app-error';
 import { CountrySummary } from '../../../core/models/country';
 import { DashboardChurchSummary } from '../../../core/models/dashboard-church';
-import {
-  DashboardEvent,
-  EventSlugSource,
-  RegistrationStatus,
-} from '../../../core/models/dashboard-event';
+import { DashboardEvent, EventSlugSource } from '../../../core/models/dashboard-event';
+import { RegistrationStatus } from '../../../core/models/event';
 import { Language } from '../../../core/models/language';
 import { CountryService } from '../../../core/services/country.service';
 import { DashboardChurchService } from '../../../core/services/dashboard-church.service';
 import { DashboardEventService } from '../../../core/services/dashboard-event.service';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { parseCoordinates } from '../../../shared/utils/coordinates';
-import { todayIso } from '../../../shared/utils/dates';
+import { isEventOver } from '../../../shared/utils/events';
 import { notBlank } from '../../../shared/utils/form-validators';
 import { DateField } from '../date-field/date-field';
 import { FieldMessage } from '../field-message/field-message';
@@ -210,7 +207,7 @@ export class EventForm implements OnInit {
 
   protected readonly isOver = computed(() => {
     const { startDate, endDate } = this.model();
-    return startDate !== '' && (endDate || startDate) < todayIso();
+    return startDate !== '' && isEventOver({ startDate, endDate: endDate || null });
   });
 
   /** The default language's title once the person leaves its box, not letter by letter. */

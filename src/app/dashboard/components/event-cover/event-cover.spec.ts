@@ -131,7 +131,7 @@ describe('EventCover', () => {
     await setUp(COVER);
     await press('Adjust photo');
     const dialog = host.querySelector('app-photo-framing-dialog dialog[open]')!;
-    expect(dialog.textContent).toContain('List of events');
+    expect(dialog.textContent).toContain('Home and lists of events');
     const slider = dialog.querySelector<HTMLInputElement>('[id$=-x]')!;
     slider.value = '20';
     slider.dispatchEvent(new Event('input'));

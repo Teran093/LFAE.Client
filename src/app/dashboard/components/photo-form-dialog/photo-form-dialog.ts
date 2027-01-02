@@ -18,9 +18,9 @@ import { Language } from '../../../core/models/language';
 import { PhotoConverterService, PhotoError } from '../../../core/services/photo-converter.service';
 import { Button } from '../../../shared/components/button/button';
 import { IconDirective } from '../../../shared/directives/icon.directive';
-import { PhotoFraming } from '../../../shared/directives/photo-framing.directive';
-import { CENTRED, COVER_RATIOS } from '../../../shared/utils/photo-framing';
+import { CENTRED } from '../../../shared/utils/photo-framing';
 import { PhotoDraft } from '../church-photos/church-photos-model';
+import { CoverPreview } from '../cover-preview/cover-preview';
 import { CoverSubject, PhotoFramingDialog } from '../photo-framing-dialog/photo-framing-dialog';
 
 /** The API refuses wider photos (IMAGE_TOO_WIDE). Only the cover is shown at full width. */
@@ -47,7 +47,7 @@ let nextId = 0;
  * sends nothing: the page keeps the photo until the church or the event is saved.
  */
 @Component({
-  imports: [Button, FormField, IconDirective, PhotoFraming, PhotoFramingDialog],
+  imports: [Button, CoverPreview, FormField, IconDirective, PhotoFramingDialog],
   selector: 'app-photo-form-dialog',
   templateUrl: './photo-form-dialog.html',
   // Out of the page's flow: the dialog opens in the top layer, and the host would add a gap
@@ -74,7 +74,6 @@ export class PhotoFormDialog {
   protected readonly previewUrl = signal<string | null>(null);
   /** Which part of a new cover stays in view. */
   protected readonly framing = signal<ImageFraming>(CENTRED);
-  protected readonly coverRatio = COVER_RATIOS.computer;
   protected readonly isPreparing = signal(false);
   protected readonly photoError = signal<string | null>(null);
   protected readonly defaultLanguage = computed(() => this.languages().find((l) => l.isDefault));

@@ -1,6 +1,6 @@
-import { isPlatformBrowser } from '@angular/common';
 import { httpResource, HttpResourceRef } from '@angular/common/http';
-import { computed, inject, PLATFORM_ID, REQUEST, Service } from '@angular/core';
+import { computed, inject, Service } from '@angular/core';
+import { injectIsBuildTime } from '../../shared/utils/build-time';
 import { ChurchDetail, ChurchSummary } from '../models/church';
 import { API_BASE_URL } from '../tokens/api-base-url';
 
@@ -9,13 +9,7 @@ import { API_BASE_URL } from '../tokens/api-base-url';
 export class ChurchService {
   private readonly baseUrl = inject(API_BASE_URL);
   private readonly url = this.baseUrl === null ? null : `${this.baseUrl}/api/churches`;
-  /**
-   * Pages like Contact us are written once, at build time, and served to everyone. A list asked for
-   * then would stay in the page until the next build, so there only the browser asks for it. At
-   * build time there is no visitor's request.
-   */
-  private readonly isBuildTime =
-    !isPlatformBrowser(inject(PLATFORM_ID)) && !inject(REQUEST, { optional: true });
+  private readonly isBuildTime = injectIsBuildTime();
 
   /** Every church, by country and then by city. */
   public readonly churches = httpResource<ChurchSummary[]>(

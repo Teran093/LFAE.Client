@@ -11,9 +11,10 @@ import { ChurchService } from '../../../core/services/church.service';
 import { EventService } from '../../../core/services/event.service';
 import { ButtonLink } from '../../../shared/components/button-link/button-link';
 import { ContentUnavailable } from '../../../shared/components/content-unavailable/content-unavailable';
-import { EventCard } from '../../../shared/components/event-card/event-card';
+import { EventRow } from '../../../shared/components/event-row/event-row';
 import { PageHeader, PageHeaderImage } from '../../../shared/components/page-header/page-header';
 import { PhotoViewer } from '../../../shared/components/photo-viewer/photo-viewer';
+import { StreetMap } from '../../../shared/components/street-map/street-map';
 import { IconDirective } from '../../../shared/directives/icon.directive';
 import { PhotoLoading } from '../../../shared/directives/photo-loading.directive';
 import {
@@ -38,8 +39,9 @@ import { NotFoundPage } from '../not-found-page/not-found-page';
     PhotoViewer,
     ButtonLink,
     ContentUnavailable,
-    EventCard,
+    EventRow,
     IconDirective,
+    StreetMap,
     NotFoundPage,
   ],
   selector: 'app-church-detail-page',

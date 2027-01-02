@@ -21,7 +21,7 @@ import { UnsavedChangesService } from '../../../core/services/unsaved-changes.se
 import { Button } from '../../../shared/components/button/button';
 import { EmptyState } from '../../../shared/components/empty-state/empty-state';
 import { IconDirective } from '../../../shared/directives/icon.directive';
-import { todayIso } from '../../../shared/utils/dates';
+import { isEventOver } from '../../../shared/utils/events';
 import { lastValue } from '../../../shared/utils/last-value';
 import { canTrashEvents } from '../../../shared/utils/roles';
 import { EditHeader } from '../../components/edit-header/edit-header';
@@ -79,7 +79,7 @@ export class DashboardEventPage {
 
   protected readonly isOver = computed(() => {
     const event = this.event();
-    return event !== null && (event.endDate ?? event.startDate) < todayIso();
+    return event !== null && isEventOver(event);
   });
 
   protected readonly isGone = computed(() => {

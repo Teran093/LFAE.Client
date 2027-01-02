@@ -103,6 +103,24 @@ describe('handleApi', () => {
       },
     );
 
+    it('takes people back to the sign-in page when the API is down, as they open its address', async () => {
+      const paths = ['/api/oauth2/authorization/google', '/api/login/oauth2/code/google?code=x'];
+      for (const path of paths) {
+        api.mockRejectedValueOnce(new TypeError('network'));
+        const unreachable = await send(SITE + path);
+        api.mockResolvedValueOnce(new Response('down', { status: 502 }));
+        const failing = await send(SITE + path);
+
+        for (const response of [unreachable, failing]) {
+          expect(response.status).toBe(302);
+          expect(response.headers.get('Location')).toBe(
+            `${SITE}/dashboard/login?error=unavailable`,
+          );
+          expect(response.headers.get('Cache-Control')).toBe('no-store');
+        }
+      }
+    });
+
     it('answers 503 when the API is not configured or cannot be reached', async () => {
       api.mockRejectedValue(new TypeError('network'));
       const unreachable = await send(LIST);
@@ -126,6 +144,13 @@ describe('handleApi', () => {
       expect(again.headers.get('Content-Type')).toContain('application/json');
     });
 
+    it.each(['/api/events', '/api/events/conference-2027'])('keeps %s', async (path) => {
+      await send(SITE + path);
+      await send(SITE + path);
+
+      expect(api).toHaveBeenCalledTimes(1);
+    });
+
     it('never keeps cookies', async () => {
       api.mockImplementation(async () =>
         Response.json([], { headers: { 'Set-Cookie': 'XSRF-TOKEN=of-someone' } }),
@@ -140,6 +165,8 @@ describe('handleApi', () => {
     it.each([
       ['a private answer', `${SITE}/api/me`],
       ['the dashboard', `${SITE}/api/dashboard/churches`],
+      ["the dashboard's events", `${SITE}/api/dashboard/events`],
+      ['anything deeper than one event', `${SITE}/api/events/a/b`],
       // Any query would be one more copy: a bot could fill the cache with invented ones
       ['a query', `${LIST}?x=1`],
     ])('does not keep %s', async (_, url) => {

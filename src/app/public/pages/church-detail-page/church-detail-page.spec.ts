@@ -6,6 +6,7 @@ import { ActivatedRoute, convertToParamMap, ParamMap } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { appConfig } from '../../../app.config';
 import { API_BASE_URL } from '../../../core/tokens/api-base-url';
+import { loadGsap } from '../../../shared/utils/gsap';
 import { ChurchDetailPage } from './church-detail-page';
 
 const LIST = '/api/churches';
@@ -19,6 +20,16 @@ const MADRID = {
   latitude: 40.461228,
   longitude: -3.7024,
   meetings: [{ type: 'Service', weekday: 'sunday', startTime: '11:00' }],
+  cover: null,
+};
+const EVENTS = '/api/events';
+const EVENT = {
+  slug: 'at-madrid',
+  title: 'Conference',
+  startDate: '2099-01-16',
+  endDate: null,
+  place: { church: { slug: 'madrid' }, city: 'Madrid', country: MADRID.country },
+  registration: 'not_needed',
   cover: null,
 };
 const NO_EXTRAS = { description: [], contact: null, gallery: [] };
@@ -50,6 +61,11 @@ describe('ChurchDetailPage', () => {
       ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as never;
   });
 
+  // The pages load GSAP by themselves: ending before it arrives is an error in Vitest
+  afterAll(async () => {
+    await loadGsap();
+  });
+
   function open(slug: string): void {
     response = {};
     params = new BehaviorSubject(convertToParamMap({ slug }));
@@ -73,8 +89,9 @@ describe('ChurchDetailPage', () => {
     fixture.detectChanges();
   }
 
-  async function setUp(changes: object = {}): Promise<void> {
+  async function setUp(changes: object = {}, events: object[] = []): Promise<void> {
     open('madrid');
+    backend.expectOne(EVENTS).flush(events);
     backend.expectOne(LIST).flush([MADRID, PORTO]);
     backend.expectOne(`${LIST}/madrid`).flush({ ...MADRID, ...NO_EXTRAS, ...changes });
     await settle();
@@ -151,7 +168,10 @@ describe('ChurchDetailPage', () => {
   });
 
   it('opens a photo of the gallery in the viewer', async () => {
-    HTMLDialogElement.prototype.showModal = vi.fn();
+    // It stays for the specs that run after this one, so it has to open the dialog
+    HTMLDialogElement.prototype.showModal = vi.fn(function (this: HTMLDialogElement) {
+      this.setAttribute('open', '');
+    });
     await setUp({ gallery: [photo('one'), photo('two')] });
     page.querySelectorAll<HTMLButtonElement>('[aria-labelledby="photos-title"] button')[1].click();
     fixture.detectChanges();
@@ -162,6 +182,7 @@ describe('ChurchDetailPage', () => {
 
   it('suggests only the churches of the same country, and always the whole list', async () => {
     open('madrid');
+    backend.expectOne(EVENTS).flush([]);
     const rome = { ...PORTO, slug: 'rome', country: { code: 'IT', name: 'Italy' } };
     backend.expectOne(LIST).flush([MADRID, rome]);
     backend.expectOne(`${LIST}/madrid`).flush({ ...MADRID, ...NO_EXTRAS });
@@ -188,8 +209,21 @@ describe('ChurchDetailPage', () => {
     expect(text()).toContain('Contact us for the address');
   });
 
+  it('shows only the events of this church', async () => {
+    const elsewhere = { ...EVENT, slug: 'at-porto', place: { ...EVENT.place, church: null } };
+    await setUp({}, [EVENT, elsewhere]);
+    const links = [...page.querySelectorAll('[aria-labelledby="church-events-title"] h3 a')];
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/events/at-madrid']);
+  });
+
+  it('has no section of events without any', async () => {
+    await setUp();
+    expect(page.querySelector('#church-events-title')).toBeNull();
+  });
+
   it('shows the not-found page, with its 404, for a church that is not there', async () => {
     open('nope');
+    backend.expectOne(EVENTS).flush([]);
     backend.expectOne(LIST).flush([MADRID]);
     backend
       .expectOne(`${LIST}/nope`)
@@ -201,6 +235,7 @@ describe('ChurchDetailPage', () => {
 
   it('does not say "not found" when the API fails, and tries again', async () => {
     open('madrid');
+    backend.expectOne(EVENTS).flush(null, { status: 500, statusText: 'Error' });
     backend.expectOne(LIST).flush([MADRID]);
     backend.expectOne(`${LIST}/madrid`).flush(null, { status: 500, statusText: 'Error' });
     await settle();

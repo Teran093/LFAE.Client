@@ -1,5 +1,6 @@
 @reference "#styles.css";
 
 :host {
-  @apply block h-full;
+  /* flex: in a row, every card is as tall as the tallest one */
+  @apply flex;
 }

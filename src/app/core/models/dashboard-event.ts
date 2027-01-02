@@ -1,8 +1,6 @@
 import { ChurchCountry } from './church';
 import { DashboardImage } from './dashboard-church';
-
-/** How people sign up. "not_needed": there is no form, they just come. */
-export type RegistrationStatus = 'not_needed' | 'coming_soon' | 'open' | 'closed';
+import { RegistrationStatus } from './event';
 
 /** An event in the dashboard's list (`GET /api/dashboard/events`). */
 export interface DashboardEventSummary {

@@ -38,9 +38,6 @@
 .text-lines.is-phone {
   @apply w-4/5;
 }
-.text-lines.is-card {
-  @apply top-3/5 w-4/5;
-}
 .stage.is-dragging .veil {
   @apply opacity-40;
 }

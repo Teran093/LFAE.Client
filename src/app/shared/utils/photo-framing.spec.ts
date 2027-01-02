@@ -1,4 +1,4 @@
-import { CENTRED, coveredSize, moveFraming, zoomFraming } from './photo-framing';
+import { CENTRED, coveredSize, eventListRatio, moveFraming, zoomFraming } from './photo-framing';
 
 describe('photo framing', () => {
   it('knows how much of the photo its box hides', () => {
@@ -27,6 +27,14 @@ describe('photo framing', () => {
   it('keeps two decimals, the most the API takes', () => {
     expect(moveFraming(CENTRED, 0.1, 0, { width: 1.7, height: 1 }).focusX).toBe(35.71);
     expect(zoomFraming(CENTRED, 1.23456).zoom).toBe(1.23);
+  });
+
+  it('gives each cover of the list of events its own shape, so a poster is seen whole', () => {
+    expect(eventListRatio(4 / 5)).toBe(4 / 5);
+    expect(eventListRatio(16 / 9)).toBe(16 / 9);
+    // Extreme shapes would fill the screen, or be a thin strip
+    expect(eventListRatio(0.3)).toBe(9 / 16);
+    expect(eventListRatio(5)).toBe(2);
   });
 
   it('zooms between the whole box and twice as close', () => {
