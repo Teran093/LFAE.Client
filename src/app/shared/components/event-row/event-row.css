@@ -35,14 +35,14 @@
   }
 }
 
-/* The photo and the title are the same link, so they answer together */
+/* The photo and the title are the same link, so the photo answers to both */
 .event-row:has(.event-photo-link:hover, .event-title:hover, .event-title:focus-visible) {
   --zoom: 1.05;
-
-  & .event-title {
-    background-position: 0 100%;
-    background-size: 100% 3px;
-  }
+}
+/* The mouse anywhere over the event underlines its title, to show what opens it */
+.event-row:is(:hover, :has(.event-title:focus-visible)) .event-title {
+  background-position: 0 100%;
+  background-size: 100% 3px;
 }
 /* Pressing the photo, also on touch screens */
 .event-row:has(.event-photo-link:active) {

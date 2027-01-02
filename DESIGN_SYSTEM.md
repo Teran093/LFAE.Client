@@ -138,7 +138,7 @@ layout's scroll area). CSS motion sits in `@media (prefers-reduced-motion: no-pr
 | Events (lg) | Hovered card widens, photo zooms to 105 %                            | CSS hover / focus            | 0.5–0.7 s `cubic-bezier(0.33, 1, 0.68, 1)`        |
 | Events page | Photos grow from 90 % as they arrive and shrink to 94 % as they go   | GSAP, scrubbed               | `ease: none`, scrub 0.4, `top bottom` → `top 40%` |
 | Back link   | "See all events": arrow moves 4 px left, 8 px while pressed         | CSS hover / active           | 0.2 s `ease-out`                                  |
-| Event row   | Over the photo or the title: title underlined, photo zooms to 105 %  | CSS hover / focus            | 0.2–0.7 s `ease-out`                              |
+| Event row   | Over the event: title underlined. Over its photo or title: photo zooms to 105 %  | CSS hover / focus            | 0.2–0.7 s `ease-out`                              |
 | Join        | Polaroids drop into place, then move at different depths (parallax)  | GSAP, scrubbed               | `ease: none`                                      |
 | Polaroids   | Straighten and lift 8 px on hover                                    | CSS transition               | 0.4 s `ease`                                      |
 | Cards       | Photo zooms to 105 %                                                 | CSS `group-hover`            | 500 ms `ease-out`                                 |
