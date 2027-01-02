@@ -103,6 +103,24 @@ describe('handleApi', () => {
       },
     );
 
+    it('takes people back to the sign-in page when the API is down, as they open its address', async () => {
+      const paths = ['/api/oauth2/authorization/google', '/api/login/oauth2/code/google?code=x'];
+      for (const path of paths) {
+        api.mockRejectedValueOnce(new TypeError('network'));
+        const unreachable = await send(SITE + path);
+        api.mockResolvedValueOnce(new Response('down', { status: 502 }));
+        const failing = await send(SITE + path);
+
+        for (const response of [unreachable, failing]) {
+          expect(response.status).toBe(302);
+          expect(response.headers.get('Location')).toBe(
+            `${SITE}/dashboard/login?error=unavailable`,
+          );
+          expect(response.headers.get('Cache-Control')).toBe('no-store');
+        }
+      }
+    });
+
     it('answers 503 when the API is not configured or cannot be reached', async () => {
       api.mockRejectedValue(new TypeError('network'));
       const unreachable = await send(LIST);

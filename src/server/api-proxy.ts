@@ -31,6 +31,8 @@ export interface Background {
 const CACHEABLE = /^\/api\/(churches|events)(\/[^/]{1,200})?$/;
 /** Writes that change nothing the public site shows. Any other one empties the cache. */
 const PRIVATE_WRITES = /^\/api\/(logout|me|oauth2|login|dashboard\/users)(\/|$)/;
+/** Signing in with Google: the way there, and the way back. */
+const SIGN_IN = /^\/api\/(oauth2|login\/oauth2)\//;
 /** A safety net: a change made directly in the database shows up within a day. */
 const KEEP_FOR = 24 * 60 * 60;
 /** Holds the name of the current "generation" of answers (see `forgetAnswers`). */
@@ -48,12 +50,31 @@ function problem(status: number, code: string, detail: string): Response {
   );
 }
 
-/** Answers a request to /api/**: from the cache if it can, otherwise from the API. */
+/**
+ * Answers a request to /api/**. When the API is down, people signing in go back to the sign-in page,
+ * which says so: the browser opens these addresses itself, and would show them the error as JSON.
+ */
 export async function handleApi(
   request: Request,
   env: ApiEnv,
   background: Background,
 ): Promise<Response> {
+  const response = await answer(request, env, background);
+  const { origin, pathname } = new URL(request.url);
+  if (response.status < 500 || request.method !== 'GET' || !SIGN_IN.test(pathname)) {
+    return response;
+  }
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: `${origin}/dashboard/login?error=unavailable`,
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
+/** From the cache if it can, otherwise from the API. */
+async function answer(request: Request, env: ApiEnv, background: Background): Promise<Response> {
   const { pathname } = new URL(request.url);
   // Only for the weekly GitHub Action, which calls Cloud Run directly
   if (isInternal(pathname)) {
